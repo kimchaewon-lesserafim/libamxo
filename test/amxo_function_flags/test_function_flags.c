@@ -102,9 +102,9 @@ void test_flags_are_set(UNUSED void** state) {
     func = amxd_object_get_function(object, "myfunction");
     assert_non_null(func);
 
-    assert_true(amxd_function_has_flag(func, "async"));
     assert_true(amxd_function_has_flag(func, "user"));
     assert_false(amxd_function_has_flag(func, "back-up"));
+    assert_true(amxd_function_is_attr_set(func, amxd_fattr_async));
 
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);

@@ -100,6 +100,7 @@ typedef enum _amxo_parser_attr {
     attr_unique,
     attr_protected,
     attr_mutable,
+    attr_asynchronous,
 } amxo_parser_attr_t;
 
 typedef enum _amxo_action {

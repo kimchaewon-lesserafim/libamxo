@@ -443,11 +443,11 @@ int amxo_parser_create_object(amxo_parser_t* pctx,
                               amxd_object_type_t type) {
     amxd_object_t* object = NULL;
     amxc_string_t res_name;
-    amxc_string_init(&res_name, 0);
-
     int64_t oattrs = amxo_attr_2_object_attr(attr_bitmask);
     int retval = -1;
     amxd_dm_t* dm = amxd_object_get_dm(pctx->object);
+
+    amxc_string_init(&res_name, 0);
 
     if(amxc_string_set_resolved(&res_name, name, &pctx->config) > 0) {
         name = amxc_string_get(&res_name, 0);

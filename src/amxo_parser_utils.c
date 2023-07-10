@@ -126,8 +126,9 @@ bool amxo_parser_no_resolve(amxo_parser_t* parser) {
 }
 
 void amxo_parser_msg(amxo_parser_t* parser, const char* format, ...) {
-    amxc_string_reset(&parser->msg);
     va_list args;
+
+    amxc_string_reset(&parser->msg);
     va_start(args, format);
     amxc_string_vsetf(&parser->msg, format, args);
     va_end(args);

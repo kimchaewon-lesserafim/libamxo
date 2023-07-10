@@ -59,8 +59,8 @@
 ****************************************************************************/
 %define {
     object TestObject {
-        void myfunction() {
-            userflags %user, %async, !back-up;
+        %async void myfunction() {
+            userflags %user, !back-up;
         }
     }
 }

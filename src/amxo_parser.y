@@ -237,7 +237,8 @@
     const uint64_t amxo_func_attrs = ((1 << attr_private) | 
                                     (1 << attr_template) | 
                                     (1 << attr_instance) | 
-                                    (1 << attr_protected));
+                                    (1 << attr_protected) |
+                                    (1 << attr_asynchronous));
 
     const uint64_t amxo_arg_attrs = ((1 << attr_in) | 
                                     (1 << attr_out) | 
@@ -306,12 +307,12 @@ config_option
     }
   | GLOBAL path '=' data ';' {
       amxc_var_t* data = NULL;
+      amxc_string_t *name = NULL;
       $2.txt[$2.length] = 0;
       YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $2.txt, $4) != 0,
                        $2.txt,
                        amxc_var_delete(&$4);
                       );
-      amxc_string_t *name;
       amxc_string_new(&name, 0);
       amxc_string_append(name, $2.txt, $2.length);
       amxc_llist_append(&parser_ctx->global_config, &name->it);
@@ -350,8 +351,8 @@ print
 
 include
   : INCLUDE TEXT ';' {
-      $2.txt[$2.length] = 0;
       int retval = 0;
+      $2.txt[$2.length] = 0;
       if ($1 != token_post_include) {
           retval = amxo_parser_include(parser_ctx, $2.txt);
           if (retval == 4) {
@@ -365,9 +366,10 @@ include
       parser_ctx->status = amxd_status_ok;
     }
   | INCLUDE TEXT ':' TEXT ';' {
+      int retval = 0;
       $2.txt[$2.length] = 0;
       $4.txt[$4.length] = 0;
-      int retval = amxo_parser_include(parser_ctx, $2.txt);
+      retval = amxo_parser_include(parser_ctx, $2.txt);
       if (retval == 2 || retval == 4) {
           // 2 = file/dir not found, 4 = empty directory
           parser_ctx->status = amxd_status_ok;
@@ -621,15 +623,17 @@ action_header
 
 action_function
   : CALL name {
+      int retval = 0;
       $2.txt[$2.length] = 0;
-      int retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, "auto");
+      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, "auto");
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
   | CALL name RESOLVER {
+      int retval = 0;
       $2.txt[$2.length] = 0;
       $3.txt[$3.length] = 0;
-      int retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, $3.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, $3.txt);
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
@@ -643,11 +647,13 @@ function_def
       amxo_parser_pop_func(parser_ctx); 
     }
   | function_header func_args RESOLVER ';' {
+      const char *func_name = NULL;
+      int retval = 0;
       if ($3.length != 0) {
         $3.txt[$3.length] = 0;
       }
-      const char *func_name = amxd_function_get_name(parser_ctx->func);
-      int retval = amxo_parser_resolve_internal(parser_ctx, func_name, amxo_function_rpc, $3.txt);
+      func_name = amxd_function_get_name(parser_ctx->func);
+      retval = amxo_parser_resolve_internal(parser_ctx, func_name, amxo_function_rpc, $3.txt);
       YY_CHECK(retval < 0, func_name);
       YY_WARNING(retval > 0, func_name);
       amxo_parser_pop_func(parser_ctx); 
@@ -660,11 +666,13 @@ function_def
       amxo_parser_pop_func(parser_ctx); 
     }
   | function_header func_args RESOLVER '{' func_body '}' {
+      int retval = 0;
+      const char *func_name = NULL;
       if ($3.length != 0) {
         $3.txt[$3.length] = 0;
       }
-      const char *func_name = amxd_function_get_name(parser_ctx->func);
-      int retval = amxo_parser_resolve_internal(parser_ctx, func_name, amxo_function_rpc, $3.txt);
+      func_name = amxd_function_get_name(parser_ctx->func);
+      retval = amxo_parser_resolve_internal(parser_ctx, func_name, amxo_function_rpc, $3.txt);
       YY_CHECK(retval < 0, func_name);
       YY_WARNING(retval > 0, func_name);
       amxo_parser_pop_func(parser_ctx); 
@@ -673,15 +681,17 @@ function_def
 
 function_header
   : TYPE name {
+      int retval = 0;
       $2.txt[$2.length] = 0;
-      int retval = amxo_parser_push_func(parser_ctx, $2.txt, 0, $1);
+      retval = amxo_parser_push_func(parser_ctx, $2.txt, 0, $1);
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
   | attributes TYPE name {
+      int retval = 0;
       $3.txt[$3.length] = 0;
       YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_func_attrs), $3.txt);
-      int retval = amxo_parser_push_func(parser_ctx, $3.txt, $1, $2);
+      retval = amxo_parser_push_func(parser_ctx, $3.txt, $1, $2);
       YY_CHECK(retval < 0, $3.txt);
       YY_WARNING(retval > 0, $3.txt);
     }
@@ -813,10 +823,11 @@ event_subscribe
       YY_WARNING(retval > 0, $3.txt);
     }
   | ON EVENT text_or_regexp event_func filter ';' {
+      int retval = 0;
       $5.txt[$5.length] = 0;
-      int retval = amxo_parser_subscribe_object(parser_ctx,
-                                                $3.txt, $3.is_regexp,
-                                                $5.txt);
+      retval = amxo_parser_subscribe_object(parser_ctx,
+                                            $3.txt, $3.is_regexp,
+                                            $5.txt);
       YY_CHECK(retval < 0, $3.txt);
       YY_WARNING(retval > 0, $3.txt);
     }
@@ -843,10 +854,11 @@ event_populate
       YY_WARNING(retval > 0, $3.txt);
     }
   | ON EVENT text_or_regexp event_func filter';' {
+      int retval = 0;
       $5.txt[$5.length] = 0;
-      int retval = amxo_parser_subscribe(parser_ctx, 
-                                         $3.txt, $3.is_regexp,
-                                         $5.txt);
+      retval = amxo_parser_subscribe(parser_ctx, 
+                                     $3.txt, $3.is_regexp,
+                                     $5.txt);
       YY_CHECK(retval < 0, $3.txt);
       YY_WARNING(retval > 0, $3.txt);
     }
@@ -867,15 +879,17 @@ text_or_regexp
 
 event_func
   : CALL name {
+      int retval = 0;
       $2.txt[$2.length] = 0;
-      int retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, "auto");
+      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, "auto");
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
   | CALL name RESOLVER {
+      int retval = 0;
       $2.txt[$2.length] = 0;
       $3.txt[$3.length] = 0;
-      int retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, $3.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, $3.txt);
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
@@ -1031,15 +1045,17 @@ param_pop_head
 
 parameter
   : PARAMETER name '=' value {
+      int retval = 0;
       $2.txt[$2.length] = 0;
-      int retval = amxo_parser_set_param(parser_ctx, $2.txt, $4);
+      retval = amxo_parser_set_param(parser_ctx, $2.txt, $4);
       YY_CHECK_ACTION(retval < 0, $2.txt, amxc_var_delete(&$4));
       YY_WARNING(retval > 0, $2.txt);
       amxc_var_delete(&$4);
     }
   | PARAMETER name {
+      int retval = 0;
       $2.txt[$2.length] = 0;
-      int retval = amxo_parser_set_param(parser_ctx, $2.txt, NULL);
+      retval = amxo_parser_set_param(parser_ctx, $2.txt, NULL);
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
     }
@@ -1138,8 +1154,8 @@ values
 
 value
   : TEXT { 
-      $1.txt[$1.length] = 0;
       amxc_string_t txt;
+      $1.txt[$1.length] = 0;
       amxc_string_init(&txt, $1.length + 1);
       amxc_string_append(&txt, $1.txt, $1.length);
       amxc_string_trim(&txt, NULL);

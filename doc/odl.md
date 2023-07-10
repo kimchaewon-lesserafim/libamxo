@@ -2264,6 +2264,7 @@ Function attribute names must always be prefixed with `%`. Function attributes c
 - `%protected`
 - `%template`
 - `%instance`
+- `%async`
 
 The attribute `%private` makes the function invisible for external sources. The process that owns the data model can see and invoke the method.
 
@@ -2272,6 +2273,8 @@ The attribute `%protected` can be used to indicate that the function is for `int
 The attribute `%template` makes the function `callable` on template objects. A function with only the `%template` attribute set (and not the `%instance`) will not be inherited by instance objects. This attribute has only effect on template objects and is ignore on singleton objects.
 
 The attribute `%instance` makes the function `callable` on instance objects. A function with only the `%instance` attribute set will be inherited by instance objects. This attribute has only effect on template objects and is ignored on singleton objects. If only this attribute is set and not the `%template` attribute the function definition is still accessible in the template object, but can't be called on the multi-instance object.
+
+The attribute `%async` indicates that the function is handled asynchronously. Typically this is set on functions that start lengthy asynchronous I/O operations. It is better to call these methods in a non-blocking way from a client.
 
 ## Function Argument Attributes
 

@@ -277,6 +277,9 @@ extend                    {  yylval->integer = token_keyword;
 volatile                  { yylval->integer = 1 << attr_variable; 
                             return SET_ATTRIBUTE; 
                           }
+%async                    { yylval->integer = 1 << attr_asynchronous; 
+                            return SET_ATTRIBUTE; 
+                          }
 %in                       { yylval->integer = 1 << attr_in; 
                             return SET_ATTRIBUTE; 
                           }

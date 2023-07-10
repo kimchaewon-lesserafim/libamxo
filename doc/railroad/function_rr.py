@@ -48,6 +48,7 @@ d = Diagram(
       Choice(0,
         Terminal("%template"),
         Terminal("%instance"),
+        Terminal("%async"),
       ),"","skip"
     ),
     Choice(0,

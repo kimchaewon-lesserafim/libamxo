@@ -105,6 +105,9 @@ static int64_t amxo_attr_2_func_attr(int64_t attributes) {
     if(SET_BIT(attr_instance) & attributes) {
         func_attrs |= SET_BIT(amxd_fattr_instance);
     }
+    if(SET_BIT(attr_asynchronous) & attributes) {
+        func_attrs |= SET_BIT(amxd_fattr_async);
+    }
     return func_attrs;
 }
 
@@ -199,8 +202,9 @@ exit:
 }
 
 void amxo_parser_pop_func(amxo_parser_t* pctx) {
+    amxd_object_fn_t fn = NULL;
     amxo_hooks_end_func(pctx);
-    amxd_object_fn_t fn = (amxd_object_fn_t) pctx->resolved_fn;
+    fn = (amxd_object_fn_t) pctx->resolved_fn;
     amxd_function_set_impl(pctx->func, fn);
     amxc_string_delete(&pctx->resolved_fn_name);
     pctx->func = NULL;
