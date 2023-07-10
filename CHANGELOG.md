@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.0 - 2023-07-10(19:38:03 +0000)
+
+### Breaking
+
+- [USP] GSDM should return whether commands are (a)sync
+
 ## Release v3.1.8 - 2023-06-27(17:33:16 +0000)
 
 ### Changes
