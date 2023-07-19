@@ -1,3 +1,9 @@
+libamxo (4.0.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 19 Jul 2023 12:12:28 +0000
+
 libamxo (4.0.0) unstable; urgency=medium
 
   * [USP] GSDM should return whether commands are (a)sync
