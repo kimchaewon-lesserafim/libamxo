@@ -343,8 +343,6 @@ int amxo_parser_parse_fd(amxo_parser_t* parser,
     amxo_hooks_start(parser);
     retval = amxo_parser_parse_fd_internal(parser, fd, object);
     amxc_llist_clean(&parser->global_config, amxc_string_list_it_free);
-    amxo_resolver_import_clean(parser, NULL);
-
     amxo_hooks_end(parser);
 
     amxo_parser_send_events(parser, amxd_object_get_dm(object));
@@ -384,7 +382,6 @@ int amxo_parser_parse_file(amxo_parser_t* parser,
                                          real_path == NULL ? file_path : real_path,
                                          object);
     amxc_llist_clean(&parser->global_config, amxc_string_list_it_free);
-    amxo_resolver_import_clean(parser, NULL);
     amxo_hooks_end(parser);
 
     amxo_parser_send_events(parser, amxd_object_get_dm(object));
