@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.2 - 2023-07-25(07:06:56 +0000)
+
+### Fixes
+
+- It is not possible to declare events in a mib
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.0.1 - 2023-07-19(12:12:28 +0000)
 
 ### Changes
