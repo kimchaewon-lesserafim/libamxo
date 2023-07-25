@@ -623,17 +623,21 @@ int amxo_parser_rinvoke_entry_points(amxo_parser_t* parser,
    Gets a configuration option
 
    The configuration options can be used by the function resolvers, the
-   parser or the application itslef
+   parser or the application itself
 
    Configuration options change the behaviour of the parser, resolvers or the
    application itself
+
+   @note
+   Freeing the returned amxc_var_t* using amxc_var_delete will remove the configuration
+   option.
 
    @param parser the odl parser instance
    @param path the path of the configuration option
 
    @return
    Returns the config option as a variant or NULL when no option found with
-   the name given
+   the name given. Freeing the returned variant will remove the config.
  */
 amxc_var_t* amxo_parser_get_config(amxo_parser_t* parser,
                                    const char* path);
@@ -644,7 +648,7 @@ amxc_var_t* amxo_parser_get_config(amxo_parser_t* parser,
    Gets or creates a configuration option.
 
    The configuration options can be used by the function resolvers, the
-   parser or the application itslef
+   parser or the application itself
 
    Configuration options change the behaviour of the parser, resolvers or the
    application itself
