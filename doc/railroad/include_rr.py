@@ -48,19 +48,25 @@ d = Diagram(
       Terminal('include'),
       Choice(0, 
         Terminal('"<FILE>"'),
-        Terminal("'<FILE>'")
+        Terminal("'<FILE>'"),
+        Terminal('"<PATH>"'),
+        Terminal("'<PATH>'")
       )
     ),
     Sequence(
       Terminal('?include'),
       Choice(0, 
         Terminal('"<FILE>"'),
-        Terminal("'<FILE>'")
+        Terminal("'<FILE>'"),
+        Terminal('"<PATH>"'),
+        Terminal("'<PATH>'")
       ),
       Terminal(':'),
       Choice(0, 
         Terminal('"<FILE>"'),
-        Terminal("'<FILE>'")
+        Terminal("'<FILE>'"),
+        Terminal('"<PATH>"'),
+        Terminal("'<PATH>'")
       )
     )
   ),

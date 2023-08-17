@@ -836,6 +836,25 @@ Optionally an event filter can be provided by using the keyword `filter` followe
 For more information about `<NAME>` read [\<NAME\>](#name) in [Appendix A - Syntax Overview](#appendix-a-syntax-overview).<br>
 For more information about `<BOOLEAN EXPRESSION>` read [\<BOOLEAN EXPRESSION\>](#boolean-expression) in [Appendix A - Syntax Overview](#appendix-a-syntax-overview).<br>
 
+#### Object Event Callback Handlers Example
+
+> ```
+> %define {
+>     object MQTT {
+>         object Client[] {
+>             on event "dm:instance-added" call mqtt_client_added;
+>             Subscription[] {
+>
+>             }
+>         }
+>     }
+> }
+> ```
+
+In above example the function `mqtt_client_added` will be called when:
+1. A new instance is added to `MQTT.Client`
+2. A new instance is added to any sub-objects of `MQTT.Client.{i}`. So the event handler will be called when a new instance of `MQTT.Client.{i}.Subuscription.` is added as well.
+
 ### Define parameters
 
 Parameters can only be defined in an object body.
@@ -1135,6 +1154,97 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 >     }
 > }
 > ```
+
+#### Available Parameter Action Callback Handlers
+
+Some common and re-usable parameter action callback handlers are provided by default.
+
+##### Parameter Validation Actions
+
+The following parameter validation action are available:
+
+- `check_minimum`: This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is equal to or higher than a minimum value. This action takes a value (integer), this is the minimum value.
+- `check_minimum_length`: Can be used on string type parameters (string, csv_string, ssv_string) and verifies if the new set value (string) is at least the specified length. This validation action takes one value, the minimum length (integer).
+- `check_maximum`:  This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is equal to or less than a maximum value. This action takes a value (integer), this is the maximum value.
+- `check_maximum_length`: Can be used on string type parameters (string, csv_string, ssv_string) and verifies if the new set value (string) is not bigger than the specified length. This validation action takes one value, the maximum length (integer).
+- `check_range`: This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is in the specified range. This action takes a value (array or object), that specifies the miniumum and maximum values. When an array is passed as value, the first item in the array must be the minimum value and the second value must be the maximum. When an object is passed as value,  the key 'min' specifies the minimum value and the key `max` specifies the maximum value. The minimum and maximum are included in the range.
+- `check_enum`: This validation action can be used on any parameter type and will check if the new set value is in the provided array of possible values. This validation action takes one value, an array of possible values.
+- `check_is_in`: This validation action can be used on any parameter type and will check if the new set value is in the provided array of possible values. This validation action takes one value, a reference to a parameter in the data model containing the possible values. The referenced parameter should be of `comma separated string` or `space separated string` type.
+
+**Example Of Parameter Validation Action Usage**
+> ```
+> %define {
+>     object MyObject {
+>         uint32 MyNumer1 = 10 {
+>             on action validate call check_minimum 5;
+>         }
+>         uint32 MyNumer2 = 15 {
+>             on action validate call check_range {min = 5, max = 20};
+>         }
+>         string Text = "Option1" {
+>             on action validate call check_enum ["Option1", "Option2", "Option3"];
+>         }
+>     }
+> }
+> ```
+
+---
+> **NOTE**<br>
+> It is possible to add multiple parameter validation actions to a single parameter. When multiple validation actions are set on a single parameter, a new set value is accepted if all validation actions evaluate to true.
+>
+> **Example**<br>
+> The following
+> ```
+> %define {
+>     object MyObject {
+>         uint32 MyNumber = 15 {
+>             on action validate call check_range {min = 5, max = 20};
+>         }
+>     }
+> }
+> ```
+> is the same as
+> ```
+> %define {
+>     object MyObject {
+>         uint32 MyNumber = 15 {
+>             on action validate call check_minimum 5;
+>             on action validate call check_maximum 20;
+>         }
+>     }
+> }
+> ```
+---
+
+Besides these default parameter validation actions it is possible to create a module that provides other more specialized parameter validation actions. An example of such module is [mod_dmext](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmext/-/blob/main/README.md). This module provides parameter validation action that can check if a valid IPv4 or IPv6 address has been provided, can check if a string is matching a regular expression, and other specialized parameter validations.
+
+##### Parameter Read Actions
+
+In [TR-181 USP](https://usp-data-models.broadband-forum.org/tr-181-2-16-0-usp.html) specifications some parameter values can be set, but never read.
+
+From [TR-181 2.16.0 (usp)](https://usp-data-models.broadband-forum.org/tr-181-2-16-0-usp.html#D.Device:2.Device.SSH.Server.)
+> When read, this parameter returns an empty string, regardless of the actual value.
+
+This parameters are called `hidden` or `secure` parameters and is mostly applied on string parameters that contains password or other security values.
+
+A default parameter read action is provided that achieves this functionality:
+- `hide_value`: This action will always return an empty string regardless of the actual parameter value or parameter type. 
+
+**Example of usage**
+> ```
+> %define {
+>     object MyObject {
+>         string MyPassword {
+>             on action read call hide_value;
+>         }
+>     }
+> }
+> ```
+
+---
+> **NOTE**<br>
+> When the client uses protected access, it will be able to read the real value. This can be used by processes that are using a `secure` role.
+---
 
 #### Action Callback Handlers Considerations
 
@@ -2097,6 +2207,7 @@ Depending on the context this can have two meanings:
 
 - A configuration option path, only used in `%config` sections.
 - A data model object path, used in `%define` and `%populate` sections.
+- A filesystem path, used in `include`.
 
 The path to a configuration option is the concatination of each successive node separated with a "." (dot). In many places in the odl file the value of configuration options can be used. To use the value of a configuration option the notation `${<NAME>}` or `%{<PATH>}` can be used. At these places the string will be replaced with the value of the referenced configuration option. Be aware that when the configuration option is not defined, it will be replaced with an empty string.
 
