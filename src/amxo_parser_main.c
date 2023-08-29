@@ -373,7 +373,12 @@ int amxo_parser_parse_file(amxo_parser_t* parser,
     if(real_path != NULL) {
         dir_name = dirname(real_path);
         when_true(chdir(dir_name) == -1, exit);
-        dir_name[strlen(dir_name)] = '/';
+        if(dir_name[1] != 0) {
+            dir_name[strlen(dir_name)] = '/';
+        } else {
+            free(real_path);
+            real_path = realpath(file_path, NULL);
+        }
     }
 
     parser->file = (real_path == NULL) ? file_path : real_path;
