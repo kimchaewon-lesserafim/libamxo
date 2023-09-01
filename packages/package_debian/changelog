@@ -1,3 +1,10 @@
+libamxo (4.0.5) unstable; urgency=medium
+
+  * ODL parser fails to open file in root directory
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 01 Sep 2023 06:28:29 +0000
+
 libamxo (4.0.4) unstable; urgency=medium
 
   * Update - extend odl documentation

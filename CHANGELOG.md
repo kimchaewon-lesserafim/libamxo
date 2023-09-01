@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.5 - 2023-09-01(06:28:29 +0000)
+
+### Fixes
+
+- ODL parser fails to open file in root directory
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.0.4 - 2023-08-18(11:23:50 +0000)
 
 ### Fixes
