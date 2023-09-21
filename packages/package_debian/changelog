@@ -1,3 +1,9 @@
+libamxo (4.0.8) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 21 Sep 2023 11:20:50 +0000
+
 libamxo (4.0.7) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
