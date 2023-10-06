@@ -515,10 +515,11 @@ static int amxo_parser_save_param_flags(int fd,
 }
 
 static bool amxo_parser_must_save_param(amxd_object_t* object, amxc_var_t* param) {
-    bool is_templ_param = PARAM_ATTR(param, "attributes.template");
-    bool is_inst_param = PARAM_ATTR(param, "attributes.instance");
-    bool is_key_param = PARAM_ATTR(param, "attributes.key");
-    bool is_persist_param = PARAM_ATTR(param, "attributes.persistent");
+    amxc_var_t* attrs = GET_ARG(param, "attributes");
+    bool is_templ_param = GET_BOOL(attrs, "template");
+    bool is_inst_param = GET_BOOL(attrs, "instance");
+    bool is_key_param = GET_BOOL(attrs, "key");
+    bool is_persist_param = GET_BOOL(attrs, "persistent");
     bool is_creation_param = amxo_parser_is_creation_parameter(PARAM_FLAGS(param));
     bool must_save = true;
 
