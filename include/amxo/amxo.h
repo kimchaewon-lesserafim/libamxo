@@ -572,7 +572,7 @@ int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
 /**
    @ingroup amxo_parser
    @brief
-   Invokes all registered entry points in revered order.
+   Invokes all registered entry points in reversed order.
 
    In an odl file entry-points can be defined.  Any application or library can
    register extra entry-points using @ref amxo_parser_add_entry_point.
@@ -794,7 +794,7 @@ amxo_connection_t* amxo_connection_get(amxo_parser_t* parser,
    @brief
    Sets event-loop data.
 
-   This function is typicaly used by event-loop implementations to set
+   This function is typically used by event-loop implementations to set
    event-loop specific data for the connection
 
    @param parser the odl parser instance

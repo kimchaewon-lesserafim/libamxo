@@ -233,7 +233,7 @@ int amxo_parser_add_mibs(amxo_parser_t* parser,
 
    This function loops over all known MIB odl files, and will remove
    each MIB from the provided data model object if the MIB was added to the
-   object and the object is not mathching the MIB expression any more.
+   object and the object is not matching the MIB expression any more.
 
    When an expression evaluation function is provided, the MIB expression
    will be passed to that function together with the data model object.

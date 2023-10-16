@@ -70,13 +70,13 @@ extern "C"
    - Library Import
    - Automatic - the default resolver if no resolver is specified
 
-   In the odl file, the odl parrser can be instructed to use a specific
+   In the odl file, the odl parser can be instructed to use a specific
    function resolver. After each function definition a resolver directive can
    be placed. Such a resolver directive starts with "<!" and ends with "!>".
 
-   In bewteen the name of the resolver and optionally extra resolver data can
+   In between the name of the resolver and optionally extra resolver data can
    be placed. The resolver data is specific for each resolver, please read
-   the documetation of the resolver itself.
+   the documentation of the resolver itself.
 
    Default resolver names:
    - Function table resolver - "ftab"
@@ -85,7 +85,7 @@ extern "C"
 
    If no resolver directive is specified, the automatic resolver is used.
 
-   If a resolver directuve is specified, the resolver is used, no other resolvers
+   If a resolver directive is specified, the resolver is used, no other resolvers
    are used.
 
    If a data model can not be resolved, the odl parser continues and the data
@@ -106,7 +106,7 @@ extern "C"
 
    To supply the function pointers use @ref amxo_resolver_ftab_add
 
-   @subsubsection amxo_resolver_ftab_directive Function Table Reslover Directive
+   @subsubsection amxo_resolver_ftab_directive Function Table Resolver Directive
 
    @paragraph ftab_directive_format
 
@@ -118,7 +118,7 @@ extern "C"
    in the odl file is used.
 
    @paragraph ftab_directive_examples
-     Search a function implatation for the data model method "say" in the function
+     Search a function implementation for the data model method "say" in the function
      table resolver, with name "say.
    @code
      %define {
@@ -128,7 +128,7 @@ extern "C"
      }
    @endcode
 
-     Search a function implatation for the data model method "say" in the function
+     Search a function implementation for the data model method "say" in the function
      table resolver, with name "dump".
    @code
      %define {
@@ -322,7 +322,7 @@ void amxo_parser_remove_resolver_data(amxo_parser_t* parser,
 
    Adds a C function to the function table resolver. The same function can be
    added multiple times using a different name. This makes it possible
-   to use the same inmplenentation for different data model methods.
+   to use the same implementation for different data model methods.
 
    Function names can be prepended with the full object path.
 
@@ -345,7 +345,7 @@ void amxo_parser_remove_resolver_data(amxo_parser_t* parser,
 
    @param parser the odl parser instance
    @param fn_name the data model method name
-   @param fn the function pointer (C implementaton), use macro @ref AMXO_FUNC
+   @param fn the function pointer (C implementation), use macro @ref AMXO_FUNC
 
    @return
    Retruns 0 when the function is added to the function table.
@@ -392,7 +392,7 @@ void amxo_resolver_ftab_clear(amxo_parser_t* parser);
    Opens a shared object file (.so file)
 
    The import function resolver can load shared objects. During parsing
-   of the odl file all "import" mentiones will call this method to open and
+   of the odl file all "import" mentions will call this method to open and
    load the shared object.
 
    Using this function it is possible to load shared objects prior to start
@@ -419,7 +419,7 @@ void amxo_resolver_ftab_clear(amxo_parser_t* parser);
 
    @return
 
-   Retruns 0 when the function is removed from the function table.
+   Returns 0 when the function is removed from the function table.
  */
 int amxo_resolver_import_open(amxo_parser_t* parser,
                               const char* so_name,
@@ -431,7 +431,7 @@ int amxo_resolver_import_open(amxo_parser_t* parser,
    @brief
    Unloads all loaded shared objects
 
-   Removes all loaded shared objects from memory, unregardless they are referenced.
+   Removes all loaded shared objects from memory, regardless whether they are referenced.
    This function is typically called just before exiting the application,
 
    @warning

@@ -95,7 +95,7 @@ At the moment of writing the following bus systems and protocols can be used:
 - [pcb](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_pcb) (SoftAtHome proprietary bus system).
 - [USP](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_usp)/IMTP - [USP](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_usp)/MQTT.
 - [RBus](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_rbus) (in development, check the gitlab repository for the current state).
-- [DBus](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_dbus) (in development, chech the gitlab repository for the current state).
+- [DBus](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_dbus) (in development, check the gitlab repository for the current state).
 - [JSONRPC](https://gitlab.com/prpl-foundation/components/ambiorix/modules/amxb_backends/amxb_jsonrpc) (currently not opensourced).
 
 An ODL file is a structured text file. At the top level the following elements can be used:
@@ -215,7 +215,7 @@ For more information about `<NAME>` read [\<NAME\>](#name) in [Appendix A - Synt
 
 Using the `print` instruction messages can be printed to `stdout`. The print instruction can be used anywhere at top level, between sections.
 
-It can be used to print the values of configuration options, which can be helpfull in finding out what the current value of a configuration options is at that moment.
+It can be used to print the values of configuration options, which can be helpful in finding out what the current value of a configuration options is at that moment.
 
 The `print` instruction must be terminated with a `;`.
 
@@ -347,9 +347,9 @@ Just before the end of `included.odl` the value of `Option1` is printed and is a
 
 ### Configuration Option Names
 
-The names of configuration options can contain any character except space characters, but it is recommanded to only use 0 - 9, a - z, A - Z, _ and -. When using other characters it is recommended to put the name between quotes (single or double), to avoid conflicts or misinterpretation by the parser.
+The names of configuration options can contain any character except space characters, but it is recommended to only use 0 - 9, a - z, A - Z, _ and -. When using other characters it is recommended to put the name between quotes (single or double), to avoid conflicts or misinterpretation by the parser.
 
-If a name contains dots (`.`), it referes to an element which is in a table or array. If the dots are part of the name it must be put between double and single quotes.
+If a name contains dots (`.`), it refers to an element which is in a table or array. If the dots are part of the name it must be put between double and single quotes.
 
 A configuration option name can not use references to other configuration options or environment variables.
 
@@ -413,7 +413,7 @@ The values in a table or an array can be again one of these types. In other word
 > }
 > ```
 >
-> The second `MyTable` definition will overide the first definition of `MyTable`. In other words the configuration option `MyTable.MySubTable` will not exist anymore, including all sub-values if any. Also the array `MySubArray` will not exist anymore.
+> The second `MyTable` definition will override the first definition of `MyTable`. In other words the configuration option `MyTable.MySubTable` will not exist anymore, including all sub-values if any. Also the array `MySubArray` will not exist anymore.
 >
 > It is possible to change or add values in tables or arrays, by using the dot notation in the name.
 >
@@ -496,7 +496,7 @@ Everything between the curly braces `{` and `}` is considered as the body of the
 
 In a `%define` section a hierarchical object tree can be defined. Such a hierarchical object tree is also known as a `data model`. It is possible to define a part of the TR181 data model as described in the [tr181 BBF data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html).
 
-Using `select` it is possilble to extend already define objects.
+Using `select` it is possible to extend already define objects.
 
 ***
 > **NOTE**<br>
@@ -576,7 +576,7 @@ For more information about `<NUMBER>` read [\<NUMBER\>](#number) in [Appendix A 
 > ```
 > %define {
 >     %persistent object MQTT {
->         object Capabilitites {
+>         object Capabilities {
 >    
 >         }
 >         %persistent object Client[] {
@@ -687,7 +687,7 @@ For more information about `<PATH>` read [\<PATH\>](#path) in [Appendix A - Synt
 > ```
 > %define {
 >     object MQTT {
->         object Capabilitites {
+>         object Capabilities {
 >    
 >         }
 >         object Client[] {
@@ -717,7 +717,7 @@ Repeat the hierarchical data model object tree with select:
 > ```
 > %define {
 >     object MQTT {
->         object Capabilitites {
+>         object Capabilities {
 >   
 >         }
 >         object Client[] {
@@ -752,7 +752,7 @@ Use configuration option `define-behavior.existing-object` and repeating the obj
 >
 > %define {
 >     object MQTT {
->         object Capabilitites {
+>         object Capabilities {
 >   
 >         }
 >         object Client[] {
@@ -787,7 +787,7 @@ Use configuration option `define-behavior.existing-object` and object path:
 >
 > %define {
 >     object MQTT {
->         object Capabilitites {
+>         object Capabilities {
 >   
 >         }
 >         object Client[] {
@@ -853,7 +853,7 @@ For more information about `<BOOLEAN EXPRESSION>` read [\<BOOLEAN EXPRESSION\>](
 
 In above example the function `mqtt_client_added` will be called when:
 1. A new instance is added to `MQTT.Client`
-2. A new instance is added to any sub-objects of `MQTT.Client.{i}`. So the event handler will be called when a new instance of `MQTT.Client.{i}.Subuscription.` is added as well.
+2. A new instance is added to any sub-objects of `MQTT.Client.{i}`. So the event handler will be called when a new instance of `MQTT.Client.{i}.Subscription.` is added as well.
 
 ### Define parameters
 
@@ -1167,7 +1167,7 @@ The following parameter validation action are available:
 - `check_minimum_length`: Can be used on string type parameters (string, csv_string, ssv_string) and verifies if the new set value (string) is at least the specified length. This validation action takes one value, the minimum length (integer).
 - `check_maximum`:  This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is equal to or less than a maximum value. This action takes a value (integer), this is the maximum value.
 - `check_maximum_length`: Can be used on string type parameters (string, csv_string, ssv_string) and verifies if the new set value (string) is not bigger than the specified length. This validation action takes one value, the maximum length (integer).
-- `check_range`: This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is in the specified range. This action takes a value (array or object), that specifies the miniumum and maximum values. When an array is passed as value, the first item in the array must be the minimum value and the second value must be the maximum. When an object is passed as value,  the key 'min' specifies the minimum value and the key `max` specifies the maximum value. The minimum and maximum are included in the range.
+- `check_range`: This validation action can be used on numeric parameters (integers and doubles), and will check if the new set value is in the specified range. This action takes a value (array or object), that specifies the minimum and maximum values. When an array is passed as value, the first item in the array must be the minimum value and the second value must be the maximum. When an object is passed as value,  the key 'min' specifies the minimum value and the key `max` specifies the maximum value. The minimum and maximum are included in the range.
 - `check_enum`: This validation action can be used on any parameter type and will check if the new set value is in the provided array of possible values. This validation action takes one value, an array of possible values.
 - `check_is_in`: This validation action can be used on any parameter type and will check if the new set value is in the provided array of possible values. This validation action takes one value, a reference to a parameter in the data model containing the possible values. The referenced parameter should be of `comma separated string` or `space separated string` type.
 
@@ -1175,10 +1175,10 @@ The following parameter validation action are available:
 > ```
 > %define {
 >     object MyObject {
->         uint32 MyNumer1 = 10 {
+>         uint32 MyNumber1 = 10 {
 >             on action validate call check_minimum 5;
 >         }
->         uint32 MyNumer2 = 15 {
+>         uint32 MyNumber2 = 15 {
 >             on action validate call check_range {min = 5, max = 20};
 >         }
 >         string Text = "Option1" {
@@ -1375,7 +1375,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 
 All objects in the data model will have some default `%protected` functions. These functions are implemented in the [ambiorix data model library](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd). In most cases you should not call these functions directly. When accessing a `remote data model` use one of the [ambiorix bus agnostic APIs](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb), for accessing the `local data model` the data model management functions from the [ambiorix data model library](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd) could be a better choice as they allow more detailed operations on the data model.
 
-It is possible to overide the default implementations, but it is not recommended to do so. An example of a module that overides the default implementations is [mod_dmproxy](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmproxy) which can translate and forward the incoming requests and is mainly used to provide the [BBF TR181 data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html).
+It is possible to override the default implementations, but it is not recommended to do so. An example of a module that overrides the default implementations is [mod_dmproxy](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmproxy) which can translate and forward the incoming requests and is mainly used to provide the [BBF TR181 data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html).
 
 The default functions must not be defined on each object, the default functions are added automatically with the default implementation.
 
@@ -1439,7 +1439,7 @@ The default functions definitions are in odl definition format:
 
 ```
 
-When accessing a remote data model from your code it is adviced to use the functions provided by [ambiorix bus agnostic API's](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb) instead of calling these default functions directly. The methods of libamxb will do more then just call these data model methods, depending on the underlying bus system used. Some bus systems have a native data model as well, these native data models will not provide these data model methods. Using the bus agnostic API will make sure that the correct translations are done to be able to access these native data models as well.
+When accessing a remote data model from your code it is advised to use the functions provided by [ambiorix bus agnostic API's](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb) instead of calling these default functions directly. The methods of libamxb will do more then just call these data model methods, depending on the underlying bus system used. Some bus systems have a native data model as well, these native data models will not provide these data model methods. Using the bus agnostic API will make sure that the correct translations are done to be able to access these native data models as well.
 
 - use [amxb_get](http://sah2artifactory01.be.softathome.com:10000/documentation/ambiorix/libraries/libamxb/master/d4/d3e/a00116.html#ga9eec71677be213ec7ef464c9cd6d51f0) or [amxb_get_multiple](http://sah2artifactory01.be.softathome.com:10000/documentation/ambiorix/libraries/libamxb/master/d4/d3e/a00116.html#ga6e76cdde8fc3f543da36c43ec1d1a30f) to invoke `_get`
 - use [amxb_set](http://sah2artifactory01.be.softathome.com:10000/documentation/ambiorix/libraries/libamxb/master/d4/d3e/a00116.html#ga0f4f007c7994a819fbc7825e4a9d6ed6) or [amxb_set_multiple](http://sah2artifactory01.be.softathome.com:10000/documentation/ambiorix/libraries/libamxb/master/d4/d3e/a00116.html#gae880bb11f8b02f5797b974af0c96ec4c) to invoke `_set`
@@ -1587,7 +1587,7 @@ More information about the object attributes can be found at [Object Attributes]
 
 After the object name or object path the body of the populate can be put between `{` and `}`.
 
-In the body it is possible to set the value of one or more parameters of the selected object or add one or more instances if the selected object is a template object (aka mult-instance or table object).
+In the body it is possible to set the value of one or more parameters of the selected object or add one or more instances if the selected object is a template object (aka multi-instance or table object).
 
 Child objects can be selected using the same syntax in the object populate body.
 
@@ -1722,7 +1722,7 @@ Selecting the object for which a parameter value must be changed can be done in 
     }
     ```
 
-2. Use the hierarchical notiation
+2. Use the hierarchical notation
 
     ```ODL
     %populate {
@@ -1776,7 +1776,7 @@ As an alternative a regular expression can be used instead of a fixed event name
 on event regexp("<regexp>") call <event_handler_function>;
 ```
 
-When a regular expression is used the `event handler` function is called for any event where the event name matches the regualar expression, even if the `event` is defined after the ODL has been loaded.
+When a regular expression is used the `event handler` function is called for any event where the event name matches the regular expression, even if the `event` is defined after the ODL has been loaded.
 
 When only interested in events of a certain object it is possible to specify the object path:
 
@@ -1894,7 +1894,7 @@ The default order of resolving is:
 
 In most cases it will not be required to specify a function resolver instruction. The default odl parser function resolving behavior is in most cases sufficient. The behavior of the `import` and `auto` resolver can be modified using configuration options.
 
-When specifiying a resolver, at least the resolver name must be given. Parsing of the odl file fails when a unknown resolver name is set.
+When specifying a resolver, at least the resolver name must be given. Parsing of the odl file fails when a unknown resolver name is set.
 
 The resolver instructions starts with `<!` and ends with  `!>` and must be set behind the closing `)` of the argument list (blanks are allowed) or after the function name for actions or event handlers. Within the resolver definition, the first thing to mention is the resolver name which can not contain any blanks. The name must be ended with `:` or the closing `!>`.
 
@@ -1916,7 +1916,7 @@ When the function table resolver is used, the function name can be specified as 
 
 In above example the odl parser will use the function table resolver (**ftab**) and it will try to find a function implementation named `dummy_impl`. If no function is found the parser will continue with a warning. 
 
-If no function resolver instruction was specified the **auto** resolver would be used. In that case the function resolving would happen in this order and stops when a function imlpementation is found or no more function resolvers are available.
+If no function resolver instruction was specified the **auto** resolver would be used. In that case the function resolving would happen in this order and stops when a function implementation is found or no more function resolvers are available.
 
 1. A function implementation named `ForeReconnect` would be searched using the **ftab** resolver
 2. A function implementation named `_ForceReconnect` would be searched using the **import** resolver
@@ -1950,7 +1950,7 @@ In above example the **ftab** resolver will search for a function called `disabb
 
 In C code function implementations can be added to the function table.
 
-To add a function to the fuction table call:
+To add a function to the function table call:
 
 ```C
 int amxo_resolver_ftab_add(amxo_parser_t* parser, const char* fn_name, amxo_fn_ptr_t fn);
@@ -1976,7 +1976,7 @@ The odl parser already adds a set of parameter validation functions. All these f
 
 A parameter read action function is added to the function table. This function can be used with `on action read` in parameter definition bodies.
 
-- `hide_value` - will callfunction `amxd_action_param_read_hidden_value`
+- `hide_value` - will call function `amxd_action_param_read_hidden_value`
 
 An object add instance action function is added to the function table. This function can be used with `on action add-inst` in multi-instance object definition bodies.
 
@@ -1997,13 +1997,13 @@ All these functions take data as input. For more information about these functio
 > }
 > ```
 
-In above example a protected (internal only) parameter `MaxClients` is added to the object `MQTT` which must have a minimum value of 1. To limit the number of `MQTT.Clients.` it is possible to define the maximum number of instances between `[` and `]`, but this maximum can not be changed at run-time, it is a fixed maximum. To make it configurable at run time the action implementation `add-inst` is overiden with `verify_max_instances` which can take a references to a parameter in the data model. The value of that parameter is used as maximum.
+In above example a protected (internal only) parameter `MaxClients` is added to the object `MQTT` which must have a minimum value of 1. To limit the number of `MQTT.Clients.` it is possible to define the maximum number of instances between `[` and `]`, but this maximum can not be changed at run-time, it is a fixed maximum. To make it configurable at run time the action implementation `add-inst` is overridden with `verify_max_instances` which can take a references to a parameter in the data model. The value of that parameter is used as maximum.
 
 ### Import Resolver
 
 The import resolver uses the linux dynamic loaded libraries. Dynamically loaded (DL) libraries are libraries that are loaded at times other than during the startup of a program. They're particularly useful for implementing plugins or modules.
 
-The import resolvers uses [dlopen](https://man7.org/linux/man-pages/man3/dlopen.3.html) to load a shared library and [dlsym](https://linux.die.net/man/3/dlsym) to resolve symbols. Whenever the `import` keyword is encountered, the odl parser will instruct the import resolver to load the shared library mentioned. A shared object can only be loaded once, only the first import of a shared object will be taken into account, all other occurences of imports of the same shared object will have no effect. When a function implmentation needs to be resolved the import resolver will try to resolve the symbol using `dlsym` from the shared libraries. It will try each shared library (in the order they are loaded), and stops trying to resolve the symbol as soon as it is found in one of the shared libraries. 
+The import resolvers uses [dlopen](https://man7.org/linux/man-pages/man3/dlopen.3.html) to load a shared library and [dlsym](https://linux.die.net/man/3/dlsym) to resolve symbols. Whenever the `import` keyword is encountered, the odl parser will instruct the import resolver to load the shared library mentioned. A shared object can only be loaded once, only the first import of a shared object will be taken into account, all other occurrences of imports of the same shared object will have no effect. When a function implementation needs to be resolved the import resolver will try to resolve the symbol using `dlsym` from the shared libraries. It will try each shared library (in the order they are loaded), and stops trying to resolve the symbol as soon as it is found in one of the shared libraries. 
 
 The symbol name is by default the same as mentioned in the odl file, prefixed with an underscore (`_`) or prefixed with an underscore followed by the object name.
 
@@ -2021,7 +2021,7 @@ import "tr181-mqtt.so" as "tr181-mqtt";
 }
 ```
 
-In the above example the shared object (dl library) `tr181-mqtt.so` will be loaded using `dlopen`. The acion callback handlers `mqtt_instance_is_valid` and `matt_instance_cleanup` will be resolved using `dlsym` after prefixing them with `_` or `_CLient_`. The symbols that will be resolved by the import resolver are `_mqtt_instance_is_valid` or `_Client_mqtt_instance_is_valid` and `_mqtt_instance_cleanup` or `_Client_mqtt_instance_cleanup`.
+In the above example the shared object (dl library) `tr181-mqtt.so` will be loaded using `dlopen`. The action callback handlers `mqtt_instance_is_valid` and `matt_instance_cleanup` will be resolved using `dlsym` after prefixing them with `_` or `_CLient_`. The symbols that will be resolved by the import resolver are `_mqtt_instance_is_valid` or `_Client_mqtt_instance_is_valid` and `_mqtt_instance_cleanup` or `_Client_mqtt_instance_cleanup`.
 
 When with the `import` instruction a relative path is specified (not starting with a `/`), the import resolver will search the shared object in the directories mentioned by the `import-dirs` configuration option.
 
@@ -2029,7 +2029,7 @@ The import resolver will print error messages to `stderr` when loading of the sh
 
 Shared objects that were loaded with `import` but no symbols were resolved from the shared object will be unloaded after parsing the odl file, unless the attribute `RTLD_NODELETE` is set. More information about other attributes that can be set on import instructions can be found in [import](#import) section in this document.
 
-When multiple shared objects exports the same symbols, it is possible to provide resolver instruction to indicate which sahred object must be used. When the symbol name in the shared object doesn't match the function name in the odl, resolver instructions can be used to specify which symbol must be resolved.
+When multiple shared objects exports the same symbols, it is possible to provide resolver instruction to indicate which shared object must be used. When the symbol name in the shared object doesn't match the function name in the odl, resolver instructions can be used to specify which symbol must be resolved.
 
 In the resolver instructions, the first part is the name of the function resolver, to use the import resolver specify the name `import`. The import resolver take as data the name of the shared object that needs to be used and optionally the name of the symbol that needs to be resolved. When import resolver instructions are provided, the name of the symbol is taken as is, no prefixing is done.
 
@@ -2054,7 +2054,7 @@ In above example, the odl parser is instructed to use in both cases the import r
 
 When functions can not be resolved (no implementation is found) the odl parser will continue with a warning.
 
-Using the import resolver it is possible to load shared objects with common data model functionality implemented, these shared objects are commonly refered to as `modules`. The [mod-dmext.so](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmext) is an example of such a module. This module provides extra parameter validation action callbacks and provides common TR-181 data model functionality.
+Using the import resolver it is possible to load shared objects with common data model functionality implemented, these shared objects are commonly referred to as `modules`. The [mod-dmext.so](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmext) is an example of such a module. This module provides extra parameter validation action callbacks and provides common TR-181 data model functionality.
 
 ## Resolver Instruction Syntax
 
@@ -2178,7 +2178,7 @@ A date-time value is a string that is formatted according to [RFC-3339](https://
 
 ## \<FILE\>
 
-Is a string containing an absolute or relative (filesystem) path folowed with a file name. The string must be put between quotes (single or double). Depending on the context where it is used, there could be a limitation on the files that can be used. A file path or name can also contain a configuration option or environment variable. To use a value of a confuration option use `${<NAME>}` or `${<PATH>}` where  `NAME` is the name of a configuration option or `PATH` is the path to the configuration option, this string will be replaced with the value of the configuration option. To use a value of an environment variable use `$(<NAME>)` where `NAME` is the name of the environment variable, the string will be replaced with the value of the environment variable. 
+Is a string containing an absolute or relative (filesystem) path followed with a file name. The string must be put between quotes (single or double). Depending on the context where it is used, there could be a limitation on the files that can be used. A file path or name can also contain a configuration option or environment variable. To use a value of a configuration option use `${<NAME>}` or `${<PATH>}` where  `NAME` is the name of a configuration option or `PATH` is the path to the configuration option, this string will be replaced with the value of the configuration option. To use a value of an environment variable use `$(<NAME>)` where `NAME` is the name of the environment variable, the string will be replaced with the value of the environment variable. 
 
 The path, if specified, and file name must be a valid filesystem file name or resolve to a valid filesystem file name.
 
@@ -2196,7 +2196,7 @@ Any positive or negative integer value. A number can be provided in:
 
 - hexa-decimal notation - prefix with `0x`
 - octal notation - prefix with `0`
-- binaray notation - prefix with `0b`
+- binary notation - prefix with `0b`
 - plain decimal notation
 
 A number may be prefixed with `+` or `-`.
@@ -2209,13 +2209,13 @@ Depending on the context this can have two meanings:
 - A data model object path, used in `%define` and `%populate` sections.
 - A filesystem path, used in `include`.
 
-The path to a configuration option is the concatination of each successive node separated with a "." (dot). In many places in the odl file the value of configuration options can be used. To use the value of a configuration option the notation `${<NAME>}` or `%{<PATH>}` can be used. At these places the string will be replaced with the value of the referenced configuration option. Be aware that when the configuration option is not defined, it will be replaced with an empty string.
+The path to a configuration option is the concatenation of each successive node separated with a "." (dot). In many places in the odl file the value of configuration options can be used. To use the value of a configuration option the notation `${<NAME>}` or `%{<PATH>}` can be used. At these places the string will be replaced with the value of the referenced configuration option. Be aware that when the configuration option is not defined, it will be replaced with an empty string.
 
-The path to a data model object is is the concatination of of each successive node in the hierarchy separated with a “.” (dot).
+The path to a data model object is is the concatenation of of each successive node in the hierarchy separated with a “.” (dot).
 
 ## \<RESOLVER\>
 
-Is the name of the function resolver that must be used. The resolver name must be provided as an unqouted string, no spaces allowed.
+Is the name of the function resolver that must be used. The resolver name must be provided as an unquoted string, no spaces allowed.
 
 The odl parser provides three function resolvers by default:
 
@@ -2231,7 +2231,7 @@ The default provided function resolvers are documented in [Function Resolving](#
 
 ## \<TEXT\>
 
-Text start with a quote (single or double) and ends with quote (single or double) . The same type of quote must be used at start end end. In between the double quotes any character is allowed. When the text is in between double quoutes, any double quote inside the text must be escaped with a '\' (backslash). When the text is in between single quotes, any single quote inside the text must be escaped with a `\`. A string may contain references to configuration options or environment variables using the notations `${<NAME>}` or `${<PATH>}` for configuration options and `$(<NAME>)` for environment variables. At these places the value of the configuration option or environment variable will be used. When they don't exist, they will be replaced with an empty string.
+Text start with a quote (single or double) and ends with quote (single or double) . The same type of quote must be used at start end end. In between the double quotes any character is allowed. When the text is in between double quotes, any double quote inside the text must be escaped with a '\' (backslash). When the text is in between single quotes, any single quote inside the text must be escaped with a `\`. A string may contain references to configuration options or environment variables using the notations `${<NAME>}` or `${<PATH>}` for configuration options and `$(<NAME>)` for environment variables. At these places the value of the configuration option or environment variable will be used. When they don't exist, they will be replaced with an empty string.
 
 ## \<TYPE\>
 
@@ -2255,7 +2255,7 @@ The supported types are:
 - fd
 - variant
 - double
-- datetime (string containg date time in [RFC-3339](https://tools.ietf.org/html/rfc3339) format)
+- datetime (string containing date time in [RFC-3339](https://tools.ietf.org/html/rfc3339) format)
 
 These types can be used on functions (function return value) and function arguments.
 For parameter definitions not all types are supported. For more information about supported parameter types see [Define Parameters](#define-parameters).
@@ -2266,11 +2266,11 @@ For parameter definitions not all types are supported. For more information abou
 
 Can be one of:
 
-- **Text**: Text start with a quote (single or double) and ends with quote (single or double) . The same type of quote must be used at start end end. In between the double quotes any character is allowed. When the text is in between double quoutes, any double quote inside the text must be escaped with a '\' (backslash). When the text is in between single quotes, any single quote inside the text must be escaped with a `\`. A string may contain references to configuration options or environment variables using the notations `${<NAME>}` or `${<PATH>}` for configuration options and `$(<NAME>)` for environment variables. At these places the value of the configuration option or environment variable will be used. When they don't exist, they will be replaced with an empty string.
+- **Text**: Text start with a quote (single or double) and ends with quote (single or double) . The same type of quote must be used at start end end. In between the double quotes any character is allowed. When the text is in between double quotes, any double quote inside the text must be escaped with a '\' (backslash). When the text is in between single quotes, any single quote inside the text must be escaped with a `\`. A string may contain references to configuration options or environment variables using the notations `${<NAME>}` or `${<PATH>}` for configuration options and `$(<NAME>)` for environment variables. At these places the value of the configuration option or environment variable will be used. When they don't exist, they will be replaced with an empty string.
 - **Word**: A string wihtout any space characters (space, tab, newline), can contain any character (except spaces) and doesn't need to be put between quotes (single or double).
 - **Number**: A number can only contain numeric characters, a '-' sign can be put in front to indicate negative numbers. Numbers between quotes (double quotes) are considered text. Numbers can be notated in hexadecimal notation (prefixed with 0x), octal notation (starts with 0), binary notation (prefixed with 0b) or plain decimal notation.
 - **Boolean**: `true` or `false` are the only accepted values. When put between quotes (single or double) the values are considered as text.
-- **Table**: A table starts with `{` and ends with `}`. Within a table key-value pairs can be added, a key can be a **word** or **text**. a value can be any value. Duplicate keys are not supported, when the same key is used more then once in a table, only the first occurence is taken into account, the next occurences are ignored. Each entry in the table is separated from the next entry using ','. No ',' may be added after the last entry.
+- **Table**: A table starts with `{` and ends with `}`. Within a table key-value pairs can be added, a key can be a **word** or **text**. a value can be any value. Duplicate keys are not supported, when the same key is used more then once in a table, only the first occurence is taken into account, the next occurrences are ignored. Each entry in the table is separated from the next entry using ','. No ',' may be added after the last entry.
 - **Array**: An array starts with '[' and ends with ']'. Within an array any value can be specified. Each entry must be separated from the previous with a ','. No ',' may be added after the last entry.
 
 # Appendix B - Attributes
@@ -2515,13 +2515,13 @@ To save configuration options use `amxo_parser_save_config` or `amxo_parser_save
 
 To save a data model (or part of a data model) use `amxo_parser_save_object` or `amxo_parser_save`. 
 
-When saving the data model only objects and parameters with the attribute `%persistent` are taken into account. When an object is encounterd in the hierarchical object tree that doesn't have the `%persistent` attribute, nothing of that object or it's sub-tree is saved, event in child objects or parameters in that object have the `%persistent` attribute set. 
+When saving the data model only objects and parameters with the attribute `%persistent` are taken into account. When an object is encountered in the hierarchical object tree that doesn't have the `%persistent` attribute, nothing of that object or it's sub-tree is saved, event in child objects or parameters in that object have the `%persistent` attribute set. 
 
 # Appendix E - Tools and Applications Using ODL Parser
 
 ## Ambiorix Run Time (amxrt) 
 
-The ambiorix runtime (amxrt) is an application that provides base functionality to turn your defined data model using the Object Definition Language (odl) into a functional application that expsoses a data modle to other applications using a bus system or a protocol.
+The ambiorix runtime (amxrt) is an application that provides base functionality to turn your defined data model using the Object Definition Language (odl) into a functional application that exposes a data model to other applications using a bus system or a protocol.
 
 Amxrt provides besides parsing the odl files using libamxo (the odl parser):
 
@@ -2578,7 +2578,7 @@ This structure contains a `hash table iterator`, this will be used by the `funct
 Three function pointers can be provided:
 
 1. `get` - This function is optional, when available (not NULL) it will be called when a new odl parser is created using `amxo_parser_init` or `amxo_parser_new`. This function can be used to set the `default` options for the function resolver in the parser `configuration` and to do extra initialization if needed.
-2. `clean` - This function is optional, when availble (not NULL) it will be called when an odl parser instance is deleted using `amxo_parser_clean` or `amxo_parser_delete`. This function can be used to remove the resolver `configuration` from the odl parser and to do extra clean-up if needed.
+2. `clean` - This function is optional, when available (not NULL) it will be called when an odl parser instance is deleted using `amxo_parser_clean` or `amxo_parser_delete`. This function can be used to remove the resolver `configuration` from the odl parser and to do extra clean-up if needed.
 3. `resolve` - This function is mandatory and does the real work. It should return a valid function pointer or NULL if no function could be provided. 
 
 The prototypes of these functions are:
@@ -2655,7 +2655,7 @@ DESTRUCTOR_LVL(110) static void amxo_ftab_cleanup(void) {
 
 ***
 > **NOTE**<br>
-> It is possible to remove the default function resolvers, altough not recommended. 
+> It is possible to remove the default function resolvers, although not recommended. 
 ***
 
 ## Examples
@@ -2664,7 +2664,7 @@ DESTRUCTOR_LVL(110) static void amxo_ftab_cleanup(void) {
 
 The LUA function resolver [mod-lua-amx](https://gitlab.com/prpl-foundation/components/ambiorix/bindings/lua/mod-lua-amx) adds a function resolver that makes it possible to implement validate action callback handlers, event callback handlers and data model function in LUA directly in the odl file using the function resolver instructions.
 
-This can be handy to implement simple data models, no need to write C code, compile and istall it, just write the implementations in LUA directly in the odl file. Other use cases to use the LUA function resolver are:
+This can be handy to implement simple data models, no need to write C code, compile and install it, just write the implementations in LUA directly in the odl file. Other use cases to use the LUA function resolver are:
 
 - prototyping 
 - Proof Of Concept implementations
