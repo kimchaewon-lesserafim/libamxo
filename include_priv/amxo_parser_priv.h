@@ -139,157 +139,164 @@ typedef struct _amxo_res_data {
     amxc_htable_t data;
 } amxo_res_data_t;
 
-void PRIVATE amxo_parser_free_event(amxc_llist_it_t* it);
+PRIVATE
+void amxo_parser_free_event(amxc_llist_it_t* it);
 
-void PRIVATE amxo_ftab_fn_free(const char* key,
-                               amxc_htable_it_t* it);
+PRIVATE
+void amxo_ftab_fn_free(const char* key, amxc_htable_it_t* it);
 
-void PRIVATE amxo_parser_del_mib_info(const char* key,
-                                      amxc_htable_it_t* it);
+PRIVATE
+void amxo_parser_del_mib_info(const char* key, amxc_htable_it_t* it);
 
-ssize_t PRIVATE amxo_parser_fd_reader(amxo_parser_t* parser,
-                                      char* buf,
-                                      size_t max_size);
+PRIVATE
+ssize_t amxo_parser_fd_reader(amxo_parser_t* parser, char* buf, size_t max_size);
 
-int PRIVATE amxo_parser_parse_file_impl(amxo_parser_t* parser,
-                                        const char* file_path,
-                                        amxd_object_t* object);
+PRIVATE
+int amxo_parser_parse_file_impl(amxo_parser_t* parser, const char* file_path, amxd_object_t* object);
 
-void PRIVATE amxo_parser_child_init(amxo_parser_t* parser);
+PRIVATE
+void amxo_parser_child_init(amxo_parser_t* parser);
 
-void PRIVATE amxo_parser_create_lex(amxo_parser_t* parser);
-void PRIVATE amxo_parser_destroy_lex(amxo_parser_t* parser);
+PRIVATE
+void amxo_parser_create_lex(amxo_parser_t* parser);
 
-void PRIVATE amxo_parser_msg(amxo_parser_t* parser, const char* format, ...) \
+PRIVATE
+void amxo_parser_destroy_lex(amxo_parser_t* parser);
+
+PRIVATE
+void amxo_parser_msg(amxo_parser_t* parser, const char* format, ...) \
     __attribute__ ((format(printf, 2, 3)));
 
-int PRIVATE amxo_parser_printf(amxo_parser_t* parser, const char* format, ...) \
+PRIVATE
+int amxo_parser_printf(amxo_parser_t* parser, const char* format, ...) \
     __attribute__ ((format(printf, 2, 3)));
 
-bool PRIVATE amxo_parser_find(amxo_parser_t* parser,
-                              const amxc_llist_t* dirs,
-                              const char* file_path,
-                              char** full_path);
 
-bool PRIVATE amxo_parser_check_attr(amxo_parser_t* pctx,
-                                    int64_t attributes,
-                                    int64_t bitmask);
+PRIVATE
+bool amxo_parser_find(amxo_parser_t* parser, const amxc_llist_t* dirs,
+                      const char* file_path, char** full_path);
 
-bool PRIVATE amxo_parser_set_param_attrs(amxo_parser_t* pctx,
-                                         uint64_t attr,
-                                         bool enable);
-bool PRIVATE amxo_parser_set_param_flags(amxo_parser_t* pctx, amxc_var_t* flags);
 
-bool PRIVATE amxo_parser_set_object_attrs(amxo_parser_t* pctx,
-                                          uint64_t attr,
-                                          bool enable);
+PRIVATE
+bool amxo_parser_check_attr(amxo_parser_t* pctx, int64_t attributes, int64_t bitmask);
 
-int PRIVATE amxo_parser_create_object(amxo_parser_t* pctx,
-                                      const char* name,
-                                      int64_t attr_bitmask,
-                                      amxd_object_type_t type);
+PRIVATE
+bool amxo_parser_set_param_attrs(amxo_parser_t* pctx, uint64_t attr, bool enable);
 
-bool amxo_parser_add_instance(amxo_parser_t* pctx,
-                              uint32_t index,
-                              const char* name,
-                              amxc_var_t* params);
+PRIVATE
+bool amxo_parser_set_param_flags(amxo_parser_t* pctx, amxc_var_t* flags);
 
-bool PRIVATE amxo_parser_push_object(amxo_parser_t* pctx,
-                                     const char* name);
+PRIVATE
+bool amxo_parser_set_object_attrs(amxo_parser_t* pctx, uint64_t attr, bool enable);
 
-bool PRIVATE amxo_parser_pop_object(amxo_parser_t* pctx);
+PRIVATE
+int amxo_parser_create_object(amxo_parser_t* pctx, const char* name,
+                              int64_t attr_bitmask, amxd_object_type_t type);
 
-bool PRIVATE amxo_parser_push_param(amxo_parser_t* pctx,
-                                    const char* name,
-                                    int64_t attr_bitmask,
-                                    uint32_t type);
+PRIVATE
+bool amxo_parser_add_instance(amxo_parser_t* pctx, uint32_t index,
+                              const char* name, amxc_var_t* params);
 
-int PRIVATE amxo_parser_set_param(amxo_parser_t* pctx,
-                                  const char* name,
-                                  amxc_var_t* value);
+PRIVATE
+bool amxo_parser_push_object(amxo_parser_t* pctx, const char* name);
 
-bool PRIVATE amxo_parser_pop_param(amxo_parser_t* pctx);
+PRIVATE
+bool amxo_parser_pop_object(amxo_parser_t* pctx);
 
-int PRIVATE amxo_parser_push_func(amxo_parser_t* pctx,
-                                  const char* name,
-                                  int64_t attr_bitmask,
-                                  uint32_t type);
+PRIVATE
+bool amxo_parser_push_param(amxo_parser_t* pctx, const char* name,
+                            int64_t attr_bitmask, uint32_t type);
 
-bool PRIVATE amxo_parser_set_function_flags(amxo_parser_t* pctx, amxc_var_t* flags);
+PRIVATE
+int amxo_parser_set_param(amxo_parser_t* pctx, const char* name, amxc_var_t* value);
 
-void PRIVATE amxo_parser_pop_func(amxo_parser_t* pctx);
+PRIVATE
+bool amxo_parser_pop_param(amxo_parser_t* pctx);
 
-bool PRIVATE amxo_parser_add_arg(amxo_parser_t* pctx,
-                                 const char* name,
-                                 int64_t attr_bitmask,
-                                 uint32_t type,
-                                 amxc_var_t* def_value);
+PRIVATE
+int amxo_parser_push_func(amxo_parser_t* pctx, const char* name,
+                          int64_t attr_bitmask, uint32_t type);
 
-bool PRIVATE amxo_parser_set_counter(amxo_parser_t* pctx,
-                                     const char* param_name);
+PRIVATE
+bool amxo_parser_set_function_flags(amxo_parser_t* pctx, amxc_var_t* flags);
 
-int PRIVATE amxo_parser_subscribe_path(amxo_parser_t* pctx,
-                                       const char* event,
-                                       bool event_is_regexp,
-                                       const char* path,
-                                       bool path_is_regexp);
+PRIVATE
+void amxo_parser_pop_func(amxo_parser_t* pctx);
 
-int PRIVATE amxo_parser_subscribe(amxo_parser_t* pctx,
-                                  const char* event,
-                                  bool event_is_regexp,
-                                  const char* full_expr);
+PRIVATE
+bool amxo_parser_add_arg(amxo_parser_t* pctx, const char* name, int64_t attr_bitmask,
+                         uint32_t type, amxc_var_t* def_value);
 
-int amxo_parser_subscribe_object(amxo_parser_t* pctx,
-                                 const char* event,
-                                 bool event_is_regexp,
-                                 const char* full_expr);
+PRIVATE
+bool amxo_parser_set_counter(amxo_parser_t* pctx, const char* param_name);
 
-int PRIVATE amxo_parser_add_post_include(amxo_parser_t* pctx,
-                                         const char* file_path);
-int PRIVATE amxo_parser_include(amxo_parser_t* pctx, const char* file_path);
 
-amxc_htable_t* PRIVATE amxo_parser_get_resolvers(void);
+PRIVATE
+int amxo_parser_subscribe_path(amxo_parser_t* pctx, const char* event, bool event_is_regexp,
+                               const char* path, bool path_is_regexp);
 
-int PRIVATE amxo_parser_resolve_internal(amxo_parser_t* parser,
-                                         const char* fn_name,
-                                         amxo_fn_type_t type,
-                                         const char* data);
+PRIVATE
+int amxo_parser_subscribe(amxo_parser_t* pctx, const char* event,
+                          bool event_is_regexp, const char* full_expr);
 
-void PRIVATE amxo_resolver_import_clean(amxo_parser_t* parser,
-                                        void* priv);
+PRIVATE
+int amxo_parser_subscribe_object(amxo_parser_t* pctx, const char* event,
+                                 bool event_is_regexp, const char* full_expr);
 
-int PRIVATE amxo_parser_resolve(amxo_parser_t* parser,
-                                const char* resolver_name,
-                                const char* func_name,
-                                amxo_fn_type_t type,
-                                const char* data);
+PRIVATE
+int amxo_parser_add_post_include(amxo_parser_t* pctx, const char* file_path);
 
-void PRIVATE amxo_parser_clean_resolvers(amxo_parser_t* parser);
-void PRIVATE amxo_parser_init_resolvers(amxo_parser_t* parser);
+PRIVATE
+int amxo_parser_include(amxo_parser_t* pctx, const char* file_path);
 
-int PRIVATE amxo_parser_call_entry_point(amxo_parser_t* pctx,
-                                         const char* lib_name,
-                                         const char* fn_name);
 
-int PRIVATE amxo_parser_set_action(amxo_parser_t* pctx,
-                                   amxo_action_t action,
-                                   amxc_var_t* data);
+PRIVATE
+amxc_htable_t* amxo_parser_get_resolvers(void);
 
-amxo_action_t PRIVATE amxo_parser_get_action_id(amxo_parser_t* pctx,
-                                                const char* action_name);
 
-void PRIVATE amxo_parser_print(amxo_parser_t* pctx, const char* text);
+PRIVATE
+int amxo_parser_resolve_internal(amxo_parser_t* parser, const char* fn_name,
+                                 amxo_fn_type_t type, const char* data);
 
-bool PRIVATE amxo_parser_add_mib(amxo_parser_t* pctx,
-                                 const char* mib_name);
+PRIVATE
+void amxo_resolver_import_clean(amxo_parser_t* parser, void* priv);
 
-void PRIVATE amxo_parser_connection_free(amxc_llist_it_t* it);
+PRIVATE
+int amxo_parser_resolve(amxo_parser_t* parser, const char* resolver_name,
+                        const char* func_name, amxo_fn_type_t type, const char* data);
 
-bool PRIVATE amxo_parser_no_resolve(amxo_parser_t* parser);
+PRIVATE
+void amxo_parser_clean_resolvers(amxo_parser_t* parser);
 
-bool PRIVATE amxo_parser_check_config(amxo_parser_t* pctx,
-                                      const char* path,
-                                      const char* check);
+PRIVATE
+void amxo_parser_init_resolvers(amxo_parser_t* parser);
+
+PRIVATE
+int amxo_parser_call_entry_point(amxo_parser_t* pctx, const char* lib_name, const char* fn_name);
+
+PRIVATE
+int amxo_parser_set_action(amxo_parser_t* pctx, amxo_action_t action, amxc_var_t* data);
+
+PRIVATE
+amxo_action_t amxo_parser_get_action_id(amxo_parser_t* pctx, const char* action_name);
+
+PRIVATE
+void amxo_parser_print(amxo_parser_t* pctx, const char* text);
+
+PRIVATE
+bool amxo_parser_add_mib(amxo_parser_t* pctx, const char* mib_name);
+
+PRIVATE
+void amxo_parser_connection_free(amxc_llist_it_t* it);
+
+PRIVATE
+bool amxo_parser_no_resolve(amxo_parser_t* parser);
+
+PRIVATE
+bool amxo_parser_check_config(amxo_parser_t* pctx, const char* path, const char* check);
+
+PRIVATE
+void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value);
 
 #ifdef __cplusplus
 }

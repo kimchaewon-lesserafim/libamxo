@@ -285,13 +285,24 @@ exit:
     return retval;
 }
 
+static void amxo_parser_escape_value(amxc_string_t* value) {
+    amxc_string_replace(value, "\\", "\\\\", UINT32_MAX);
+    amxc_string_replace(value, "$", "\\$", UINT32_MAX);
+    amxc_string_replace(value, "(", "\\(", UINT32_MAX);
+    amxc_string_replace(value, ")", "\\)", UINT32_MAX);
+    amxc_string_replace(value, "{", "\\{", UINT32_MAX);
+    amxc_string_replace(value, "}", "\\}", UINT32_MAX);
+    amxc_string_replace(value, "\"", "\\\"", UINT32_MAX);
+    amxc_string_replace(value, "'", "\\'", UINT32_MAX);
+
+}
+
 static int amxo_parser_save_value(int fd,
                                   amxc_var_t* value,
                                   amxc_string_t* buffer,
                                   const char* termination) {
     int type = amxc_var_type_of(value);
     int retval = 0;
-    const char* const_txt = NULL;
     char* txt = NULL;
     switch(type) {
     case AMXC_VAR_ID_INT8:
@@ -314,10 +325,15 @@ static int amxo_parser_save_value(int fd,
         break;
     case AMXC_VAR_ID_CSTRING:
     case AMXC_VAR_ID_SSV_STRING:
-    case AMXC_VAR_ID_CSV_STRING:
-        const_txt = amxc_var_constcast(cstring_t, value);
-        amxo_parser_writef(fd, buffer, "\"%s\"%s", const_txt, termination);
-        break;
+    case AMXC_VAR_ID_CSV_STRING: {
+        amxc_string_t str_value;
+        amxc_string_init(&str_value, 0);
+        amxc_string_set(&str_value, amxc_var_constcast(cstring_t, value));
+        amxo_parser_escape_value(&str_value);
+        amxo_parser_writef(fd, buffer, "\"%s\"%s", amxc_string_get(&str_value, 0), termination);
+        amxc_string_clean(&str_value);
+    }
+    break;
     case AMXC_VAR_ID_HTABLE:
         amxo_parser_writef(fd, buffer, "{\n");
         indentation++;

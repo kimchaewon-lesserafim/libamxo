@@ -276,3 +276,16 @@ void amxo_parser_print(amxo_parser_t* pctx, const char* text) {
 
     amxc_string_clean(&print_txt);
 }
+
+void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value) {
+    amxc_string_trim(value, NULL);
+    amxc_string_resolve(value, &pctx->config);
+    amxc_string_replace(value, "\\\\", "\\", UINT32_MAX);
+    amxc_string_replace(value, "\\$", "$", UINT32_MAX);
+    amxc_string_replace(value, "\\(", "(", UINT32_MAX);
+    amxc_string_replace(value, "\\)", ")", UINT32_MAX);
+    amxc_string_replace(value, "\\{", "{", UINT32_MAX);
+    amxc_string_replace(value, "\\}", "}", UINT32_MAX);
+    amxc_string_replace(value, "\\\"", "\"", UINT32_MAX);
+    amxc_string_replace(value, "\\'", "'", UINT32_MAX);
+}

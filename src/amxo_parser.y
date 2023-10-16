@@ -1158,8 +1158,7 @@ value
       $1.txt[$1.length] = 0;
       amxc_string_init(&txt, $1.length + 1);
       amxc_string_append(&txt, $1.txt, $1.length);
-      amxc_string_trim(&txt, NULL);
-      amxc_string_resolve(&txt, &parser_ctx->config);
+      amxo_parser_resolve_value(parser_ctx, &txt);
       amxc_var_new(&$$); 
       amxc_var_push(cstring_t, $$, amxc_string_take_buffer(&txt));
     }
