@@ -56,24 +56,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
-#include <libgen.h>
-#include <ctype.h>
-#include <dlfcn.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 
 #define GET_OPTION(parser, name) \

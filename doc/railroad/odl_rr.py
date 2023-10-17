@@ -1,5 +1,6 @@
 # https://pypi.org/project/railroad-diagrams/
 # https://jakearchibald.github.io/svgomg/
+# Create svg files: for i in $(find . -name "*_rr.py"); do basename="${i%_rr.py}"; python3 $i > $basename.svg; done
 
 from railroad import *
 

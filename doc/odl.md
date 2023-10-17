@@ -1486,23 +1486,24 @@ For more information about `<NAME>` read [\<NAME\>](#name) in [Appendix A - Synt
 
 ### Define entry points
 
-Entry points can only be defined in `%define` section body.
+Entry points can only be specified within the `%define` section body.
 
-Entry-point functions can only be resolved using the [import resolver](#import-resolver).
+To resolve entry-point functions, you must utilize the [import resolver](#import-resolver).
 
-Entry points are functions in your plug-in implementation that can be called for multiple reasons. The Ambiorix runtime applications calls the entry points with reason 0 (AMXO_START) after the odl files are loaded and with reason 1 (AMXO_STOP) when the application is stopping. It calls the entry points with reason 2 (AMXO_ODL_LOADED) after the post include files are loaded. Note that these entry points will never be called if there are no post includes.
+Entry points represent functions within your plug-in implementation, and they can be invoked for various purposes. When using Ambiorix runtime applications, entry points are called with reason 0 (`AMXO_START`) after the ODL files are loaded and with reason 1 (`AMXO_STOP`) when the application is shutting down. Additionally, they are called with reason 2 (`AMXO_ODL_LOADED`) after the post-include files have been loaded.
 
-This gives the implementor of the plug-in the ability to provide a function that can do initialization and clean-up. Other applications that are using the odl parser library can invoke the entry points for other different reasons.
+> **Note**
+> If no post includes are available (`&include` is not used in any ODL file), the entry points will not be called with reason 2 (`AMXO_ODL_LOADED`).
 
-The entry points also open the possibility to have a different entry point for a different platform, so it will be possible to write the code once and use it on different platforms without changing it.
+Entry points are executed in the order they are encountered within the ODL files during startup (`AMXO_START`) and in reverse order during shutdown (`AMXO_STOP`). This arrangement grants plug-in implementors the flexibility to handle both initialization and clean-up. Other applications employing the ODL parser library can also invoke these entry points for different purposes.
 
-The only thing that needs to be changed is a single odl, that refers to another entrypoint.
+Furthermore, entry points offer the possibility of having different entry points for various platforms, making it feasible to write code once and utilize it across multiple platforms without modification. The only necessary alteration involves changing a single ODL file to reference a different entry point.
 
-To resolve an entry point a library name must be given followed by a function name. Here it is not possible to specify a function resolver instructions. The entry point definition always uses the [import resolver](#import-resolver).
+To resolve an entry point, specify a library name followed by a function name. It is not possible to provide function resolver instructions in this context; entry point definitions consistently employ the [import resolver](#import-resolver).
 
-The shared object that implements the entry-point functions(s) must be imported with [import](#import) instruction.
+The shared object implementing the entry-point function(s) must be imported using the [import](#import) instruction.
 
-Entry-point functions are defined in the odl by using the keyword **entry-point** followed with the shared object name (or its alias) a dot (`.`) followed by the entry-point function name. 
+You define entry-point functions in the ODL by using the keyword **entry-point**, followed by the shared object name (or its alias), and a dot (`.`) followed by the entry-point function name.
 
 ***
 > **NOTE**  
@@ -1861,6 +1862,60 @@ For more information about `<BOOLEAN EXPRESSION>` read [\<BOOLEAN EXPRESSION\>](
 >}
 >```
 
+### Object And Parameter Synchronization
+
+TODO
+
+#### SynObject And Parameter Synchronization syntax
+
+TODO
+
+![Synchronize Syntax](doc/railroad/synchronize.svg "synchronize")<br>
+
+![Sync Object Syntax](doc/railroad/synchronize_object.svg "sync object")<br>
+
+![Sync Param Syntax](doc/railroad/synchronize_parameter.svg "sync param")<br>
+
+
+#### Object And Parameter Synchronization example
+
+TODO
+```
+%define {
+    object A {
+        object A_template[] {
+            uint32 uint_A = 1;
+            string string_A = "I am A";
+        }
+
+        uint32 param_A = 2;
+    }
+
+    object B {
+        object B_template[] {
+            uint32 uint_B = 3;
+            string string_B = "I am B";
+        }
+
+        uint32 param_B = 4;
+    }
+}
+
+%populate {
+    synchronize 'A.' <-> 'B.' {
+        %batch parameter param_A <-> param_B;
+        object 'A_template.' <-> 'B_template.' {
+            %batch parameter uint_A <-> uint_B;
+            %batch parameter string_A <-> string_B;
+        }
+    }
+}
+```
+
+#### Object And Parameter Synchronization Use Cases
+
+TODO
+
 # Function Resolving
 
 The odl parser provides three function resolvers:
@@ -2096,7 +2151,8 @@ For more information about `<RESOLVER-DATA>` read [\<RESOLVER-DATA\>](#resolver-
 ***
 > **NOTE**<br>
 > The `list` action can only be defined on objects.<br>
-> The `add-inst` and `del-inst` actions can only be defined on multi-instance objects.
+> The `add-inst` and `del-inst` actions can only be defined on multi-instance objects.<br>
+> The `translate` and `apply` actions can only be define in object and parameter synchronization blocks.<br>
 ***
 
 ## **ARGUMENT**
@@ -2147,6 +2203,12 @@ For more information about `<RESOLVER-DATA>` read [\<RESOLVER-DATA\>](#resolver-
 ![Subscription Syntax](doc/railroad/event_subscribe.svg "subscription")<br>
 ## **SUBSCRIPTION ALTERNATIVE**
 ![Subscription Alternative Syntax](doc/railroad/event_subscribe_2.svg "subscription alternative")<br>
+## **SYNCHRONIZE**
+![Synchronize Syntax](doc/railroad/synchronize.svg "synchronize")<br>
+## **SYNC OBJECT**
+![Sync Object Syntax](doc/railroad/synchronize_object.svg "sync object")<br>
+## **SYNC PARAMETER**
+![Sync Param Syntax](doc/railroad/synchronize_parameter.svg "sync param")<br>
 ## **USERFLAGS**
 ![Userflags Syntax](doc/railroad/userflags.svg "userflags")<br>
 
@@ -2404,13 +2466,23 @@ Arguments declared with attribute `%strict` must be provided by the caller with 
 
 A default value for non-mandatory in arguments can be provided by adding a `=` behind the name of the argument followed with the default `value`.
 
-If no attributes are provided for an argument the default is `%in`. 
+If no attributes are provided for an argument the default is `%in`.
+
+## Synchronize Attributes
+
+- `%batch` - TODO
 
 # Appendix C - ODL Keywords
 
 None of the keywords can be used as a name or as a single word, but can be used in text (between quotes double or single).
 
 The keywords are grouped and in alphabetic order.
+
+## Section Keywords
+
+- `%config`
+- `%define`
+- `%populate`
 
 ## Language
 
@@ -2440,6 +2512,7 @@ The keywords are grouped and in alphabetic order.
 - `using`
 - `true`
 - `with`
+- `synchronize`
 
 ## Import Attributes
 
@@ -2447,13 +2520,11 @@ The keywords are grouped and in alphabetic order.
 - `RTLD_NODELETE`
 - `RTLD_NOW`
 
-## Section Keywords
+## Synchronize Attributes
 
-- `%config`
-- `%define`
-- `%populate`
+- `%batch`
 
-## Attribute Keywords
+## Object, Parameter And Function Attribute Keywords
 
 - `%global`
 - `%in`
@@ -2474,6 +2545,7 @@ The keywords are grouped and in alphabetic order.
 - `%unique`
 - `%volatile`
 - `!volatile`
+- `%async`
 
 ## Type Keywords
 
@@ -2506,6 +2578,14 @@ The keywords are grouped and in alphabetic order.
 - `read`
 - `validate`
 - `write`
+- `translate`
+- `apply`
+
+## Synchronize Directions
+
+- `<->`
+- `->`
+- `<-`
 
 # Appendix D - Saving the Data Model and Configuration Options
 
@@ -2515,29 +2595,29 @@ To save configuration options use `amxo_parser_save_config` or `amxo_parser_save
 
 To save a data model (or part of a data model) use `amxo_parser_save_object` or `amxo_parser_save`. 
 
-When saving the data model only objects and parameters with the attribute `%persistent` are taken into account. When an object is encountered in the hierarchical object tree that doesn't have the `%persistent` attribute, nothing of that object or it's sub-tree is saved, event in child objects or parameters in that object have the `%persistent` attribute set. 
+When saving the data model, only objects and parameters marked with the `%persistent` attribute are considered. If an object without the `%persistent` attribute is encountered within the hierarchical object tree, none of its contents or sub-tree will be saved, even if child objects or parameters within that object possess the `%persistent` attribute. 
 
 # Appendix E - Tools and Applications Using ODL Parser
 
 ## Ambiorix Run Time (amxrt) 
 
-The ambiorix runtime (amxrt) is an application that provides base functionality to turn your defined data model using the Object Definition Language (odl) into a functional application that exposes a data model to other applications using a bus system or a protocol.
+The Ambiorix Runtime (AMXRT) is an application designed to offer fundamental functionality for transforming your defined data model using the Object Definition Language (ODL) into a operational application. This application exposes the data model to other applications through a bus system or a protocol.
 
-Amxrt provides besides parsing the odl files using libamxo (the odl parser):
+AMXRT, in addition to parsing ODL files using the libamxo (the ODL parser), provides the following features:
 
-- an eventloop (implemented using [libevent](https://libevent.org/)).
-- tracking of required objects.
-- invoking the entry-points defined in the odl files at startup with reason 0 (AMXO_START).
-- invoking the entry-points (in reverse order) defined in the odl files when stopping with reason 1 (AMXO_STOP).
-- loading of the post-includes (`&include` in the odl files).
-- automatic saving of persistent objects and parameters when changes are done to the data model.
-- provides a bunch of default configuration options.
-- auto-detection of (most) bus systems (backends and sockets) and connect to them.
-- registration of the loaded data model. 
+- An event loop, implemented using [libevent](https://libevent.org/).
+- Tracking of required objects.
+- Invocation of the entry-points defined in the ODL files at startup with reason 0 (`AMXO_START`).
+- Invocation of the entry-points (in reverse order) defined in the ODL files when stopping with reason 1 (`AMXO_STOP`).
+- Loading of the post-includes (`&include` in the ODL files).
+- Automatic saving of persistent objects and parameters when changes are made to the data model. The automatic save and load feature must be enabled and configured in a configuration section.
+- Provision of a wide range of default configuration options.
+- Auto-detection of (most) bus systems (backends and sockets) and connection to them.
+- Registration of the loaded data model.
 
-Amxrt is single-threaded and event-driven.
+AMXRT operates as a single-threaded, event-driven application.
 
-More information and more details of `amxrt` can be found in the README.md file in the [amxrt gitlab repository](https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt).
+For more information and detailed insights into `AMXRT`, please refer to the README.md file in the [AMXRT GitLab repository](https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt).
 
 ## Ambiorix ODL Compiler/Generator (amxo-cg)
 

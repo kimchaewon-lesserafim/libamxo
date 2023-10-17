@@ -56,25 +56,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
-#include <libgen.h>
-#include <dirent.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxp/amxp_expression.h>
-#include <amxo/amxo.h>
-#include <amxo/amxo_mibs.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser_hooks_priv.h"
 

@@ -49,6 +49,8 @@ d = Diagram(
       Terminal("destroy"),
       Terminal("add-inst"),
       Terminal("del-inst"),
+      Terminal("translate"),
+      Terminal("apply")
     ),
     Terminal("call"),
     Choice(0,

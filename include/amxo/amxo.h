@@ -69,6 +69,8 @@ extern "C"
 #include <amxo/amxo_types.h>
 #include <amxo/amxo_resolvers.h>
 #include <amxo/amxo_hooks.h>
+#include <amxo/amxo_mibs.h>
+#include <amxo/amxo_save.h>
 
 /**
    @file
@@ -596,11 +598,17 @@ int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
    @return
    Returns 0 when success.
    A possitive number indicates the number of failed entry points.
-   A negative number indicates failre on the parser side.
+   A negative number indicates failure on the parser side.
  */
 int amxo_parser_rinvoke_entry_points(amxo_parser_t* parser,
                                      amxd_dm_t* dm,
                                      int reason);
+
+
+int amxo_parser_start_synchronize(amxo_parser_t* parser);
+
+void amxo_parser_stop_synchronize(amxo_parser_t* parser);
+
 /**
    @defgroup amxo_parser_config ODL Parser Configuration Options
    @ingroup amxo_parser

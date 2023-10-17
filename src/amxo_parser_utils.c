@@ -55,30 +55,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdarg.h>
-#include <string.h>
-#include <stdbool.h>
-#include <stdarg.h>
-#include <sys/types.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/stat.h>
-#include <limits.h>
-#include <ctype.h>
-#include <syslog.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_parameter.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser_hooks_priv.h"
 #include "amxo_parser.tab.h"
@@ -235,7 +211,9 @@ amxo_action_t amxo_parser_get_action_id(amxo_parser_t* pctx,
         "describe",
         "add-inst",
         "del-inst",
-        "destroy"
+        "destroy",
+        "translate",
+        "apply"
     };
     amxo_action_t action_id = amxo_action_invalid;
     amxc_var_t* ca = GET_ARG(&pctx->config, "_current_action");
@@ -280,12 +258,4 @@ void amxo_parser_print(amxo_parser_t* pctx, const char* text) {
 void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value) {
     amxc_string_trim(value, NULL);
     amxc_string_resolve(value, &pctx->config);
-    amxc_string_replace(value, "\\\\", "\\", UINT32_MAX);
-    amxc_string_replace(value, "\\$", "$", UINT32_MAX);
-    amxc_string_replace(value, "\\(", "(", UINT32_MAX);
-    amxc_string_replace(value, "\\)", ")", UINT32_MAX);
-    amxc_string_replace(value, "\\{", "{", UINT32_MAX);
-    amxc_string_replace(value, "\\}", "}", UINT32_MAX);
-    amxc_string_replace(value, "\\\"", "\"", UINT32_MAX);
-    amxc_string_replace(value, "\\'", "'", UINT32_MAX);
 }

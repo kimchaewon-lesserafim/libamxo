@@ -56,24 +56,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <string.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
-#include <libgen.h>
-#include <ctype.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_action.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 
 typedef struct _amxo_ftab_fn {
@@ -178,8 +160,8 @@ exit:
 }
 
 
-void PRIVATE amxo_ftab_fn_free(UNUSED const char* key,
-                               amxc_htable_it_t* it) {
+void amxo_ftab_fn_free(UNUSED const char* key,
+                       amxc_htable_it_t* it) {
     amxo_ftab_fn_t* ftab_fn = amxc_htable_it_get_data(it, amxo_ftab_fn_t, hit);
     free(ftab_fn);
 }

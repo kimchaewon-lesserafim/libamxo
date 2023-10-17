@@ -210,3 +210,26 @@ void test_failing_object_validation_makes_parser_fail(UNUSED void** state) {
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
 }
+
+void test_parser_fails_when_invalid_object_action(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    const char* odl =
+        "%define {\n"
+        "    object MyObject {"
+        "        on action translate call translate_object;"
+        "    }"
+        "}";
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    amxo_resolver_ftab_add(&parser, "translate_object", AMXO_FUNC(failing_action));
+
+    assert_int_not_equal(amxo_parser_parse_string(&parser, odl, amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_invalid_action);
+
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+}
+

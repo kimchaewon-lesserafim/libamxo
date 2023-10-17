@@ -41,7 +41,7 @@ else
 			  -std=c11
 endif
 		  
-LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -Wl,--version-script=libamxo.version -lamxc -lamxp -lamxd -ldl
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -Wl,--version-script=libamxo.version -lamxc -lamxp -lamxd -lamxs -ldl
 
 # targets
 all: ../include_priv/amxo_version.h $(TARGET_SO) $(TARGET_A)
@@ -59,7 +59,7 @@ $(OBJDIR)/lex.amxo_parser.o $(OBJDIR)/lex.amxo_parser.c: $(OBJDIR)/amxo_parser.t
 	$(CC) $(CFLAGS) -Wno-sign-compare -c -o $(OBJDIR)/lex.amxo_parser.o $(OBJDIR)/lex.amxo_parser.c
 
 $(OBJDIR)/amxo_parser.tab.c $(OBJDIR)/amxo_parser.tab.h: amxo_parser.y | $(OBJDIR)/
-	bison -d --verbose -o $(OBJDIR)/amxo_parser.tab.c amxo_parser.y
+	bison -Wcounterexamples -Wconflicts-sr -d --verbose -o $(OBJDIR)/amxo_parser.tab.c amxo_parser.y
 
 $(OBJDIR)/amxo_parser.tab.o: $(OBJDIR)/amxo_parser.tab.c $(OBJDIR)/amxo_parser.tab.h
 	$(CC) $(CFLAGS) -c -o $(OBJDIR)/amxo_parser.tab.o $(OBJDIR)/amxo_parser.tab.c

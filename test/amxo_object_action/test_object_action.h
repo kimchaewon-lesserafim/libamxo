@@ -59,5 +59,6 @@ void test_can_add_action_on_object(void** state);
 void test_can_add_any_action_on_object(void** state);
 void test_failing_object_validation_makes_parser_fail(void** state);
 void test_can_proivide_data_to_object_action(void** state);
+void test_parser_fails_when_invalid_object_action(void** state);
 
 #endif // __TEST_CONFIG_SECTION_H__

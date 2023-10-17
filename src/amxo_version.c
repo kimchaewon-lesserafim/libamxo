@@ -52,13 +52,8 @@
 **
 ****************************************************************************/
 
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-
-#include <amxd/amxd_dm.h>
-#include <amxo/amxo.h>
-
 #include "amxo_version.h"
+#include "amxo_parser_priv.h"
 
 const char* amxo_lib_version(void) {
     return AMXO_VERSION;

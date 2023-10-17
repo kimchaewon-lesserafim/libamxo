@@ -56,31 +56,15 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
-#include <libgen.h>
-#include <ctype.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 
 static amxc_htable_t resolvers;
 
-int PRIVATE amxo_parser_resolve(amxo_parser_t* parser,
-                                const char* resolver_name,
-                                const char* func_name,
-                                amxo_fn_type_t type,
-                                const char* data) {
+int amxo_parser_resolve(amxo_parser_t* parser,
+                        const char* resolver_name,
+                        const char* func_name,
+                        amxo_fn_type_t type,
+                        const char* data) {
     int retval = -1;
     amxo_resolver_t* resolver = NULL;
     amxc_htable_it_t* hit = NULL;
@@ -112,11 +96,11 @@ exit:
     return retval;
 }
 
-amxc_htable_t* PRIVATE amxo_parser_get_resolvers(void) {
+amxc_htable_t* amxo_parser_get_resolvers(void) {
     return &resolvers;
 }
 
-void PRIVATE amxo_parser_clean_resolvers(amxo_parser_t* parser) {
+void amxo_parser_clean_resolvers(amxo_parser_t* parser) {
     amxc_htable_it_t* hit_data = NULL;
     amxc_htable_it_t* hit_resolver = NULL;
 
@@ -138,7 +122,7 @@ exit:
     return;
 }
 
-void PRIVATE amxo_parser_init_resolvers(amxo_parser_t* parser) {
+void amxo_parser_init_resolvers(amxo_parser_t* parser) {
     amxc_htable_for_each(hit, (&resolvers)) {
         amxo_resolver_t* resolver =
             amxc_htable_it_get_data(hit, amxo_resolver_t, hit);

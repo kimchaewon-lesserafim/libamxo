@@ -66,15 +66,6 @@
 
 %{
     #define GNU_SOURCE
-    #include <string.h>
-    #include <sys/types.h>
-    #include <dlfcn.h>
-    #include <stdint.h>
-    #include <amxc/amxc.h>
-    #include <amxp/amxp_signal.h>
-    #include <amxd/amxd_dm.h>
-    #include <amxd/amxd_parameter.h>
-    #include <amxo/amxo.h>
     #include "amxo_parser_priv.h"
     #include "amxo_parser_hooks_priv.h"
     #include "amxo_parser.tab.h"
@@ -409,11 +400,9 @@ entry-point               { yylval->integer = token_keyword;
 with                      { yylval->integer = token_keyword;
                             return WITH;
                           }
-
 counted                   { yylval->integer = token_keyword;
                             return COUNTER;
                           }
-
 on                        { yylval->integer = token_keyword;
                             return ON;
                           }
@@ -442,6 +431,21 @@ userflags                 { yylval->integer = token_keyword;
 print                     { yylval->integer = token_keyword;
                             return PRINT;
                           }
+synchronize               { yylval->integer = token_keyword;
+                            return SYNC;
+                          }
+%batch                    { yylval->integer = AMXS_SYNC_PARAM_BATCH;  
+                            return SYNC_ATTRIBUTE;
+                          }
+"->"                      { yylval->integer = AMXS_SYNC_ONLY_A_TO_B;
+                            return DIRECTION;
+                          }
+"<-"                       { yylval->integer = AMXS_SYNC_ONLY_B_TO_A;
+                            return DIRECTION;
+                          }
+"<->"                      { yylval->integer = AMXS_SYNC_DEFAULT;
+                            return DIRECTION;
+                          }           
 (-|\+){0,1}[[:digit:]]+   { char *endptr = NULL;
                             yylval->integer = strtoll(yytext, &endptr, 0);
                             return DIGIT; 

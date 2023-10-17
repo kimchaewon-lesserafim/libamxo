@@ -60,6 +60,8 @@ extern "C"
 {
 #endif
 
+#include <amxp/amxp.h>
+
 typedef bool (* amxo_evaluate_expr_fn_t) (amxd_object_t* object,
                                           amxp_expr_t* expr);
 

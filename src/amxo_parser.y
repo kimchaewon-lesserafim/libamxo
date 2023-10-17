@@ -69,21 +69,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/types.h>
-#include <dlfcn.h>
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_event.h>
-#include <amxd/amxd_function.h>
-#include <amxd/amxd_parameter.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser_hooks_priv.h"
 #include "amxo_parser.tab.h"
@@ -140,10 +125,14 @@
 %token <integer> REGEXP
 %token <integer> FLAGS
 %token <integer> PRINT
+%token <integer> SYNC
+%token <integer> DIRECTION
+%token <integer> SYNC_ATTRIBUTE
 
 %type <integer> stream sections section config_options config_option
 %type <integer> requires include import ldflags entry_point print
 %type <integer> defines populates populate object_populate event_populate event_subscribe
+%type <integer> sync_populate sync_header 
 %type <integer> define object_def object_def_header multi object_body object_content
 %type <integer> parameter_def counted event_def
 %type <integer> function_def arguments argument_def add_mib
@@ -836,7 +825,84 @@ event_subscribe
 populate
   : object_populate
   | event_populate
+  | sync_populate
   ; 
+
+
+sync_populate
+  : sync_header '{' sync_items '}'
+  ;
+
+sync_header
+  : SYNC path DIRECTION path {
+      int status = 0;
+      $2.txt[$2.length] = 0;
+      $4.txt[$4.length] = 0;
+      $3 = amxo_parser_sync_update_flags($3);
+      status = amxo_parser_push_sync_ctx(parser_ctx, $2.txt, $4.txt, $3);
+      YY_CHECK(status != 0, "Synchronization context");
+    }
+  ;
+
+sync_items
+  : sync_object sync_items
+  | sync_param sync_items
+  | action sync_items
+  | sync_object
+  | sync_param
+  | action
+  ;
+
+sync_object
+  : sync_object_header '{' sync_items '}' {
+      YY_CHECK(!amxo_parser_sync_item_contains_entries(parser_ctx), "Object synchronization");
+      amxo_parser_pop_sync_item(parser_ctx);
+    }
+  ;
+
+sync_object_header
+  : OBJECT path DIRECTION path {
+      int status = 0;
+      $2.txt[$2.length] = 0;
+      $4.txt[$4.length] = 0;
+      $3 = amxo_parser_sync_update_flags($3);
+      status = amxo_parser_push_sync_object(parser_ctx, $2.txt, $4.txt, $3);
+      YY_CHECK(status != 0, "Object synchronization");
+    }
+  ;
+
+sync_param
+  : sync_param_header ';' {
+      amxo_parser_pop_sync_item(parser_ctx);
+    }
+  | sync_param_header '{' sync_param_body '}' {
+      amxo_parser_pop_sync_item(parser_ctx);
+    }
+  ;
+
+sync_param_header
+  : PARAMETER name DIRECTION name {
+      int status = 0;
+      $2.txt[$2.length] = 0;
+      $4.txt[$4.length] = 0;
+      $3 = amxo_parser_sync_update_flags($3);
+      status = amxo_parser_push_sync_parameter(parser_ctx, $2.txt, $4.txt, $3);
+      YY_CHECK(status != 0, "Parameter synchronization");
+    }
+  | SYNC_ATTRIBUTE PARAMETER name DIRECTION name {
+      int status = 0;
+      $3.txt[$3.length] = 0;
+      $5.txt[$5.length] = 0;
+      $4 = amxo_parser_sync_update_flags($4);
+      status = amxo_parser_push_sync_parameter(parser_ctx, $3.txt, $5.txt, $4 | $1);
+      YY_CHECK(status != 0, "Parameter synchronization");
+    }
+  ;
+
+sync_param_body
+  : action sync_param_body
+  | action
+  ;
 
 event_populate
   : ON EVENT text_or_regexp event_func ';' {

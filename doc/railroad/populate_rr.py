@@ -44,7 +44,8 @@ d = Diagram(
       Choice(0,
         NonTerminal("POPULATE OBJECT"),
         NonTerminal("SUBSCRIPTION"),
-        NonTerminal("SUBSCRIPTION ALTERNATIVE")
+        NonTerminal("SUBSCRIPTION ALTERNATIVE"),
+        NonTerminal("SYNCHRONIZE")
       )
     ),
     Terminal("}")

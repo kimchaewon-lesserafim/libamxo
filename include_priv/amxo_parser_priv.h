@@ -60,7 +60,34 @@ extern "C"
 {
 #endif
 
+#include <sys/resource.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <limits.h>
+#include <libgen.h>
+#include <ctype.h>
+#include <dlfcn.h>
+#include <unistd.h>
+#include <dirent.h>
+#include <syslog.h>
+
 #include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_common.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_object_expression.h>
+#include <amxd/amxd_object_event.h>
+#include <amxd/amxd_parameter.h>
+#include <amxd/amxd_action.h>
+#include <amxo/amxo.h>
+#include <amxs/amxs.h>
 
 enum amxo_parser_tokens_t
 {
@@ -108,7 +135,9 @@ typedef enum _amxo_action {
     action_add_inst,
     action_del_inst,
     action_destroy,
-    action_max = action_destroy
+    action_translate,
+    action_apply,
+    action_max = action_apply
 } amxo_action_t;
 
 typedef enum _event_id {
@@ -297,6 +326,48 @@ bool amxo_parser_check_config(amxo_parser_t* pctx, const char* path, const char*
 
 PRIVATE
 void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value);
+
+PRIVATE
+void amxo_parser_del_sync_data(amxc_llist_it_t* it);
+
+PRIVATE
+void amxo_parser_pop_sync_item(amxo_parser_t* pctx);
+
+PRIVATE
+int amxo_parser_push_sync_ctx(amxo_parser_t* pctx, const char* path_a, const char* path_b, int direction);
+
+PRIVATE
+int amxo_parser_push_sync_object(amxo_parser_t* pctx, const char* path_a, const char* path_b, int direction);
+
+PRIVATE
+int amxo_parser_push_sync_parameter(amxo_parser_t* pctx, const char* param_a, const char* param_b, int direction);
+
+PRIVATE
+int amxo_parser_start_sync(amxc_llist_it_t* it);
+
+PRIVATE
+void amxo_parser_stop_sync(amxc_llist_it_t* it);
+
+PRIVATE
+amxs_sync_entry_type_t amxo_parser_get_sync_type(amxo_parser_t* pctx);
+
+PRIVATE
+bool amxo_parser_is_sync_item(amxo_parser_t* pctx);
+
+PRIVATE
+amxd_status_t amxo_parser_sync_set_translator(amxo_parser_t* pctx, amxs_translation_cb_t cb);
+
+PRIVATE
+amxd_status_t amxo_parser_sync_set_action(amxo_parser_t* pctx, amxs_action_cb_t cb);
+
+PRIVATE
+bool amxo_parser_sync_item_contains_entries(amxo_parser_t* pctx);
+
+PRIVATE
+void amxo_parser_sync_remove_invalid(amxo_parser_t* pctx);
+
+PRIVATE
+int amxo_parser_sync_update_flags(int direction);
 
 #ifdef __cplusplus
 }

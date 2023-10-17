@@ -55,37 +55,11 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdarg.h>
-#include <string.h>
-#include <stdbool.h>
-#include <stdarg.h>
-#include <sys/types.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/stat.h>
-#include <limits.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
-#include <amxp/amxp_expression.h>
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_expression.h>
-#include <amxd/amxd_parameter.h>
-#include <amxo/amxo.h>
-#include <amxo/amxo_mibs.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser.tab.h"
 #include "amxo_parser_hooks_priv.h"
 
-static amxd_action_t object_actions[] = {
+static int object_actions[] = {
     action_any,
     action_object_read,      // action_read,
     action_object_write,     // action_write
@@ -94,10 +68,12 @@ static amxd_action_t object_actions[] = {
     action_object_describe,  // action_describe
     action_object_add_inst,  // action_add_inst
     action_object_del_inst,  // action_del_inst
-    action_object_destroy    // action_destroy
+    action_object_destroy,   // action_destroy
+    action_invalid,          // action_translate
+    action_invalid,          // action apply
 };
 
-static amxd_action_t param_actions[] = {
+static int param_actions[] = {
     action_any,
     action_param_read,      // action_read,
     action_param_write,     // action_write
@@ -106,7 +82,23 @@ static amxd_action_t param_actions[] = {
     action_param_describe,  // action_describe
     action_invalid,         // action_add_inst
     action_invalid,         // action_del_inst
-    action_param_destroy    // action_destroy
+    action_param_destroy,   // action_destroy
+    action_invalid,         // action_translate
+    action_invalid,         // action_apply
+};
+
+static int sync_actions[] = {
+    action_invalid,
+    action_invalid,         // action_read,
+    action_invalid,         // action_write
+    action_invalid,         // action_validate
+    action_invalid,         // action_list
+    action_invalid,         // action_describe
+    action_invalid,         // action_add_inst
+    action_invalid,         // action_del_inst
+    action_invalid,         // action_destroy
+    action_translate,       // action_translate
+    action_apply,           // action_apply
 };
 
 static void amxo_parser_push_event(amxo_parser_t* pctx,
@@ -744,19 +736,40 @@ int amxo_parser_set_action(amxo_parser_t* pctx,
         goto exit;
     }
 
-    if(pctx->param != NULL) {
+    if((pctx->sync_contexts != NULL) && amxo_parser_is_sync_item(pctx)) {
+        switch(sync_actions[action]) {
+        case action_translate:
+            pctx->status = amxo_parser_sync_set_translator(pctx,
+                                                           (amxs_translation_cb_t) pctx->resolved_fn);
+            break;
+        case action_apply:
+            pctx->status = amxo_parser_sync_set_action(pctx,
+                                                       (amxs_action_cb_t) pctx->resolved_fn);
+            break;
+        default:
+            pctx->status = amxd_status_invalid_action;
+            amxo_parser_msg(pctx, "Invalid synchronisation action (action id = %d)", action);
+            goto exit;
+            break;
+        }
+    } else if(pctx->param != NULL) {
         if(param_actions[action] == action_invalid) {
             pctx->status = amxd_status_invalid_action;
             amxo_parser_msg(pctx, "Invalid parameter action (action id = %d)", action);
             goto exit;
         }
         pctx->status = amxo_parser_set_param_action(pctx->param,
-                                                    param_actions[action],
+                                                    (amxd_action_t) param_actions[action],
                                                     (amxd_action_fn_t) pctx->resolved_fn,
                                                     data);
     } else {
+        if(object_actions[action] == action_invalid) {
+            pctx->status = amxd_status_invalid_action;
+            amxo_parser_msg(pctx, "Invalid object action (action id = %d)", action);
+            goto exit;
+        }
         pctx->status = amxo_parser_set_object_action(pctx->object,
-                                                     object_actions[action],
+                                                     (amxd_action_t) object_actions[action],
                                                      (amxd_action_fn_t) pctx->resolved_fn,
                                                      data);
     }

@@ -56,26 +56,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <stdarg.h>
-#include <limits.h>
-#include <errno.h>
-#include <string.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_expression.h>
-
-#include <amxo/amxo.h>
-#include <amxo/amxo_save.h>
-
 #include "amxo_parser_priv.h"
 
 #define PARAM_ATTR(param, attr_name) \
@@ -286,15 +266,7 @@ exit:
 }
 
 static void amxo_parser_escape_value(amxc_string_t* value) {
-    amxc_string_replace(value, "\\", "\\\\", UINT32_MAX);
-    amxc_string_replace(value, "$", "\\$", UINT32_MAX);
-    amxc_string_replace(value, "(", "\\(", UINT32_MAX);
-    amxc_string_replace(value, ")", "\\)", UINT32_MAX);
-    amxc_string_replace(value, "{", "\\{", UINT32_MAX);
-    amxc_string_replace(value, "}", "\\}", UINT32_MAX);
-    amxc_string_replace(value, "\"", "\\\"", UINT32_MAX);
-    amxc_string_replace(value, "'", "\\'", UINT32_MAX);
-
+    amxc_string_esc(value);
 }
 
 static int amxo_parser_save_value(int fd,

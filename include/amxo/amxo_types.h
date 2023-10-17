@@ -316,6 +316,8 @@ struct _amxo_parser {
 
     char buffer[128];
     size_t buffer_len;
+
+    amxc_llist_t* sync_contexts;
 };
 
 #ifdef __cplusplus

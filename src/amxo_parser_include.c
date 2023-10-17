@@ -55,31 +55,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdarg.h>
-#include <string.h>
-#include <stdbool.h>
-#include <stdarg.h>
-#include <sys/types.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/stat.h>
-#include <limits.h>
-#include <ctype.h>
-#include <dirent.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-
-#include <amxd/amxd_common.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_parameter.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser_hooks_priv.h"
 #include "amxo_parser.tab.h"
@@ -92,6 +67,7 @@ static void amxo_parser_push(amxo_parser_t* parent,
     child->entry_points = parent->entry_points;
     child->post_includes = parent->post_includes;
     child->parent = parent;
+    child->sync_contexts = parent->sync_contexts;
     amxc_var_copy(&child->config, &parent->config);
 }
 
@@ -100,6 +76,7 @@ static void amxo_parser_pop(amxo_parser_t* parent,
     parent->resolvers = child->resolvers;
     parent->entry_points = child->entry_points;
     parent->post_includes = child->post_includes;
+    parent->sync_contexts = child->sync_contexts;
     amxc_llist_move(&parent->event_list, &child->event_list);
     amxc_llist_move(&parent->function_names, &child->function_names);
     child->include_stack = NULL;
@@ -108,6 +85,7 @@ static void amxo_parser_pop(amxo_parser_t* parent,
     child->entry_points = NULL;
     child->post_includes = NULL;
     child->parent = NULL;
+    child->sync_contexts = NULL;
     amxc_llist_for_each(it, (&child->global_config)) {
         amxc_string_t* str_name = amxc_string_from_llist_it(it);
         const char* name = amxc_string_get(str_name, 0);

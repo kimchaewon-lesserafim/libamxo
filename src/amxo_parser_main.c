@@ -56,23 +56,6 @@
 #define _GNU_SOURCE
 #endif
 
-#include <sys/resource.h>
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
-#include <libgen.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_event.h>
-#include <amxo/amxo.h>
-
 #include "amxo_parser_priv.h"
 #include "amxo_parser_hooks_priv.h"
 #include "amxo_parser.tab.h"
@@ -101,6 +84,8 @@ static int amxo_parser_parse_fd_internal(amxo_parser_t* parser,
     retval = yyparse(parser->scanner);
     amxo_parser_destroy_lex(parser);
 
+    amxo_parser_sync_remove_invalid(parser);
+
     parser->fd = -1;
 
     if(retval == 0) {
@@ -115,9 +100,7 @@ static void amxo_parser_entry_point_free(amxc_llist_it_t* it) {
     free(entry);
 }
 
-ssize_t PRIVATE amxo_parser_fd_reader(amxo_parser_t* parser,
-                                      char* buf,
-                                      size_t max_size) {
+ssize_t amxo_parser_fd_reader(amxo_parser_t* parser, char* buf, size_t max_size) {
     ssize_t result = 0;
 
     errno = 0;
@@ -175,9 +158,9 @@ static void amxo_parser_send_events(amxo_parser_t* parser, amxd_dm_t* dm) {
     }
 }
 
-int PRIVATE amxo_parser_parse_file_impl(amxo_parser_t* parser,
-                                        const char* file_path,
-                                        amxd_object_t* object) {
+int amxo_parser_parse_file_impl(amxo_parser_t* parser,
+                                const char* file_path,
+                                amxd_object_t* object) {
     int retval = -1;
     int fd = -1;
 
@@ -200,7 +183,7 @@ exit:
     return retval;
 }
 
-void PRIVATE amxo_parser_child_init(amxo_parser_t* parser) {
+void amxo_parser_child_init(amxo_parser_t* parser) {
     when_null(parser, exit);
 
     parser->fd = -1;
@@ -220,6 +203,7 @@ void PRIVATE amxo_parser_child_init(amxo_parser_t* parser) {
     parser->resolved_fn_name = NULL;
     parser->buffer_len = 0;
     parser->data = NULL;
+    parser->sync_contexts = NULL;
 
     memset(parser->buffer, 0, 128);
     amxc_rbuffer_init(&parser->rbuffer, 0);
@@ -285,6 +269,9 @@ void amxo_parser_clean(amxo_parser_t* parser) {
     amxc_llist_delete(&parser->listeners, amxo_parser_connection_free);
     amxc_llist_clean(&parser->function_names, amxc_string_list_it_free);
     amxc_htable_clean(&parser->mibs, amxo_parser_del_mib_info);
+    if(parser->sync_contexts != NULL) {
+        amxc_llist_delete(&parser->sync_contexts, amxo_parser_del_sync_data);
+    }
     amxc_var_delete(&parser->post_includes);
 
 exit:
@@ -415,6 +402,8 @@ int amxo_parser_parse_string(amxo_parser_t* parser,
     amxo_parser_destroy_lex(parser);
     amxo_hooks_end(parser);
 
+    amxo_parser_sync_remove_invalid(parser);
+
     amxo_parser_send_events(parser, amxd_object_get_dm(object));
 
     amxc_rbuffer_clean(&parser->rbuffer);
@@ -527,8 +516,8 @@ int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
     }
 
     retval = fail_count;
-
     when_true(fail_count > 0, exit);
+
     when_true(parser->post_includes == NULL, exit);
 
     while(amxp_signal_read() == 0) {
@@ -573,4 +562,35 @@ int amxo_parser_rinvoke_entry_points(amxo_parser_t* parser,
 
 exit:
     return retval;
+}
+
+int amxo_parser_start_synchronize(amxo_parser_t* parser) {
+    int status = 0;
+    int fail_count = 0;
+    when_null(parser, exit);
+
+    if(parser->sync_contexts != NULL) {
+        amxc_llist_for_each(it, parser->sync_contexts) {
+            status = amxo_parser_start_sync(it);
+            if(status != 0) {
+                fail_count++;
+            }
+        }
+    }
+
+exit:
+    return fail_count;
+}
+
+void amxo_parser_stop_synchronize(amxo_parser_t* parser) {
+    when_null(parser, exit);
+
+    if(parser->sync_contexts != NULL) {
+        amxc_llist_for_each(it, parser->sync_contexts) {
+            amxo_parser_stop_sync(it);
+        }
+    }
+
+exit:
+    return;
 }
