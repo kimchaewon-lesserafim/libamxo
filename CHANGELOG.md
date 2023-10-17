@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.0 - 2023-10-17(15:49:14 +0000)
+
+### New
+
+- [libamxo]Make it possible to define object synchronisation in odl
+
+### Fixes
+
+- [WiFi] Cannot use a WiFi password containing the character "
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- Issue ST-1184 [amxb][amxc][amxo][amxrt] Fix typos in documentation
+- [amxb][amxc][amxo][amxrt] Fix typos in documentation
+
 ## Release v4.0.11 - 2023-10-12(11:56:27 +0000)
 
 ### Fixes

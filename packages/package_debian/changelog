@@ -1,3 +1,13 @@
+libamxo (4.1.0) unstable; urgency=medium
+
+  * [libamxo]Make it possible to define object synchronisation in odl
+  * [WiFi] Cannot use a WiFi password containing the character "
+  * Update dependencies in .gitlab-ci.yml
+  * Issue ST-1184 [amxb][amxc][amxo][amxrt] Fix typos in documentation
+  * [amxb][amxc][amxo][amxrt] Fix typos in documentation
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 17 Oct 2023 15:49:14 +0000
+
 libamxo (4.0.11) unstable; urgency=medium
 
   * Fix license headers in files
