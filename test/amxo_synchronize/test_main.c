@@ -74,7 +74,7 @@ int main(void) {
         cmocka_unit_test(test_create_sync_tree_fails_with_conflicting_directions),
         cmocka_unit_test(test_parse_synchronize_with_invalid_action_fails),
         cmocka_unit_test(test_synchronize_start_fails_when_no_bus_connections),
-        //cmocka_unit_test_setup_teardown(test_can_setup_synchronization, amxut_bus_setup, amxut_bus_teardown),
+        cmocka_unit_test_setup_teardown(test_can_setup_synchronization, amxut_bus_setup, amxut_bus_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

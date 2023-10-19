@@ -514,14 +514,7 @@ void test_synchronize_start_fails_when_no_bus_connections(UNUSED void** state) {
     amxd_dm_clean(&dm);
 }
 
-/*
-   Disable this test.
-
-   As this test needs libamxut and the dummy backend to verifiy that synchronization is working and
-   libamxut has a dependency on libamxo it can not be enabled until libamxo is released and
-   libamxut is rebuilded.
-
-   void test_can_setup_synchronization(UNUSED void** state) {
+void test_can_setup_synchronization(UNUSED void** state) {
     amxd_dm_t* dm = amxut_bus_dm();
     amxo_parser_t* parser = amxut_bus_parser();
     amxd_object_t* object = NULL;
@@ -571,5 +564,4 @@ void test_synchronize_start_fails_when_no_bus_connections(UNUSED void** state) {
     free(txt);
 
     amxo_parser_stop_synchronize(parser);
-   }
- */
+}

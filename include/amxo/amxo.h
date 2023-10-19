@@ -604,9 +604,54 @@ int amxo_parser_rinvoke_entry_points(amxo_parser_t* parser,
                                      amxd_dm_t* dm,
                                      int reason);
 
+/**
+   @ingroup amxo_parser
+   @brief
+   Start all object and parameter synchronizations that were declared in the loaded
+   odl files.
 
+   In an odl file object and parameter synchronization can be set up. All the
+   synchronization contexts declared in odl files will be managed by the parser.
+
+   This function will initialize and start the synchronization. Stopping the
+   synchronizations managed by the parser is done using @ref amxo_parser_stop_synchronize.
+
+   The function can be called multiple times, without having any effect on
+   already running synchronizations. This will allow the load of other odl files
+   that add extra object and parameter synchronizations.
+
+   If no synchronizations were declared in the odl file, this function will have
+   no effect.
+
+   @note
+   Declared synchronizations will fail if one of the synchronization objects is
+   not available in any data model.
+
+   @param parser the odl parser instance
+
+   @return
+   Returns 0 when success.
+   Any other value indicates the number of synchronization contexts that failed
+   to start.
+ */
 int amxo_parser_start_synchronize(amxo_parser_t* parser);
 
+/**
+   @ingroup amxo_parser
+   @brief
+   Stop all object and parameter synchronizations that were declared in odl files.
+
+   In an odl file object and parameter synchronization can be set up. Calling this
+   will stop all the synchronization contexts that were declared in odl files.
+
+   If all synchronizations that were declared in odl files are already stopped,
+   this function will have no effect.
+
+   If no synchronizations were declared in the odl file, this function will have
+   no effect.
+
+   @param parser the odl parser instance
+ */
 void amxo_parser_stop_synchronize(amxo_parser_t* parser);
 
 /**

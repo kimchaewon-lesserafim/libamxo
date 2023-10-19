@@ -1862,13 +1862,38 @@ For more information about `<BOOLEAN EXPRESSION>` read [\<BOOLEAN EXPRESSION\>](
 >}
 >```
 
-### Object And Parameter Synchronization
+### Data Model Synchronization
 
-TODO
+Often event handlers are used to track changes in the data model and in many cases the changes must be reflected in the another data model object. This is done by using the `synchronize` statement.
 
-#### SynObject And Parameter Synchronization syntax
+The `synchronize` statement is used to synchronize two objects and one or more of its parameters or sub-objects. The direction of the synchronization can be indicated by using the `<->` operator (bi-directional), the `<-` operator (right to left) or the `->` operator (left to right).
 
-TODO
+To declare a synchronization it is necessary to specify the source and target object. The source object is the object that is changed and the target object is the object that is updated. When using bi-directional both objects are the source. Any change in any of them will be reflected in the other object.
+
+Synchronization can only be declared in the `populate` section of the `ODL` file and must follow the hierachical data model tree.
+
+To declare a synchronization context use the keyword `synchronize` followed by the root synchroniztion paths separated by a direction operator. The direction operator can be `<->`, `<-` or `->`. A synchronization context can not be empty, each sub-object or parameter that must be synchronized must be declared in the context. This can be done in the synchronization body, which is started using the `{` and ended using the `}`. 
+
+In the synchronization body one or more object and/or parameter declarations can be used. The object and parameter declarations are separated by a `;`. When sub-objects are used the parameters or sub-objects of that object that must be synchronized must be declared explicityly. An empty synchronization object is invalid.
+
+Declaring an object synchronization is similar as declaring a synchronization context. The difference is that it starts with the keyword `object` followed by the source object path and the target object path separated by a direction operator. Object synchronization declarations can only be done in the synchronization context or in another object synchronization.
+
+Declaring a parameter synchronization is similar as declaring a synchronization context. The difference is that is starts with the keywordt `parameter` followed by the source parameter name and the target parameter name separated by a direction operator. Parameter synchronization declarations can only be done in the synchronization context or in an object synchronization. 
+
+Lower levels in the synchronization hierarchy must respect the synchronization directions of its parent. It is possible to use uni-directional synchronization underneath a bi-directional parent. If the parent is uni-directional, all child synchronization items (objects or parameters) can only be synchronized in the same direction. It is possible to define a bi-direction synchronization item underneath a uni-directional item, but in that case the top level direction will be used.
+
+To optimize synchronization of multiple parameters under the same object, the attribute `%batch` can be used in front of all or some of the parameters. Parameters marked with the `%batch` attribute will be handled in one go whenever possible.
+
+When a bi-directional synchronization context is declared the initial value synchronizations will always be done from left to right.
+
+In some cases values must be transformed or translated before being applied on the destionation. A `translate` and `apply` action can be added to parameter and object synchronization.
+
+---
+> **NOTE**<br>
+> It is not possible to add a `translate` or `apply` action on parameters that have the `%batch` attribute set.
+---
+
+#### Data Model Synchronization syntax
 
 ![Synchronize Syntax](doc/railroad/synchronize.svg "synchronize")<br>
 
@@ -1876,10 +1901,8 @@ TODO
 
 ![Sync Param Syntax](doc/railroad/synchronize_parameter.svg "sync param")<br>
 
+#### Data Model Synchronization example
 
-#### Object And Parameter Synchronization example
-
-TODO
 ```
 %define {
     object A {
@@ -1912,9 +1935,44 @@ TODO
 }
 ```
 
-#### Object And Parameter Synchronization Use Cases
+#### Data Model Synchronization Use Cases
 
-TODO
+**Legacy Data Models**
+
+The data models evolve in time and can be changed. Sometimes parameters or objects get deprecated, or new ones are added. The syncronization declaration can help in handling this, without the need to modify all possible client applications using the data model. Often the data model changes can have effect on remote management tools as well, so it will be important to be backwards compatible on this regards.
+
+Assume in the `Device.Time.` data model the parameters `${vendor_prefix}NTPSyncInterval` and `${vendor_prefix}NTPRetryInterval` were defined in the past, now these become standard, so the prefix must be removed. This can be handled using synchronisation declaration.
+
+```
+%config {
+    %global vendor_prefix = "X_PRPL-COM_";
+}
+
+%define {
+    select Time {
+        %persistent uint32 '${vendor_prefix}NTPSyncInterval' = 3600;
+        %persistent uint32 '${vendor_prefix}NTPRetryInterval' = 30;
+    }
+}
+
+%populate {
+    synchronize 'Time.' <-> 'Time.' {
+        %batch parameter '${vendor_prefix}NTPSyncInterval' <-> 'NTPSyncInterval';
+        %batch parameter '${vendor_prefix}NTPRetryInterval' <-> 'NTPRetryInterval';
+    }
+}
+```
+
+In above example the main data model definition was update so the `legacy` parameters with the prefix are removed. The above example will add them again but also provides bi-directional synchronization between the prefixed and non-prefixed parameters. This will eliminate the need to modify all clients that use this data model, they can continue to use the prefixed data model.
+
+**Changing Prefixes**
+
+In TR-181 it is possible to define custom parameters or objects, but they must be prefixed, typically a prefix looks like `X_MYCOMPANY-COM_`. Depending on the project it could be that the prefix changes and will have as a side-effect that all code accessing these prefixed parameters and objects must be modified as well.
+
+To solve this a `protected` parameter can be defined without the prefix. All code and internal clients can use this non-prefixed parameter. For the external tools (like remote management using USP or CWMP) this parameter will not be visible. To have to prefixed parameter available, just add it to the definition and in the populate section, create a synchronization between the non-prefixed and the prefixed.
+
+When the prefix changes, no implementation has to be changed anywere as the implentation is using the `protected` non-prefixed parameter.
+
 
 # Function Resolving
 

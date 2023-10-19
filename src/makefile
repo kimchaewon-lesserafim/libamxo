@@ -59,7 +59,7 @@ $(OBJDIR)/lex.amxo_parser.o $(OBJDIR)/lex.amxo_parser.c: $(OBJDIR)/amxo_parser.t
 	$(CC) $(CFLAGS) -Wno-sign-compare -c -o $(OBJDIR)/lex.amxo_parser.o $(OBJDIR)/lex.amxo_parser.c
 
 $(OBJDIR)/amxo_parser.tab.c $(OBJDIR)/amxo_parser.tab.h: amxo_parser.y | $(OBJDIR)/
-	bison -Wcounterexamples -Wconflicts-sr -d --verbose -o $(OBJDIR)/amxo_parser.tab.c amxo_parser.y
+	bison -Wconflicts-sr -d --verbose -o $(OBJDIR)/amxo_parser.tab.c amxo_parser.y
 
 $(OBJDIR)/amxo_parser.tab.o: $(OBJDIR)/amxo_parser.tab.c $(OBJDIR)/amxo_parser.tab.h
 	$(CC) $(CFLAGS) -c -o $(OBJDIR)/amxo_parser.tab.o $(OBJDIR)/amxo_parser.tab.c
