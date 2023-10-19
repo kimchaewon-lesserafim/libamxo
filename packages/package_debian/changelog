@@ -1,3 +1,10 @@
+libamxo (4.1.1) unstable; urgency=medium
+
+  * [libamxo]Update odl documentation and API regarding object synchronisation
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 19 Oct 2023 17:38:50 +0000
+
 libamxo (4.1.0) unstable; urgency=medium
 
   * [libamxo]Make it possible to define object synchronisation in odl

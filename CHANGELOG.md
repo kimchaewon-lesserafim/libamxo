@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.1.1 - 2023-10-19(17:38:50 +0000)
+
+### Changes
+
+- [libamxo]Update odl documentation and API regarding object synchronisation
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.0 - 2023-10-17(15:49:14 +0000)
 
 ### New
