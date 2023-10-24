@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.0 - 2023-10-24(13:17:49 +0000)
+
+### New
+
+- Make it possible to declare synchronization templates in odl files
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.1.1 - 2023-10-19(17:38:50 +0000)
 
 ### Changes
