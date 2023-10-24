@@ -842,6 +842,15 @@ sync_header
       status = amxo_parser_push_sync_ctx(parser_ctx, $2.txt, $4.txt, $3);
       YY_CHECK(status != 0, "Synchronization context");
     }
+  | SYNC path DIRECTION path AS name {
+      int status = 0;
+      $2.txt[$2.length] = 0;
+      $4.txt[$4.length] = 0;
+      $6.txt[$6.length] = 0;
+      $3 = amxo_parser_sync_update_flags($3);
+      status = amxo_parser_push_sync_template(parser_ctx, $2.txt, $4.txt, $3, $6.txt);
+      YY_CHECK(status != 0, "Synchronization context");
+    }
   ;
 
 sync_items

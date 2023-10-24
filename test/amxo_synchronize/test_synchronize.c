@@ -565,3 +565,348 @@ void test_can_setup_synchronization(UNUSED void** state) {
 
     amxo_parser_stop_synchronize(parser);
 }
+
+void test_synchronization_respects_direction(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+    char* txt = NULL;
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize 'A.' -> 'B.' {"
+        "        parameter param_A -> param_B;"
+        "        object 'A_template.' -> 'B_template.' {"
+        "            parameter uint_A -> uint_B;"
+        "            parameter string_A -> string_B;"
+        "        }"
+        "    }"
+        "}";
+
+
+    amxd_trans_init(&transaction);
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+
+    object = amxd_dm_findf(dm, "A");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "param_A", NULL), 2);
+
+    amxd_trans_select_pathf(&transaction, "A.A_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "B.B_template.1.");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "uint_B", NULL), 1);
+    txt = amxd_object_get_value(cstring_t, object, "string_B", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "string_B", "Hello");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "A.A_template.1.");
+    assert_non_null(object);
+    txt = amxd_object_get_value(cstring_t, object, "string_A", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxo_parser_stop_synchronize(parser);
+}
+
+void test_synchronization_respects_direction_2(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+    char* txt = NULL;
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize 'A.' <-> 'B.' {"
+        "        parameter param_A <-> param_B;"
+        "        object 'A_template.' -> 'B_template.' {"
+        "            parameter uint_A -> uint_B;"
+        "            parameter string_A -> string_B;"
+        "        }"
+        "    }"
+        "}";
+
+
+    amxd_trans_init(&transaction);
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+
+    object = amxd_dm_findf(dm, "A");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "param_A", NULL), 2);
+
+    amxd_trans_select_pathf(&transaction, "A.A_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "B.B_template.1.");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "uint_B", NULL), 1);
+    txt = amxd_object_get_value(cstring_t, object, "string_B", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "string_B", "Hello");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "A.A_template.1.");
+    assert_non_null(object);
+    txt = amxd_object_get_value(cstring_t, object, "string_A", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxo_parser_stop_synchronize(parser);
+}
+
+void test_synchronization_respects_direction_3(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+    char* txt = NULL;
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize 'A.' <-> 'B.' {"
+        "        %batch parameter param_A <-> param_B;"
+        "        object 'A_template.' <-> 'B_template.' {"
+        "            %batch parameter uint_A -> uint_B;"
+        "            %batch parameter string_A -> string_B;"
+        "        }"
+        "    }"
+        "}";
+
+
+    amxd_trans_init(&transaction);
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+
+    object = amxd_dm_findf(dm, "A");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "param_A", NULL), 2);
+
+    amxd_trans_select_pathf(&transaction, "A.A_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "B.B_template.1.");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_value(uint32_t, object, "uint_B", NULL), 1);
+    txt = amxd_object_get_value(cstring_t, object, "string_B", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "string_B", "Hello");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "A.A_template.1.");
+    assert_non_null(object);
+    txt = amxd_object_get_value(cstring_t, object, "string_A", NULL);
+    assert_string_equal(txt, "I am A");
+    free(txt);
+
+    amxo_parser_stop_synchronize(parser);
+}
+
+void test_synchronization_can_set_readonly(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+    char* txt = NULL;
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize 'A.' <- 'B.' {"
+        "        %batch parameter param_A <- param_B;"
+        "        object 'A_template.' <- 'B_template.' {"
+        "            %batch parameter uint_A <- uint_B;"
+        "            %batch parameter ReadOnlyText <- ReadOnlyText;"
+        "        }"
+        "    }"
+        "}";
+
+
+    amxd_trans_init(&transaction);
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+
+    object = amxd_dm_findf(dm, "B");
+    assert_non_null(object);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "A.A_template.1.");
+    assert_non_null(object);
+    txt = amxd_object_get_value(cstring_t, object, "ReadOnlyText", NULL);
+    assert_string_equal(txt, "5678");
+    free(txt);
+
+    amxo_parser_stop_synchronize(parser);
+}
+
+void test_synchronization_can_use_template(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+    amxd_object_t* object = NULL;
+    amxd_trans_t transaction;
+    char* txt = NULL;
+    amxs_sync_ctx_t* sync_ctx = NULL;
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize 'A.A_template.{i}.' <-> 'B.B_template.{i}.' as 'A2B'{"
+        "        %batch parameter uint_A <-> uint_B;"
+        "        %batch parameter string_A <-> string_B;"
+        "    }"
+        "}";
+
+
+    amxd_trans_init(&transaction);
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+
+    object = amxd_dm_findf(dm, "A");
+    assert_non_null(object);
+
+    amxd_trans_select_pathf(&transaction, "A.A_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    object = amxd_dm_findf(dm, "B");
+    assert_non_null(object);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.");
+    amxd_trans_add_inst(&transaction, 0, NULL);
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    sync_ctx = amxo_parser_new_sync_ctx("A2B", "A.A_template.1.", "B.B_template.1.");
+    assert_non_null(sync_ctx);
+    amxs_sync_ctx_start_sync(sync_ctx);
+
+    amxd_trans_select_pathf(&transaction, "B.B_template.1.");
+    amxd_trans_set_value(cstring_t, &transaction, "string_B", "Hello");
+    assert_int_equal(amxd_trans_apply(&transaction, dm), 0);
+    amxd_trans_clean(&transaction);
+
+    while(amxp_signal_read() == 0) {
+    }
+
+    object = amxd_dm_findf(dm, "A.A_template.1.");
+    assert_non_null(object);
+    txt = amxd_object_get_value(cstring_t, object, "string_A", NULL);
+    assert_string_equal(txt, "Hello");
+    free(txt);
+
+    amxs_sync_ctx_delete(&sync_ctx);
+    assert_null(sync_ctx);
+    amxo_parser_stop_synchronize(parser);
+}
+
+void test_synchronization_template_must_use_supported_path(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl1 =
+        "%populate {"
+        "    synchronize 'A.A_template.1.' <-> 'B.B_template.5.' as 'A1_2_B5'{"
+        "        %batch parameter uint_A <-> uint_B;"
+        "        %batch parameter string_A <-> string_B;"
+        "    }"
+        "}";
+    const char* odl2 =
+        "%populate {"
+        "    synchronize 'A.A_template.[Alias == \"test\"].' <-> 'B.B_template.[Alias == \"mapped\"].' as 'A2B'{"
+        "        %batch parameter uint_A <-> uint_B;"
+        "        %batch parameter string_A <-> string_B;"
+        "    }"
+        "}";
+
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_not_equal(amxo_parser_parse_string(parser, odl1, amxd_dm_get_root(dm)), 0);
+    assert_int_not_equal(amxo_parser_parse_string(parser, odl2, amxd_dm_get_root(dm)), 0);
+}

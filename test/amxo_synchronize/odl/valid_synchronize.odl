@@ -8,6 +8,7 @@
             uint32 uint_A = 1;
             string string_A = "I am A";
             string '${prefix_}string_A' = "I am A";
+            %read-only string ReadOnlyText = "1234";
         }
 
         uint32 param_A = 2;
@@ -18,6 +19,7 @@
             uint32 uint_B = 3;
             string string_B = "I am B";
             string '${prefix_}string_B' = "I am B";
+            %read-only string ReadOnlyText = "5678";
         }
 
         uint32 param_B = 4;

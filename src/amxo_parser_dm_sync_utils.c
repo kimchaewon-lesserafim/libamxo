@@ -71,10 +71,13 @@
 typedef struct _amxo_sync_data {
     amxs_sync_entry_t* entry;
     amxc_llist_it_t it;
+    amxc_htable_it_t hit;
 } amxo_sync_data_t;
 
 typedef amxs_status_t (* amxo_sync_add_item_fn_t) (amxs_sync_object_t* parent,
                                                    amxs_sync_object_t* child);
+
+static amxc_htable_t sync_templates;
 
 static amxo_sync_data_t* amxo_parser_get_sync_data(amxo_parser_t* pctx) {
     amxc_llist_it_t* it = amxc_llist_get_last(pctx->sync_contexts);
@@ -179,8 +182,11 @@ int amxo_parser_sync_update_flags(int direction) {
 
 void amxo_parser_del_sync_data(amxc_llist_it_t* it) {
     amxo_sync_data_t* data = amxc_container_of(it, amxo_sync_data_t, it);
-    amxc_llist_it_take(it);
     when_null(data, exit);
+
+    amxc_llist_it_take(it);
+    amxc_htable_it_clean(&data->hit, NULL);
+
     when_null(data->entry, exit);
 
     switch(data->entry->type) {
@@ -245,10 +251,10 @@ int amxo_parser_push_sync_ctx(amxo_parser_t* pctx,
         path_b = amxc_string_get(&res_path_b, 0);
     }
 
-    if((direction & AMXS_SYNC_ONLY_B_TO_A) == AMXS_SYNC_ONLY_B_TO_A) {
+    if((direction & AMXS_SYNC_ONLY_A_TO_B) == 0) {
         dm_a = amxo_parser_get_sync_dm(pctx, path_a);
     }
-    if((direction & AMXS_SYNC_ONLY_A_TO_B) == AMXS_SYNC_ONLY_A_TO_B) {
+    if((direction & AMXS_SYNC_ONLY_B_TO_A) == 0) {
         dm_b = amxo_parser_get_sync_dm(pctx, path_b);
     }
 
@@ -268,12 +274,44 @@ int amxo_parser_push_sync_ctx(amxo_parser_t* pctx,
 exit:
     if(status != 0) {
         if(data != NULL) {
-            amxs_sync_ctx_delete(&data->entry);
+            amxo_parser_del_sync_data(&data->it);
         }
-        free(data);
     }
     amxc_string_clean(&res_path_a);
     amxc_string_clean(&res_path_b);
+    return status;
+}
+
+int amxo_parser_push_sync_template(amxo_parser_t* pctx,
+                                   const char* path_a,
+                                   const char* path_b,
+                                   int direction,
+                                   const char* name) {
+    int status = amxs_status_unknown_error;
+    amxd_path_t path;
+    amxo_sync_data_t* data = NULL;
+    amxd_path_init(&path, NULL);
+
+    status = amxo_parser_push_sync_ctx(pctx, path_a, path_b, direction);
+    when_failed(status, exit);
+
+    data = amxo_parser_get_sync_data(pctx);
+    status = amxs_status_invalid_type;
+    amxd_path_setf(&path, false, "%s", data->entry->a);
+    when_false(amxd_path_is_supported_path(&path), exit);
+    amxd_path_setf(&path, false, "%s", data->entry->b);
+    when_false(amxd_path_is_supported_path(&path), exit);
+    status = amxs_status_ok;
+
+    amxc_htable_insert(&sync_templates, name, &data->hit);
+
+exit:
+    if(status != 0) {
+        if(data != NULL) {
+            amxo_parser_del_sync_data(&data->it);
+        }
+    }
+    amxd_path_clean(&path);
     return status;
 }
 
@@ -343,8 +381,7 @@ int amxo_parser_push_sync_parameter(amxo_parser_t* pctx,
         param_b = amxc_string_get(&res_b, 0);
     }
 
-    status = amxs_sync_param_new(&data->entry, param_a, param_b,
-                                 direction, NULL, NULL, NULL);
+    status = amxs_sync_param_new_copy(&data->entry, param_a, param_b, direction);
     when_failed_status(status, exit, data->entry = NULL);
 
     status = amxo_parser_sync_add_item(pctx,
@@ -429,8 +466,12 @@ int amxo_parser_start_sync(amxc_llist_it_t* it) {
     when_null(data->entry, exit);
     when_false(data->entry->type == amxs_sync_type_ctx, exit);
 
-    if(amxc_llist_is_empty(&data->entry->subscriptions)) {
-        status = amxs_sync_ctx_start_sync(data->entry);
+    if(amxc_htable_it_get_key(&data->hit) == NULL) {
+        if(!amxs_sync_ctx_is_started(data->entry)) {
+            status = amxs_sync_ctx_start_sync(data->entry);
+        }
+    } else {
+        status = 0;
     }
 
 exit:
@@ -443,7 +484,9 @@ void amxo_parser_stop_sync(amxc_llist_it_t* it) {
     when_null(data->entry, exit);
     when_false(data->entry->type == amxs_sync_type_ctx, exit);
 
-    amxs_sync_ctx_stop_sync(data->entry);
+    if(amxc_htable_it_get_key(&data->hit) == NULL) {
+        amxs_sync_ctx_stop_sync(data->entry);
+    }
 
 exit:
     return;
@@ -457,8 +500,6 @@ void amxo_parser_sync_remove_invalid(amxo_parser_t* pctx) {
         amxo_sync_data_t* data = amxc_container_of(it, amxo_sync_data_t, it);
         switch(data->entry->type) {
         case amxs_sync_type_param:
-            amxo_parser_del_sync_data(it);
-            break;
         case amxs_sync_type_object:
             amxo_parser_del_sync_data(it);
             break;
@@ -478,4 +519,26 @@ void amxo_parser_sync_remove_invalid(amxo_parser_t* pctx) {
 
 exit:
     return;
+}
+
+amxs_sync_ctx_t* amxo_parser_sync_get(const char* sync_template) {
+    amxs_sync_ctx_t* ctx = NULL;
+    amxo_sync_data_t* sync_data = NULL;
+    amxc_htable_it_t* hit = amxc_htable_get(&sync_templates, sync_template);
+
+    when_null(hit, exit);
+    sync_data = amxc_container_of(hit, amxo_sync_data_t, hit);
+
+    ctx = sync_data->entry;
+
+exit:
+    return ctx;
+}
+
+CONSTRUCTOR_LVL(110) static void amxo_parser_sync_templates_init(void) {
+    amxc_htable_init(&sync_templates, 10);
+}
+
+DESTRUCTOR_LVL(110) static void amxo_parser_sync_templates_cleanup(void) {
+    amxc_htable_clean(&sync_templates, NULL);
 }

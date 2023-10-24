@@ -55,7 +55,9 @@ d = Diagram(
     Sequence(
       Terminal("{"),
       Optional(
-        NonTerminal("ACTION"), "skip"
+        OneOrMore(
+          NonTerminal("ACTION")
+        ), "skip"
       ),
       OneOrMore(
         Choice(0,

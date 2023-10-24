@@ -1893,6 +1893,21 @@ In some cases values must be transformed or translated before being applied on t
 > It is not possible to add a `translate` or `apply` action on parameters that have the `%batch` attribute set.
 ---
 
+#### Synchronization Templates
+
+It is possible to declare synchronization templates. Using these templates new synchronization contexts can be created during the execution of the application.
+
+Declaring a synchronization template is exactly the same as declaring a normal synchronization context with these differences:
+
+- The object paths must be specified in supported data model notation. That is at every place where normally an instance index is used, replace the index with `{i}`.
+- The synchronization must be named, add `as <NAME>` to the synchrinzation declaration.
+
+Synchronization templates will not be activated when `amxo_parser_start_synchronize` is called.
+
+To create a new synchronization context from such a template use `amxo_parser_new_sync_ctx` and the `amxs` function to manage the newly created synchronization context.
+
+Synchronization contexts created from a synchronization template will not be managed by the odl parser.
+
 #### Data Model Synchronization syntax
 
 ![Synchronize Syntax](doc/railroad/synchronize.svg "synchronize")<br>
@@ -1903,6 +1918,7 @@ In some cases values must be transformed or translated before being applied on t
 
 #### Data Model Synchronization example
 
+A normal synchronization declaration:
 ```
 %define {
     object A {
@@ -1931,6 +1947,16 @@ In some cases values must be transformed or translated before being applied on t
             %batch parameter uint_A <-> uint_B;
             %batch parameter string_A <-> string_B;
         }
+    }
+}
+```
+
+A synchronization template:
+```
+%populate {
+    synchronize 'A.A_Template.{i}.' <-> 'B.B_Template.{i}.' as "A2B" {
+        %batch parameter uint_A <-> uint_B;
+        %batch parameter string_A <-> string_B;
     }
 }
 ```

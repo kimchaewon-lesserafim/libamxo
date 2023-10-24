@@ -59,7 +59,17 @@ d = Diagram(
         NonTerminal("SYNC OBJECT"),
       )
     ),
-    Terminal("}")
+    Terminal("}"),
+    Optional(
+       Sequence(
+         Terminal("as"),
+         Choice(0,
+           Terminal("<NAME>"),
+           Terminal('"<NAME>"'),
+           Terminal("'<NAME>'"),
+         )
+       ),"skip"
+    )
   )
 )
 

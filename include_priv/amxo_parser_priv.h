@@ -86,6 +86,7 @@ extern "C"
 #include <amxd/amxd_object_event.h>
 #include <amxd/amxd_parameter.h>
 #include <amxd/amxd_action.h>
+#include <amxd/amxd_path.h>
 #include <amxo/amxo.h>
 #include <amxs/amxs.h>
 
@@ -337,6 +338,12 @@ PRIVATE
 int amxo_parser_push_sync_ctx(amxo_parser_t* pctx, const char* path_a, const char* path_b, int direction);
 
 PRIVATE
+int amxo_parser_push_sync_template(amxo_parser_t* pctx,
+                                   const char* path_a,
+                                   const char* path_b,
+                                   int direction,
+                                   const char* name);
+PRIVATE
 int amxo_parser_push_sync_object(amxo_parser_t* pctx, const char* path_a, const char* path_b, int direction);
 
 PRIVATE
@@ -368,6 +375,9 @@ void amxo_parser_sync_remove_invalid(amxo_parser_t* pctx);
 
 PRIVATE
 int amxo_parser_sync_update_flags(int direction);
+
+PRIVATE
+amxs_sync_ctx_t* amxo_parser_sync_get(const char* sync_template);
 
 #ifdef __cplusplus
 }

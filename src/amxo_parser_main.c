@@ -80,6 +80,7 @@ static int amxo_parser_parse_fd_internal(amxo_parser_t* parser,
     parser->reader = amxo_parser_fd_reader;
     parser->status = amxd_status_ok;
 
+    amxc_string_reset(&parser->msg);
     amxo_parser_create_lex(parser);
     retval = yyparse(parser->scanner);
     amxo_parser_destroy_lex(parser);
@@ -397,6 +398,7 @@ int amxo_parser_parse_string(amxo_parser_t* parser,
     parser->status = amxd_status_ok;
 
     amxo_hooks_start(parser);
+    amxc_string_reset(&parser->msg);
     amxo_parser_create_lex(parser);
     retval = yyparse(parser->scanner);
     amxo_parser_destroy_lex(parser);
@@ -527,7 +529,7 @@ int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
     amxp_sigmngr_enable(&dm->sigmngr, dm_eventing_enabled);
     amxc_var_for_each(var, parser->post_includes) {
         const char* file = amxc_var_constcast(cstring_t, var);
-        if(amxo_parser_parse_file(parser, file, parser->object) != 0) {
+        if(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)) != 0) {
             fail_count++;
         }
         amxc_var_delete(&var);
@@ -593,4 +595,24 @@ void amxo_parser_stop_synchronize(amxo_parser_t* parser) {
 
 exit:
     return;
+}
+
+amxs_sync_ctx_t* amxo_parser_new_sync_ctx(const char* sync_template,
+                                          const char* object_a,
+                                          const char* object_b) {
+    amxs_sync_ctx_t* templ = NULL;
+    amxs_sync_ctx_t* ctx = NULL;
+    amxs_status_t status = amxs_status_ok;
+
+    templ = amxo_parser_sync_get(sync_template);
+    status = amxs_sync_ctx_copy(&ctx, templ, NULL);
+    when_failed(status, exit);
+
+    status = amxs_sync_ctx_set_paths(ctx, object_a, object_b);
+
+exit:
+    if(status != amxs_status_ok) {
+        amxs_sync_ctx_delete(&ctx);
+    }
+    return ctx;
 }

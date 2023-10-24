@@ -71,6 +71,7 @@ extern "C"
 #include <amxo/amxo_hooks.h>
 #include <amxo/amxo_mibs.h>
 #include <amxo/amxo_save.h>
+#include <amxs/amxs.h>
 
 /**
    @file
@@ -655,6 +656,28 @@ int amxo_parser_start_synchronize(amxo_parser_t* parser);
 void amxo_parser_stop_synchronize(amxo_parser_t* parser);
 
 /**
+   @ingroup amxo_parser
+   @brief
+   Create a new synchronization context from a synchronization template.
+
+   The paths provided to this function must match (at supported data model level) with
+   the paths set in the template.
+
+   The paths provided must both point to existing objects, if one of them does not exist,
+   creation of the new context fails.
+
+   @param template the synchronization template name
+   @param object_a the path that must be used as path A in the new synchronization context
+   @param object_b the path that must be used as path B in the new synchronization context
+
+   @return
+   - NULL if failed to create the synchronization context.
+   - New synchronization context
+ */
+amxs_sync_ctx_t* amxo_parser_new_sync_ctx(const char* sync_template,
+                                          const char* object_a,
+                                          const char* object_b);
+/**
    @defgroup amxo_parser_config ODL Parser Configuration Options
    @ingroup amxo_parser
 
@@ -797,7 +820,7 @@ int amxo_connection_add(amxo_parser_t* parser,
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
-   @param write a callback function called when the socket is available for write
+   @param writer a callback function called when the socket is available for write
 
    @return
    Returns 0 when success, any other value indicates failure.
@@ -882,7 +905,7 @@ amxo_connection_t* amxo_connection_get_first(amxo_parser_t* parser,
 
    @param parser the odl parser instance
    @param con starting point reference
-   @param fd the fd that must be watched
+   @param type tone of AMXO_BUS, AMXO_LISTEN, AMXO_CUSTOM
 
    @return
    returns pointer to the connection data or NULL if no data is found.

@@ -71,5 +71,11 @@ void test_create_sync_tree_fails_with_conflicting_directions(void** state);
 void test_parse_synchronize_with_invalid_action_fails(void** state);
 void test_synchronize_start_fails_when_no_bus_connections(void** state);
 void test_can_setup_synchronization(void** state);
+void test_synchronization_respects_direction(void** state);
+void test_synchronization_respects_direction_2(void** state);
+void test_synchronization_respects_direction_3(void** state);
+void test_synchronization_can_set_readonly(void** state);
+void test_synchronization_can_use_template(void** state);
+void test_synchronization_template_must_use_supported_path(void** state);
 
 #endif // __TEST_SYNCHRONIZE_H__
