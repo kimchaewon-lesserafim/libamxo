@@ -1,3 +1,9 @@
+libamxo (4.2.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 30 Oct 2023 10:39:43 +0000
+
 libamxo (4.2.0) unstable; urgency=medium
 
   * Make it possible to declare synchronization templates in odl files
