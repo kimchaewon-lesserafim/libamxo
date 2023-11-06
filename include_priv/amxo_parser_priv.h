@@ -317,9 +317,6 @@ PRIVATE
 bool amxo_parser_add_mib(amxo_parser_t* pctx, const char* mib_name);
 
 PRIVATE
-void amxo_parser_connection_free(amxc_llist_it_t* it);
-
-PRIVATE
 bool amxo_parser_no_resolve(amxo_parser_t* parser);
 
 PRIVATE

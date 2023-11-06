@@ -60,37 +60,9 @@ extern "C"
 {
 #endif
 
-#ifndef __AMXC_VARIANT_H__
-#pragma GCC error "include <amxc/amxc_variant.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_HTABLE_H__
-#pragma GCC error "include <amxc/amxc_htable.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_LLIST_H__
-#pragma GCC error "include <amxc/amxc_llist.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_RBUFFER_H__
-#pragma GCC error "include <amxc/amxc_rbuffer.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_STRING_H__
-#pragma GCC error "include <amxc/amxc_string.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_ASTACK_H__
-#pragma GCC error "include <amxc/amxc_astack.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXC_LSTACK_H__
-#pragma GCC error "include <amxc/amxc_lstack.h> before <amxo/amxo_types.h>"
-#endif
-
-#ifndef __AMXD_TYPES_H__
-#pragma GCC error "include <amxd/amxd_types.h> before <amxo/amxo_types.h>"
-#endif
+#include <amxc/amxc.h>
+#include <amxd/amxd_types.h>
+#include <amxp/amxp_connection.h>
 
 typedef struct _amxo_parser amxo_parser_t;
 
@@ -247,17 +219,7 @@ typedef struct _amxo_entry {
 typedef void (* amxo_fd_cb_t) (int fd, void* priv);
 
 #define amxo_fd_read_t amxo_fd_cb_t
-
-typedef struct _amxo_connection {
-    amxc_llist_it_t it;
-    char* uri;
-    int fd;
-    amxo_fd_cb_t reader;
-    void* el_data;
-    void* priv;
-    amxo_con_type_t type;
-    amxo_fd_cb_t can_write;
-} amxo_connection_t;
+#define amxo_connection_t amxp_connection_t
 
 /**
    @ingroup amxo_parser
@@ -298,8 +260,8 @@ struct _amxo_parser {
     amxc_llist_t function_names;     /**< Resolved function names, internally used by function resolver */
     amxc_htable_t* resolvers;        /**< Resolvers data, internally used by function resolver */
 
-    amxc_llist_t* connections;       /**< List of connections */
-    amxc_llist_t* listeners;         /**< List of listen sockets */
+    amxc_llist_t* _unused_1;         /**< NOT USED - deprecated */
+    amxc_llist_t* _unused_2;         /**< NOT USED - deprecated */
     amxc_llist_t* entry_points;      /**< List of entry points that needs to be called */
     amxc_llist_t* hooks;             /**< List of parser hooks */
     amxc_var_t* post_includes;       /**< List of include files that needs to be loaded after entry-points are called*/

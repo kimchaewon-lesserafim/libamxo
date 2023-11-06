@@ -108,13 +108,6 @@ graph TD;
 
 1. Build it
 
-    When using the internal gitlab, you must define an environment variable `VERSION_PREFIX` before building.
-
-    ```bash
-    export VERSION_PREFIX="master_"
-    ```
-
-    After the variable is set, you can build the package.
 
     ```bash
     cd ~/amx_project/libraries/libamxo

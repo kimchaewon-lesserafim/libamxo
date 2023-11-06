@@ -197,8 +197,8 @@ void amxo_parser_child_init(amxo_parser_t* parser) {
     parser->include_stack = NULL;
     parser->hooks = NULL;
     parser->entry_points = NULL;
-    parser->connections = NULL;
-    parser->listeners = NULL;
+    parser->_unused_1 = NULL;
+    parser->_unused_2 = NULL;
     parser->post_includes = NULL;
     parser->parent = NULL;
     parser->resolved_fn_name = NULL;
@@ -266,8 +266,6 @@ void amxo_parser_clean(amxo_parser_t* parser) {
     amxc_var_clean(&parser->config);
     amxc_var_delete(&parser->include_stack);
     amxc_llist_delete(&parser->entry_points, amxo_parser_entry_point_free);
-    amxc_llist_delete(&parser->connections, amxo_parser_connection_free);
-    amxc_llist_delete(&parser->listeners, amxo_parser_connection_free);
     amxc_llist_clean(&parser->function_names, amxc_string_list_it_free);
     amxc_htable_clean(&parser->mibs, amxo_parser_del_mib_info);
     if(parser->sync_contexts != NULL) {

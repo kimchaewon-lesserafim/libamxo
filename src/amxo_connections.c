@@ -60,246 +60,53 @@
 #include "amxo_parser_hooks_priv.h"
 #include "amxo_parser.tab.h"
 
-static amxo_connection_t* amxo_connection_get_internal(amxc_llist_t* list,
-                                                       int fd) {
-    amxo_connection_t* con = NULL;
-
-    amxc_llist_for_each(it, list) {
-        con = amxc_llist_it_get_data(it, amxo_connection_t, it);
-        if(con->fd == fd) {
-            break;
-        }
-        con = NULL;
-    }
-
-    return con;
-}
-
-static int amxo_can_add_connection(amxo_parser_t* parser,
-                                   int fd,
-                                   amxo_con_type_t type) {
-    int retval = -1;
-    amxo_connection_t* con = NULL;
-
-    if(type == AMXO_LISTEN) {
-        if(parser->listeners == NULL) {
-            amxc_llist_new(&parser->listeners);
-        }
-        when_null(parser->listeners, exit);
-        con = amxo_connection_get_internal(parser->listeners, fd);
-    } else {
-        if(parser->connections == NULL) {
-            amxc_llist_new(&parser->connections);
-        }
-        when_null(parser->connections, exit);
-        con = amxo_connection_get_internal(parser->connections, fd);
-    }
-
-    retval = con == NULL ? 0 : -1;
-
-exit:
-    return retval;
-}
-
-static int amxo_connection_add_impl(amxo_parser_t* parser,
-                                    amxo_connection_t* con,
-                                    amxo_fd_read_t reader) {
-    int retval = -1;
-    amxc_var_t var_fd;
-
-    amxc_var_init(&var_fd);
-    amxc_var_set(fd_t, &var_fd, con->fd);
-
-    con->reader = reader;
-    if(con->type == AMXO_LISTEN) {
-        amxc_llist_append(parser->listeners, &con->it);
-        amxp_sigmngr_trigger_signal(NULL, "listen-added", &var_fd);
-    } else {
-        amxc_llist_append(parser->connections, &con->it);
-        amxp_sigmngr_trigger_signal(NULL, "connection-added", &var_fd);
-    }
-
-    retval = 0;
-
-    amxc_var_clean(&var_fd);
-    return retval;
-}
-
-void amxo_parser_connection_free(amxc_llist_it_t* it) {
-    amxo_connection_t* con = amxc_llist_it_get_data(it, amxo_connection_t, it);
-    free(con->uri);
-    free(con);
-}
-
-int amxo_connection_add(amxo_parser_t* parser,
+int amxo_connection_add(UNUSED amxo_parser_t* parser,
                         int fd,
                         amxo_fd_read_t reader,
                         const char* uri,
                         amxo_con_type_t type,
                         void* priv) {
-    int retval = -1;
-    amxo_connection_t* con = NULL;
 
-    when_null(parser, exit);
-    when_null(reader, exit);
-    when_true(fd < 0, exit);
-
-    retval = amxo_can_add_connection(parser, fd, type);
-    when_failed(retval, exit);
-
-    retval = -1;
-    con = (amxo_connection_t*) calloc(1, sizeof(amxo_connection_t));
-    when_null(con, exit);
-
-    con->uri = uri == NULL ? NULL : strdup(uri);
-    con->fd = fd;
-    con->priv = priv;
-    con->type = type;
-
-    retval = amxo_connection_add_impl(parser, con, reader);
-
-exit:
-    if(retval != 0) {
-        free(con);
-    }
-    return retval;
+    return amxp_connection_add(fd, reader, uri, type, priv);
 }
 
-int amxo_connection_wait_write(amxo_parser_t* parser,
+int amxo_connection_wait_write(UNUSED amxo_parser_t* parser,
                                int fd,
                                amxo_fd_cb_t can_write_cb) {
-    int retval = -1;
-    amxo_connection_t* con = NULL;
-    amxc_var_t var_fd;
-    const char* signal = "connection-wait-write";
-
-    amxc_var_init(&var_fd);
-    when_null(parser, exit);
-    when_true(fd < 0, exit);
-    when_null(can_write_cb, exit);
-
-    con = amxo_connection_get_internal(parser->connections, fd);
-    when_null(con, exit);
-
-    amxc_var_set(fd_t, &var_fd, fd);
-    amxp_sigmngr_trigger_signal(NULL, signal, &var_fd);
-    con->can_write = can_write_cb;
-
-    retval = 0;
-
-exit:
-    amxc_var_clean(&var_fd);
-    return retval;
+    return amxp_connection_wait_write(fd, can_write_cb);
 }
 
-int amxo_connection_remove(amxo_parser_t* parser,
+int amxo_connection_remove(UNUSED amxo_parser_t* parser,
                            int fd) {
-    int retval = -1;
-    amxo_connection_t* con = NULL;
-    amxc_var_t var_fd;
-    const char* signal = "connection-deleted";
-
-    amxc_var_init(&var_fd);
-    when_null(parser, exit);
-
-    con = amxo_connection_get_internal(parser->connections, fd);
-    if(con == NULL) {
-        signal = "listen-deleted";
-        con = amxo_connection_get_internal(parser->listeners, fd);
-    }
-    when_null(con, exit);
-
-    amxc_var_set(fd_t, &var_fd, fd);
-    amxp_sigmngr_trigger_signal(NULL, signal, &var_fd);
-    amxc_llist_it_clean(&con->it, amxo_parser_connection_free);
-
-    if(amxc_llist_is_empty(parser->connections)) {
-        amxc_llist_delete(&parser->connections, NULL);
-    }
-
-    if(amxc_llist_is_empty(parser->listeners)) {
-        amxc_llist_delete(&parser->listeners, NULL);
-    }
-
-    retval = 0;
-
-exit:
-    amxc_var_clean(&var_fd);
-    return retval;
+    return amxp_connection_remove(fd);
 }
 
-amxo_connection_t* amxo_connection_get(amxo_parser_t* parser,
+amxo_connection_t* amxo_connection_get(UNUSED amxo_parser_t* parser,
                                        int fd) {
-    amxo_connection_t* con = NULL;
-    when_null(parser, exit);
-
-    con = amxo_connection_get_internal(parser->connections, fd);
-    if(con != NULL) {
-        goto exit;
-    }
-    con = amxo_connection_get_internal(parser->listeners, fd);
-
-exit:
-    return con;
+    return amxp_connection_get(fd);
 }
 
-amxo_connection_t* amxo_connection_get_first(amxo_parser_t* parser,
+amxo_connection_t* amxo_connection_get_first(UNUSED amxo_parser_t* parser,
                                              amxo_con_type_t type) {
-    amxo_connection_t* con = NULL;
-    when_null(parser, exit);
-
-    amxc_llist_for_each(it, parser->connections) {
-        con = amxc_llist_it_get_data(it, amxo_connection_t, it);
-        if(con->type == type) {
-            break;
-        }
-        con = NULL;
-    }
-
-exit:
-    return con;
+    return amxp_connection_get_first(type);
 }
 
-amxo_connection_t* amxo_connection_get_next(amxo_parser_t* parser,
+amxo_connection_t* amxo_connection_get_next(UNUSED amxo_parser_t* parser,
                                             amxo_connection_t* con,
                                             amxo_con_type_t type) {
-    amxc_llist_it_t* it = NULL;
-    when_null(parser, exit);
-    when_null(con, exit);
-    when_true(con->it.llist != parser->connections, exit);
-
-    it = amxc_llist_it_get_next(&con->it);
-    con = NULL;
-    while(it) {
-        con = amxc_llist_it_get_data(it, amxo_connection_t, it);
-        if(con->type == type) {
-            break;
-        }
-        con = NULL;
-        it = amxc_llist_it_get_next(it);
-    }
-
-exit:
-    return con;
+    return amxp_connection_get_next(con, type);
 }
 
-int amxo_connection_set_el_data(amxo_parser_t* parser,
+int amxo_connection_set_el_data(UNUSED amxo_parser_t* parser,
                                 int fd,
                                 void* el_data) {
-    int retval = -1;
-    amxo_connection_t* con = NULL;
-    when_null(parser, exit);
+    return amxp_connection_set_el_data(fd, el_data);
+}
 
-    con = amxo_connection_get_internal(parser->connections, fd);
-    if(con != NULL) {
-        con = amxo_connection_get_internal(parser->listeners, fd);
-    }
+amxc_llist_t* amxo_parser_get_connections(UNUSED amxo_parser_t* parser) {
+    return amxp_connection_get_connections();
+}
 
-    when_null(con, exit);
-    con->el_data = el_data;
-
-    retval = 0;
-
-exit:
-    return retval;
+amxc_llist_t* amxo_parser_get_listeners(UNUSED amxo_parser_t* parser) {
+    return amxp_connection_get_listeners();
 }

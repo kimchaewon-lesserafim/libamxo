@@ -770,14 +770,7 @@ int amxo_parser_set_config(amxo_parser_t* parser,
    @brief
    Adds a file descriptor (fd) to the list of fds that must be watched
 
-   This function will trigger the signal "connection-added" or "listen-added"
-   depending on the type given.
-
-   If the type given is "AMXO_LISTEN" the fd will be added to the list of listen
-   fds and the signal "listen-added" is triggered.
-
-   A callback function must be given. This callback function is called whenever
-   data is available for read.
+   This function is deprecated use amxp_connection_add instead.
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
@@ -801,22 +794,7 @@ int amxo_connection_add(amxo_parser_t* parser,
    @brief
    Adds a watcher to check if a fd is ready for write
 
-   It can happen that a fd is not ready for write. Most of the time the
-   write fails with error code EAGAIN or WOULDBLOCK. Whenever this happens
-   it is possible to indicate to the event-loop implementation that the fd
-   must be watched and a callback must be called as soon as the fd is available
-   again for writing.
-
-   Another use case for this function is a asynchronous connect.
-
-   This function will trigger the signal "connection-wait-write". Event-loop
-   implementations can connect to this signal, to add a watcher for the fd.
-
-   Typically when the fd is ready for write the watcher is removed.
-
-   @note
-   Before calling this function make sure the fd is added to the list of
-   connections using @ref amxo_connection_add
+   This function is deprecated use amxp_connection_wait_write instead.
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
@@ -834,10 +812,7 @@ int amxo_connection_wait_write(amxo_parser_t* parser,
    @brief
    Removes the fd from the connection list.
 
-   This function triggers the signal "connection-deleted".
-
-   Event-loop implementations can connect to this signal and when it is triggered
-   remove the watchers for the given fd.
+   This function is deprecated use amxp_connection_remove instead.
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
@@ -853,8 +828,7 @@ int amxo_connection_remove(amxo_parser_t* parser,
    @brief
    Gets the connection data for a file descriptor
 
-   Searches the connection data for the given fd. The connection data is stored
-   in the @ref amxo_connection_t structure.
+   This function is deprecated use amxp_connection_get instead.
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
@@ -870,8 +844,7 @@ amxo_connection_t* amxo_connection_get(amxo_parser_t* parser,
    @brief
    Sets event-loop data.
 
-   This function is typically used by event-loop implementations to set
-   event-loop specific data for the connection
+   This function is deprecated use amxp_connection_set_el_data instead.
 
    @param parser the odl parser instance
    @param fd the fd that must be watched
@@ -889,6 +862,8 @@ int amxo_connection_set_el_data(amxo_parser_t* parser,
    @brief
    Gets the first connection of the given type
 
+   This function is deprecated use amxp_connection_get_first instead.
+
    @param parser the odl parser instance
    @param type one of AMXO_BUS, AMXO_LISTEN, AMXO_CUSTOM
 
@@ -903,9 +878,11 @@ amxo_connection_t* amxo_connection_get_first(amxo_parser_t* parser,
    @brief
    Gets the next connection data for a file descriptor
 
+   This function is deprecated use amxp_connection_get_next instead.
+
    @param parser the odl parser instance
    @param con starting point reference
-   @param type tone of AMXO_BUS, AMXO_LISTEN, AMXO_CUSTOM
+   @param type one of AMXO_BUS, AMXO_LISTEN, AMXO_CUSTOM
 
    @return
    returns pointer to the connection data or NULL if no data is found.
@@ -919,36 +896,28 @@ amxo_connection_t* amxo_connection_get_next(amxo_parser_t* parser,
    @brief
    Get a list of the current connections of the application
 
-   At runtime an application can be connected to a number of sockets. This
-   function retrieves a list of sockets the app is connected to.
+   This function is deprecated use amxp_connection_get_connections instead.
 
    @param parser the odl parser instance
 
    @return
    A list with all active socket connections.
  */
-AMXO_INLINE
-amxc_llist_t* amxo_parser_get_connections(amxo_parser_t* parser) {
-    return parser == NULL ? 0 : parser->connections;
-}
+amxc_llist_t* amxo_parser_get_connections(amxo_parser_t* parser);
 
 /**
    @ingroup amxo_parser
    @brief
    Get of the current listen sockets of the application
 
-   While an application is running, it can have a list of of open listen
-   sockets that other applications can connect to.
+   This function is deprecated use amxp_connection_get_listeners instead.
 
    @param parser the odl parser instance
 
    @return
    A list with all open listen sockets.
  */
-AMXO_INLINE
-amxc_llist_t* amxo_parser_get_listeners(amxo_parser_t* parser) {
-    return parser == NULL ? 0 : parser->listeners;
-}
+amxc_llist_t* amxo_parser_get_listeners(amxo_parser_t* parser);
 
 #ifdef __cplusplus
 }
