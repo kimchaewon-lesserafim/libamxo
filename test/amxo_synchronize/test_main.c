@@ -75,6 +75,7 @@ int main(void) {
         cmocka_unit_test(test_parse_synchronize_with_invalid_action_fails),
         cmocka_unit_test(test_synchronize_start_fails_when_no_bus_connections),
         cmocka_unit_test_setup_teardown(test_can_setup_synchronization, amxut_bus_setup, amxut_bus_teardown),
+        cmocka_unit_test_setup_teardown(test_can_setup_synchronization_with_vars, amxut_bus_setup, amxut_bus_teardown),
         cmocka_unit_test_setup_teardown(test_synchronization_respects_direction, amxut_bus_setup, amxut_bus_teardown),
         cmocka_unit_test_setup_teardown(test_synchronization_respects_direction_2, amxut_bus_setup, amxut_bus_teardown),
         cmocka_unit_test_setup_teardown(test_synchronization_respects_direction_3, amxut_bus_setup, amxut_bus_teardown),

@@ -71,6 +71,7 @@ void test_create_sync_tree_fails_with_conflicting_directions(void** state);
 void test_parse_synchronize_with_invalid_action_fails(void** state);
 void test_synchronize_start_fails_when_no_bus_connections(void** state);
 void test_can_setup_synchronization(void** state);
+void test_can_setup_synchronization_with_vars(void** state);
 void test_synchronization_respects_direction(void** state);
 void test_synchronization_respects_direction_2(void** state);
 void test_synchronization_respects_direction_3(void** state);

@@ -566,6 +566,32 @@ void test_can_setup_synchronization(UNUSED void** state) {
     amxo_parser_stop_synchronize(parser);
 }
 
+void test_can_setup_synchronization_with_vars(UNUSED void** state) {
+    amxd_dm_t* dm = amxut_bus_dm();
+    amxo_parser_t* parser = amxut_bus_parser();
+
+    const char* file = "./odl/valid_synchronize.odl";
+
+    const char* odl =
+        "%populate {"
+        "    synchronize '${prefix_}C.' <-> '${prefix_}D.' {"
+        "        %batch parameter '${prefix_}string_C' <-> '${prefix_}string_D';"
+        "        object '${prefix_}C_template.' <-> '${prefix_}D_template.' {"
+        "            %batch parameter '${prefix_}string_C' <-> '${prefix_}string_D';"
+        "        }"
+        "    }"
+        "}";
+
+    assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl, amxd_dm_get_root(dm)), 0);
+    assert_non_null(parser->sync_contexts);
+    assert_false(amxc_llist_is_empty(parser->sync_contexts));
+
+    assert_int_equal(amxo_parser_start_synchronize(parser), 0);
+    amxo_parser_stop_synchronize(parser);
+}
+
+
 void test_synchronization_respects_direction(UNUSED void** state) {
     amxd_dm_t* dm = amxut_bus_dm();
     amxo_parser_t* parser = amxut_bus_parser();
@@ -904,9 +930,16 @@ void test_synchronization_template_must_use_supported_path(UNUSED void** state) 
         "        %batch parameter string_A <-> string_B;"
         "    }"
         "}";
+    const char* odl3 =
+        "%populate {"
+        "    synchronize 'A.' <-> 'B.' as 'A2B_valid'{"
+        "        %batch parameter param_A <-> param_B;"
+        "    }"
+        "}";
 
 
     assert_int_equal(amxo_parser_parse_file(parser, file, amxd_dm_get_root(dm)), 0);
     assert_int_not_equal(amxo_parser_parse_string(parser, odl1, amxd_dm_get_root(dm)), 0);
     assert_int_not_equal(amxo_parser_parse_string(parser, odl2, amxd_dm_get_root(dm)), 0);
+    assert_int_equal(amxo_parser_parse_string(parser, odl3, amxd_dm_get_root(dm)), 0);
 }

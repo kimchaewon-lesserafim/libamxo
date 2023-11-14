@@ -235,6 +235,13 @@ int amxo_parser_push_sync_ctx(amxo_parser_t* pctx,
     amxc_string_init(&res_path_b, 0);
     when_null(data, exit);
 
+    if(amxc_string_set_resolved(&res_path_a, path_a, &pctx->config) > 0) {
+        path_a = amxc_string_get(&res_path_a, 0);
+    }
+    if(amxc_string_set_resolved(&res_path_b, path_b, &pctx->config) > 0) {
+        path_b = amxc_string_get(&res_path_b, 0);
+    }
+
     status = amxs_sync_ctx_new(&data->entry, path_a, path_b, direction);
     if(status != 0) {
         amxo_parser_msg(pctx, MSG_CREATION_FAILED,
@@ -242,13 +249,6 @@ int amxo_parser_push_sync_ctx(amxo_parser_t* pctx,
         amxo_parser_sync_set_status(pctx, status);
         data->entry = NULL;
         goto exit;
-    }
-
-    if(amxc_string_set_resolved(&res_path_a, path_a, &pctx->config) > 0) {
-        path_a = amxc_string_get(&res_path_a, 0);
-    }
-    if(amxc_string_set_resolved(&res_path_b, path_b, &pctx->config) > 0) {
-        path_b = amxc_string_get(&res_path_b, 0);
     }
 
     if((direction & AMXS_SYNC_ONLY_A_TO_B) == 0) {
@@ -298,9 +298,11 @@ int amxo_parser_push_sync_template(amxo_parser_t* pctx,
     data = amxo_parser_get_sync_data(pctx);
     status = amxs_status_invalid_type;
     amxd_path_setf(&path, false, "%s", data->entry->a);
-    when_false(amxd_path_is_supported_path(&path), exit);
+    when_true(amxd_path_is_instance_path(&path), exit);
+    when_false(amxd_path_is_supported_path(&path) || amxd_path_is_object_path(&path), exit);
     amxd_path_setf(&path, false, "%s", data->entry->b);
-    when_false(amxd_path_is_supported_path(&path), exit);
+    when_true(amxd_path_is_instance_path(&path), exit);
+    when_false(amxd_path_is_supported_path(&path) || amxd_path_is_object_path(&path), exit);
     status = amxs_status_ok;
 
     amxc_htable_insert(&sync_templates, name, &data->hit);
