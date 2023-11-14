@@ -1,3 +1,9 @@
+libamxo (4.2.3) unstable; urgency=medium
+
+  * [Amxo] Cannot create synchronization template without adding "{i}." to the objects
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Tue, 14 Nov 2023 17:47:41 +0000
+
 libamxo (4.2.2) unstable; urgency=medium
 
   * Refactor libamxo - libamxp: move fd and connection management out of libamxo

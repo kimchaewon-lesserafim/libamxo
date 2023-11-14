@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.3 - 2023-11-14(17:47:41 +0000)
+
+### Fixes
+
+- [Amxo] Cannot create synchronization template without adding "{i}." to the objects
+
 ## Release v4.2.2 - 2023-11-06(08:39:23 +0000)
 
 ### Changes
