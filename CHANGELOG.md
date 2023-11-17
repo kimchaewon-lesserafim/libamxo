@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.2.4 - 2023-11-17(17:11:04 +0000)
+
+### Fixes
+
+- pwhm datamodel load failure after reboot
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v4.2.3 - 2023-11-14(17:47:41 +0000)
 
 ### Fixes

@@ -1,3 +1,10 @@
+libamxo (4.2.4) unstable; urgency=medium
+
+  * Issue: HOP-5037 pwhm datamodel load failure after reboot
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Fri, 17 Nov 2023 17:11:04 +0000
+
 libamxo (4.2.3) unstable; urgency=medium
 
   * Issue: HOP-4961 [Amxo] Cannot create synchronization template without adding "{i}." to the objects
