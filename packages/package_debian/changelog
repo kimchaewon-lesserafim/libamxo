@@ -1,12 +1,12 @@
 libamxo (4.2.3) unstable; urgency=medium
 
-  * [Amxo] Cannot create synchronization template without adding "{i}." to the objects
+  * Issue: HOP-4961 [Amxo] Cannot create synchronization template without adding "{i}." to the objects
 
  -- Peter DE HERDT <peter.deherdt@softathome.com>  Tue, 14 Nov 2023 17:47:41 +0000
 
 libamxo (4.2.2) unstable; urgency=medium
 
-  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
+  * Issue: HOP-4873 Refactor libamxo - libamxp: move fd and connection management out of libamxo
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 06 Nov 2023 08:39:23 +0000
 
@@ -18,38 +18,38 @@ libamxo (4.2.1) unstable; urgency=medium
 
 libamxo (4.2.0) unstable; urgency=medium
 
-  * Make it possible to declare synchronization templates in odl files
+  * Issue: HOP-4776 Make it possible to declare synchronization templates in odl files
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 24 Oct 2023 13:17:49 +0000
 
 libamxo (4.1.1) unstable; urgency=medium
 
-  * [libamxo]Update odl documentation and API regarding object synchronisation
+  * Issue: ST-1197 [libamxo]Update odl documentation and API regarding object synchronisation
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 19 Oct 2023 17:38:50 +0000
 
 libamxo (4.1.0) unstable; urgency=medium
 
-  * [libamxo]Make it possible to define object synchronisation in odl
-  * [WiFi] Cannot use a WiFi password containing the character "
+  * Issue: ST-1196 [libamxo]Make it possible to define object synchronisation in odl
+  * Issue: HOP-4561 [WiFi] Cannot use a WiFi password containing the character "
   * Update dependencies in .gitlab-ci.yml
   * Issue ST-1184 [amxb][amxc][amxo][amxrt] Fix typos in documentation
-  * [amxb][amxc][amxo][amxrt] Fix typos in documentation
+  * Issue: ST-1184 [amxb][amxc][amxo][amxrt] Fix typos in documentation
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 17 Oct 2023 15:49:14 +0000
 
 libamxo (4.0.11) unstable; urgency=medium
 
-  * Fix license headers in files
+  * Issue: HOP-4412 Fix license headers in files
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 12 Oct 2023 11:56:27 +0000
 
 libamxo (4.0.10) unstable; urgency=medium
 
-  * Improve and optimize some parts for speed
+  * Issue: ST-1175 Improve and optimize some parts for speed
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 09 Oct 2023 06:40:20 +0000
@@ -80,27 +80,27 @@ libamxo (4.0.6) unstable; urgency=medium
 
 libamxo (4.0.5) unstable; urgency=medium
 
-  * ODL parser fails to open file in root directory
+  * Issue: HOP-4207 ODL parser fails to open file in root directory
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 01 Sep 2023 06:28:29 +0000
 
 libamxo (4.0.4) unstable; urgency=medium
 
-  * Update - extend odl documentation
+  * Issue: ST-1104 Update - extend odl documentation
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 18 Aug 2023 11:23:51 +0000
 
 libamxo (4.0.3) unstable; urgency=medium
 
-  * Update documentation for amxo_parser_get_config()
+  * Issue: #81 Update documentation for amxo_parser_get_config()
 
  -- SAH bot <sahbot@softathome.com>  Tue, 25 Jul 2023 11:32:31 +0000
 
 libamxo (4.0.2) unstable; urgency=medium
 
-  * It is not possible to declare events in a mib
+  * Issue: HOP-3998 It is not possible to declare events in a mib
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jul 2023 07:06:56 +0000
@@ -113,7 +113,7 @@ libamxo (4.0.1) unstable; urgency=medium
 
 libamxo (4.0.0) unstable; urgency=medium
 
-  * [USP] GSDM should return whether commands are (a)sync
+  * Issue: NET-4778 [USP] GSDM should return whether commands are (a)sync
 
  -- SAH bot <sahbot@softathome.com>  Mon, 10 Jul 2023 19:38:03 +0000
 
@@ -149,7 +149,7 @@ libamxo (3.1.4) unstable; urgency=medium
 
 libamxo (3.1.3) unstable; urgency=medium
 
-  * Use index paths when sending events after an odl file is parsed
+  * Issue: HOP-3487 Use index paths when sending events after an odl file is parsed
 
  -- SAH bot <sahbot@softathome.com>  Fri, 12 May 2023 13:27:38 +0000
 
@@ -167,14 +167,14 @@ libamxo (3.1.1) unstable; urgency=medium
 
 libamxo (3.1.0) unstable; urgency=medium
 
-  * gsdm missing arguments for commands and events
+  * Issue: HOP-3236 gsdm missing arguments for commands and events
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 03 May 2023 06:48:22 +0000
 
 libamxo (3.0.0) unstable; urgency=medium
 
-  * Remove deprecated odl syntax and pcb compatibility syntax
-  * ODL syntax documentation must be updated
+  * Issue: #80 Remove deprecated odl syntax and pcb compatibility syntax
+  * Issue: #41 ODL syntax documentation must be updated
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 21 Apr 2023 17:17:12 +0000
@@ -193,7 +193,7 @@ libamxo (2.1.1) unstable; urgency=medium
 
 libamxo (2.1.0) unstable; urgency=medium
 
-  * AMX : make it possible to to define event handlers directly under object
+  * Issue: HOP-3179 AMX : make it possible to to define event handlers directly under object
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 28 Mar 2023 06:12:08 +0000
@@ -212,15 +212,15 @@ libamxo (2.0.54) unstable; urgency=medium
 
 libamxo (2.0.53) unstable; urgency=medium
 
-  * [odl] Regression conditional include does not take second if first is an empty directory
+  * Issue: HOP-3128 [odl] Regression conditional include does not take second if first is an empty directory
 
  -- SAH bot <sahbot@softathome.com>  Tue, 14 Mar 2023 12:00:09 +0000
 
 libamxo (2.0.52) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
-  * [amxo] Saving and restoring the odl (config) section gives errors.
-  * When odl includes an empty directory no error should be printed
+  * Issue: HOP-3065 [amxo] Saving and restoring the odl (config) section gives errors.
+  * Issue: ST-1001 When odl includes an empty directory no error should be printed
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Mar 2023 08:08:05 +0000
 
@@ -322,7 +322,7 @@ libamxo (2.0.36) unstable; urgency=medium
 
 libamxo (2.0.35) unstable; urgency=medium
 
-  * Write errors and warning to system log
+  * Issue: #79 Write errors and warning to system log
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 03 Nov 2022 12:10:19 +0000
@@ -335,14 +335,14 @@ libamxo (2.0.34) unstable; urgency=medium
 
 libamxo (2.0.33) unstable; urgency=medium
 
-  * It must be possible for a function resolver to known for which action an action callback function is needed
+  * Issue: #78 It must be possible for a function resolver to known for which action an action callback function is needed
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 20 Oct 2022 14:56:33 +0000
 
 libamxo (2.0.32) unstable; urgency=medium
 
-  * [USP][CDROUTER] GetSupportedDM on Device.LocalAgent. using a single object, first_level_only true, all options presents no event
+  * Issue: HGWKPN-1490 [USP][CDROUTER] GetSupportedDM on Device.LocalAgent. using a single object, first_level_only true, all options presents no event
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 12 Oct 2022 12:41:49 +0000
@@ -361,7 +361,7 @@ libamxo (2.0.30) unstable; urgency=medium
 
 libamxo (2.0.29) unstable; urgency=medium
 
-  * It mustbe possible to define empty object or empty array in config section
+  * Issue: #77 It mustbe possible to define empty object or empty array in config section
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 20 Sep 2022 15:15:02 +0000
@@ -369,13 +369,13 @@ libamxo (2.0.29) unstable; urgency=medium
 libamxo (2.0.28) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
-  * libamxo build failed because when_true_status() macro is redefined.
+  * Issue: SCSAS-7253 libamxo build failed because when_true_status() macro is redefined.
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 12 Sep 2022 13:17:37 +0000
 
 libamxo (2.0.27) unstable; urgency=medium
 
-  * amx gmap-client modules do not wait for "requires"
+  * Issue: NET-3935 amx gmap-client modules do not wait for "requires"
 
  -- SAH bot <sahbot@softathome.com>  Tue, 30 Aug 2022 10:36:23 +0000
 
@@ -387,21 +387,21 @@ libamxo (2.0.26) unstable; urgency=medium
 
 libamxo (2.0.25) unstable; urgency=medium
 
-  * [amx] custom param read handler called more often than expected
+  * Issue: ST-826 [amx] custom param read handler called more often than expected
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 24 Aug 2022 09:41:34 +0000
 
 libamxo (2.0.24) unstable; urgency=medium
 
-  * [GL-B1300] Various components failing to open Service in firewall due to high load and multiple interface toggling
+  * Issue: HOP-1770 [GL-B1300] Various components failing to open Service in firewall due to high load and multiple interface toggling
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 18 Aug 2022 13:33:15 +0000
 
 libamxo (2.0.23) unstable; urgency=medium
 
-  * It must be possible to extend composite config options
+  * Issue: HOP-1786 It must be possible to extend composite config options
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 17 Aug 2022 09:53:03 +0000
@@ -433,7 +433,7 @@ libamxo (2.0.19) unstable; urgency=medium
 
 libamxo (2.0.18) unstable; urgency=medium
 
-  * Add support for mutable keys
+  * Issue: #75 Add support for mutable keys
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 21 Jun 2022 11:59:15 +0000
 
@@ -457,13 +457,13 @@ libamxo (2.0.15) unstable; urgency=medium
 
 libamxo (2.0.14) unstable; urgency=medium
 
-  * [amxo-cg] segfault when parsing long comments
+  * Issue: HOP-1470 [amxo-cg] segfault when parsing long comments
 
  -- SAH bot <sahbot@softathome.com>  Wed, 25 May 2022 03:55:13 +0000
 
 libamxo (2.0.13) unstable; urgency=medium
 
-  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+  * Issue: HOP-379 [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 May 2022 11:45:57 +0000
@@ -487,7 +487,7 @@ libamxo (2.0.10) unstable; urgency=medium
 
 libamxo (2.0.9) unstable; urgency=medium
 
-  * ODL parser sometimes gets confused
+  * Issue: #74 ODL parser sometimes gets confused
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 25 Apr 2022 08:47:57 +0000
@@ -518,8 +518,8 @@ libamxo (2.0.5) unstable; urgency=medium
 
 libamxo (2.0.4) unstable; urgency=medium
 
-  * Update implementation of amxo_parser_get_config, amxo_parser_set_config, amxo_parser_claim_config
-  * Update documentation on AMXO_ODL_LOADED
+  * Issue: #73 Update implementation of amxo_parser_get_config, amxo_parser_set_config, amxo_parser_claim_config
+  * Issue: #72 Update documentation on AMXO_ODL_LOADED
   * Issue: ambiorix/libraries/libamxo#72 Update documentation on AMXO_ODL_LOADED
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 15 Feb 2022 15:01:29 +0000
@@ -532,7 +532,7 @@ libamxo (2.0.3) unstable; urgency=medium
 
 libamxo (2.0.2) unstable; urgency=medium
 
-  * Copybara replaces too many lib_ occurences
+  * Issue: ST-715 Copybara replaces too many lib_ occurences
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 07 Feb 2022 13:14:53 +0000
 
@@ -544,8 +544,8 @@ libamxo (2.0.1) unstable; urgency=medium
 
 libamxo (2.0.0) unstable; urgency=medium
 
-  * [prplOS][ambiorix] Several component failing to start on NEC mips xrx500 target
-  * Cannot load unknown instance parameter with "populate-behavior.unknown-parameter=add"
+  * Issue: HOP-978 [prplOS][ambiorix] Several component failing to start on NEC mips xrx500 target
+  * Issue: #71 Cannot load unknown instance parameter with "populate-behavior.unknown-parameter=add"
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 03 Feb 2022 17:03:59 +0000
 
@@ -592,21 +592,21 @@ libamxo (1.4.7) unstable; urgency=medium
 
 libamxo (1.4.6) unstable; urgency=medium
 
-  * Make it possible to set an action callback for all actions
+  * Issue: #69 Make it possible to set an action callback for all actions
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 18 Nov 2021 11:11:24 +0000
 
 libamxo (1.4.5) unstable; urgency=medium
 
-  * Missing brackets in function resolver data causes segmentation fault
-  * The function name must be passed as private data to subscriptions taken from an odl file
+  * Issue: #67 Missing brackets in function resolver data causes segmentation fault
+  * Issue: #68 The function name must be passed as private data to subscriptions taken from an odl file
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 16 Nov 2021 17:49:51 +0000
 
 libamxo (1.4.4) unstable; urgency=medium
 
-  * ODL parser should pass function type to resolvers
+  * Issue: #66 ODL parser should pass function type to resolvers
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 10 Nov 2021 15:10:07 +0000
 
@@ -630,7 +630,7 @@ libamxo (1.4.1) unstable; urgency=medium
 
 libamxo (1.4.0) unstable; urgency=medium
 
-  * Introduces function to add wait-for-write fd to event loop
+  * Issue: #65 Introduces function to add wait-for-write fd to event loop
 
  -- SAH bot <sahbot@softathome.com>  Fri, 15 Oct 2021 09:39:00 +0000
 
@@ -660,8 +660,8 @@ libamxo (1.3.7) unstable; urgency=medium
 
 libamxo (1.3.6) unstable; urgency=medium
 
-  * Saved odl files with mib extensions can not be loaded
-  * it must be possible to indicate that an instance parameter must be saved in the header
+  * Issue: #63 Saved odl files with mib extensions can not be loaded
+  * Issue: #64 it must be possible to indicate that an instance parameter must be saved in the header
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 23 Sep 2021 09:59:48 +0000
@@ -697,7 +697,7 @@ libamxo (1.3.1) unstable; urgency=medium
 
 libamxo (1.3.0) unstable; urgency=medium
 
-  * Make it possible to declare required objects from remote processes
+  * Issue: #60 Make it possible to declare required objects from remote processes
 
  -- SAH bot <sahbot@softathome.com>  Mon, 12 Jul 2021 09:30:38 +0000
 
@@ -721,15 +721,15 @@ libamxo (1.2.9) unstable; urgency=medium
 
 libamxo (1.2.8) unstable; urgency=medium
 
-  * Generation of version.h files should not be .PHONY
+  * Issue: ST-636 Generation of version.h files should not be .PHONY
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 02 Jul 2021 18:58:30 +0000
 
 libamxo (1.2.7) unstable; urgency=medium
 
-  * ODL parser is sending the add (intstance) events in the wrong order
-  * Make it possible to load and keep modules when no symbols are resolved
+  * Issue: #57 ODL parser is sending the add (intstance) events in the wrong order
+  * Issue: #58 Make it possible to load and keep modules when no symbols are resolved
   * Update dependencies in .gitlab-ci.yml
   * Issue: ambiorix/libraries/libamxo#59 After loading post-includes data model eventing is disabled
 
@@ -773,21 +773,21 @@ libamxo (1.2.1) unstable; urgency=medium
 
 libamxo (1.2.0) unstable; urgency=medium
 
-  * A hook must be added for counter parameters
+  * Issue: #55 A hook must be added for counter parameters
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 10 Jun 2021 12:18:46 +0000
 
 libamxo (1.1.7) unstable; urgency=medium
 
-  * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+  * Issue: HOP-237 [tr181 plugins][makefile] Dangerous clean target for all tr181 components
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 08 Jun 2021 09:09:25 +0000
 
 libamxo (1.1.6) unstable; urgency=medium
 
-  * TM NET Build issue with libamxo
+  * Issue: NET-2646 TM NET Build issue with libamxo
 
  -- SAH bot <sahbot@softathome.com>  Thu, 03 Jun 2021 08:06:13 +0000
 
@@ -805,8 +805,8 @@ libamxo (1.1.4) unstable; urgency=medium
 
 libamxo (1.1.3) unstable; urgency=medium
 
-  * Recursive includes when parsing odl files can cause a segmentation fault
-  * Extend event filter parser to resolve variables
+  * Issue: #51 Recursive includes when parsing odl files can cause a segmentation fault
+  * Issue: #53 Extend event filter parser to resolve variables
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 21 May 2021 12:02:38 +0000
@@ -825,12 +825,12 @@ libamxo (1.1.1) unstable; urgency=medium
 
 libamxo (1.1.0) unstable; urgency=medium
 
-  * Comments in an odl file must be extracted and passed to a hook functions
-  * ODL populate section does not resolve config variables
-  * Use common macros from libamxc
+  * Issue: #47 Comments in an odl file must be extracted and passed to a hook functions
+  * Issue: #48 ODL populate section does not resolve config variables
+  * Issue: #49 Use common macros from libamxc
   * Removes core dumps
   * Update dependencies in .gitlab-ci.yml
-  * Enable auto opensourcing
+  * Issue: HOP-188 Enable auto opensourcing
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 04 May 2021 08:00:16 +0000
 
@@ -843,29 +843,29 @@ libamxo (1.0.4) unstable; urgency=medium
 libamxo (1.0.3) unstable; urgency=medium
 
   * Save persistent protected and private parameters
-  * Add configuration option to disable function resolving
-  * It must be possible to add user flags to functions
+  * Issue: #45 Add configuration option to disable function resolving
+  * Issue: #46 It must be possible to add user flags to functions
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 21 Apr 2021 09:10:31 +0000
 
 libamxo (1.0.2) unstable; urgency=medium
 
-  *  remove fakeroot dependency on host to build WRT image 
+  * Issue: HOP-155  remove fakeroot dependency on host to build WRT image 
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 20:07:55 +0000
 
 libamxo (1.0.1) unstable; urgency=medium
 
-  * parsing multiple odl files with import causes a segmentation fault 
+  * Issue: #44 parsing multiple odl files with import causes a segmentation fault 
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 10:57:27 +0000
 
 libamxo (1.0.0) unstable; urgency=medium
 
   * Loading empty directory must return 2 (not found
-  * When including an empty directory the parser must fail
-  * When saving an odl file all names must be quoted
-  * Move copybara to baf
+  * Issue: #43 When including an empty directory the parser must fail
+  * Issue: #42 When saving an odl file all names must be quoted
+  * Issue: HOP-130 Move copybara to baf
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:40:59 +0000
 

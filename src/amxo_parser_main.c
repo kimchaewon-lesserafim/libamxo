@@ -103,29 +103,23 @@ static void amxo_parser_entry_point_free(amxc_llist_it_t* it) {
 
 ssize_t amxo_parser_fd_reader(amxo_parser_t* parser, char* buf, size_t max_size) {
     ssize_t result = 0;
+    off_t offset = 0;
 
     errno = 0;
-
-    if(parser->buffer_len > 0) {
-        memcpy(buf, parser->buffer, parser->buffer_len);
-    }
-
-    result = read(parser->fd, buf + parser->buffer_len, max_size - parser->buffer_len);
+    result = read(parser->fd, buf, max_size - 1);
     if((result == -1) && (errno != EAGAIN)) {
         printf("Read failed %d\n", errno);
         goto exit;
     }
     errno = 0;
-    result += parser->buffer_len;
-    parser->buffer_len = 0;
-    if(result >= (ssize_t) max_size) {
-        while(buf[result - 1] != '\n' && result > 0 && max_size - result <= 128) {
-            result--;
-        }
-        if(max_size - result > 0) {
-            memcpy(parser->buffer, buf + result, max_size - result);
-            parser->buffer_len = max_size - result;
-        }
+
+    buf[result] = 0;
+    while(result - offset > 0 && buf[result - offset - 1] != '\n') {
+        offset++;
+    }
+    if(result - offset > 0) {
+        lseek(parser->fd, -offset, SEEK_CUR);
+        result -= offset;
     }
 
 exit:

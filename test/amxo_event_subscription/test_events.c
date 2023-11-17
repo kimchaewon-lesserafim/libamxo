@@ -392,14 +392,17 @@ void test_events_are_in_correct_order(UNUSED void** state) {
         { "Greeter.", "dm:object-added" },
         { "Greeter.History.", "dm:object-added" },
         { "Greeter.History.Info.", "dm:object-added" },
+        { "Greeter.", "dm:object-changed" },
+        { "Greeter.History.1.", "dm:object-changed" },
+        { "Greeter.History.1.", "dm:object-changed" },
+        { "Greeter.History.1.", "dm:object-changed" },
+        { "Greeter.History.1.", "dm:object-changed" },
         { "Greeter.History.", "dm:instance-added" },
         { "Greeter.History.1.Info.", "dm:object-added" },
         { "Greeter.History.1.Info.", "dm:instance-added" },
         { "Greeter.History.1.Info.", "dm:instance-added" },
         { "Greeter.History.1.Info.", "dm:instance-added" },
         { "Greeter.History.1.Info.", "dm:instance-added" },
-        { "Greeter.", "dm:object-changed" },
-        { "Greeter.History.1.", "dm:object-changed" },
     };
 
     amxd_dm_init(&dm);
@@ -414,9 +417,11 @@ void test_events_are_in_correct_order(UNUSED void** state) {
     while(amxp_signal_read() == 0) {
     }
 
+    printf("\n\n");
+    fflush(stdout);
+    amxc_var_dump(&events, STDOUT_FILENO);
     levents = amxc_var_constcast(amxc_llist_t, &events);
     assert_int_equal(sizeof(eevents) / sizeof(expected_events_t), amxc_llist_size(levents));
-    amxc_var_dump(&events, STDOUT_FILENO);
     for(uint32_t i = 0; i < sizeof(eevents) / sizeof(expected_events_t); i++) {
         amxc_llist_it_t* it = amxc_llist_get_first(levents);
         assert_non_null(it);
