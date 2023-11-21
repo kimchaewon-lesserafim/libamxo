@@ -1,3 +1,9 @@
+libamxo (4.2.5) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Tue, 21 Nov 2023 15:32:40 +0000
+
 libamxo (4.2.4) unstable; urgency=medium
 
   * Issue: HOP-5037 pwhm datamodel load failure after reboot
