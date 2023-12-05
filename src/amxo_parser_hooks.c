@@ -63,7 +63,7 @@
 void amxo_hooks_comment(amxo_parser_t* parser, char* comment, uint32_t len) {
     comment[len] = 0;
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->comment != NULL) {
             hook->comment(parser, comment);
         }
@@ -72,7 +72,7 @@ void amxo_hooks_comment(amxo_parser_t* parser, char* comment, uint32_t len) {
 
 void amxo_hooks_start(amxo_parser_t* parser) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->start != NULL) {
             hook->start(parser);
         }
@@ -81,7 +81,7 @@ void amxo_hooks_start(amxo_parser_t* parser) {
 
 void amxo_hooks_end(amxo_parser_t* parser) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end != NULL) {
             hook->end(parser);
         }
@@ -90,7 +90,7 @@ void amxo_hooks_end(amxo_parser_t* parser) {
 
 void amxo_hooks_start_include(amxo_parser_t* parser, const char* file) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->start_include != NULL) {
             hook->start_include(parser, file);
         }
@@ -99,7 +99,7 @@ void amxo_hooks_start_include(amxo_parser_t* parser, const char* file) {
 
 void amxo_hooks_end_include(amxo_parser_t* parser, const char* file) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end_include != NULL) {
             hook->end_include(parser, file);
         }
@@ -108,7 +108,7 @@ void amxo_hooks_end_include(amxo_parser_t* parser, const char* file) {
 
 void amxo_hooks_start_section(amxo_parser_t* parser, int section_id) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->start_section != NULL) {
             hook->start_section(parser, section_id);
         }
@@ -117,7 +117,7 @@ void amxo_hooks_start_section(amxo_parser_t* parser, int section_id) {
 
 void amxo_hooks_end_section(amxo_parser_t* parser, int section_id) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end_section != NULL) {
             hook->end_section(parser, section_id);
         }
@@ -128,7 +128,7 @@ void amxo_hooks_set_config(amxo_parser_t* parser,
                            const char* name,
                            amxc_var_t* value) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->set_config != NULL) {
             hook->set_config(parser, name, value);
         }
@@ -140,7 +140,7 @@ void amxo_hooks_create_object(amxo_parser_t* parser,
                               int64_t attr_bitmask,
                               amxd_object_type_t type) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->create_object != NULL) {
             hook->create_object(parser,
                                 parser->object,
@@ -155,7 +155,7 @@ void amxo_hooks_add_instance(amxo_parser_t* parser,
                              uint32_t index,
                              const char* name) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->add_instance != NULL) {
             hook->add_instance(parser,
                                parser->object,
@@ -168,7 +168,7 @@ void amxo_hooks_add_instance(amxo_parser_t* parser,
 void amxo_hooks_select_object(amxo_parser_t* parser,
                               const char* path) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->select_object != NULL) {
             hook->select_object(parser,
                                 parser->object,
@@ -179,7 +179,7 @@ void amxo_hooks_select_object(amxo_parser_t* parser,
 
 void amxo_hooks_end_object(amxo_parser_t* parser) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end_object != NULL) {
             hook->end_object(parser,
                              parser->object);
@@ -192,7 +192,7 @@ void amxo_hooks_add_param(amxo_parser_t* parser,
                           int64_t attr_bitmask,
                           uint32_t type) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->add_param != NULL) {
             hook->add_param(parser,
                             parser->object,
@@ -206,7 +206,7 @@ void amxo_hooks_add_param(amxo_parser_t* parser,
 void amxo_hooks_set_param(amxo_parser_t* parser,
                           amxc_var_t* value) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->set_param != NULL) {
             hook->set_param(parser,
                             parser->object,
@@ -218,7 +218,7 @@ void amxo_hooks_set_param(amxo_parser_t* parser,
 
 void amxo_hooks_end_param(amxo_parser_t* parser) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end_param != NULL) {
             hook->end_param(parser,
                             parser->object,
@@ -232,7 +232,7 @@ void amxo_hooks_add_func(amxo_parser_t* parser,
                          int64_t attr_bitmask,
                          uint32_t type) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->add_func != NULL) {
             hook->add_func(parser,
                            parser->object,
@@ -245,7 +245,7 @@ void amxo_hooks_add_func(amxo_parser_t* parser,
 
 void amxo_hooks_end_func(amxo_parser_t* parser) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->end_func != NULL) {
             hook->end_func(parser,
                            parser->object,
@@ -257,7 +257,7 @@ void amxo_hooks_end_func(amxo_parser_t* parser) {
 void amxo_hooks_add_mib(amxo_parser_t* parser,
                         const char* mib) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->add_mib != NULL) {
             hook->add_mib(parser,
                           parser->object,
@@ -273,7 +273,7 @@ void amxo_hooks_add_func_arg(amxo_parser_t* parser,
                              uint32_t type,
                              amxc_var_t* def_value) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->add_func_arg != NULL) {
             hook->add_func_arg(parser,
                                parser->object,
@@ -289,11 +289,30 @@ void amxo_hooks_add_func_arg(amxo_parser_t* parser,
 void amxo_hooks_set_counter(amxo_parser_t* parser,
                             const char* param_name) {
     amxc_llist_for_each(it, parser->hooks) {
-        amxo_hooks_t* hook = amxc_llist_it_get_data(it, amxo_hooks_t, it);
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
         if(hook->set_counter != NULL) {
             hook->set_counter(parser,
                               parser->object,
                               param_name);
+        }
+    }
+}
+
+void amxo_hooks_set_action_cb(amxo_parser_t* parser,
+                              amxd_object_t* object,
+                              amxd_param_t* param,
+                              amxd_action_t action_id,
+                              const char* action_name,
+                              const amxc_var_t* data) {
+    amxc_llist_for_each(it, parser->hooks) {
+        amxo_hooks_t* hook = amxc_container_of(it, amxo_hooks_t, it);
+        if(hook->set_action_cb != NULL) {
+            hook->set_action_cb(parser,
+                                object,
+                                param,
+                                action_id,
+                                action_name,
+                                data);
         }
     }
 }

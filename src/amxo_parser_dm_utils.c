@@ -139,10 +139,10 @@ static amxd_status_t amxo_cleanup_data(amxd_object_t* const object,
     return status;
 }
 
-static amxd_status_t amxo_parser_set_param_action(amxd_param_t* param,
-                                                  amxd_action_t action,
-                                                  amxd_action_fn_t fn,
-                                                  amxc_var_t* data) {
+static amxd_status_t amxo_parser_set_param_action_impl(amxd_param_t* param,
+                                                       amxd_action_t action,
+                                                       amxd_action_fn_t fn,
+                                                       amxc_var_t* data) {
     amxd_status_t status = amxd_status_ok;
 
     status = amxd_param_add_action_cb(param, action, fn, data);
@@ -159,10 +159,10 @@ static amxd_status_t amxo_parser_set_param_action(amxd_param_t* param,
     return status;
 }
 
-static amxd_status_t amxo_parser_set_object_action(amxd_object_t* object,
-                                                   amxd_action_t action,
-                                                   amxd_action_fn_t fn,
-                                                   amxc_var_t* data) {
+static amxd_status_t amxo_parser_set_object_action_impl(amxd_object_t* object,
+                                                        amxd_action_t action,
+                                                        amxd_action_fn_t fn,
+                                                        amxc_var_t* data) {
     amxd_status_t status = amxd_status_ok;
 
     status = amxd_object_add_action_cb(object, action, fn, data);
@@ -177,6 +177,100 @@ static amxd_status_t amxo_parser_set_object_action(amxd_object_t* object,
     }
 
     return status;
+}
+
+static int amxo_parser_set_sync_action(amxo_parser_t* pctx,
+                                       amxo_action_t action,
+                                       UNUSED const char* name,
+                                       UNUSED amxc_var_t* data) {
+    int retval = -1;
+    amxd_action_t dm_action = (amxd_action_t) sync_actions[action];
+    bool resolve = !amxo_parser_no_resolve(pctx) && pctx->resolved_fn != NULL;
+
+    switch(dm_action) {
+    case action_translate:
+        if(resolve) {
+            pctx->status = amxo_parser_sync_set_translator(pctx,
+                                                           (amxs_translation_cb_t) pctx->resolved_fn);
+        }
+        break;
+    case action_apply:
+        if(resolve) {
+            pctx->status = amxo_parser_sync_set_action(pctx,
+                                                       (amxs_action_cb_t) pctx->resolved_fn);
+        }
+        break;
+    default:
+        pctx->status = amxd_status_invalid_action;
+        amxo_parser_msg(pctx, "Invalid synchronisation action (action id = %d)", action);
+        break;
+    }
+
+    retval = pctx->status == amxd_status_ok? 0:-1;
+
+    return retval;
+}
+
+static int amxo_parser_set_param_action(amxo_parser_t* pctx,
+                                        amxo_action_t action,
+                                        const char* name,
+                                        amxc_var_t* data) {
+    int retval = -1;
+    amxd_action_t dm_action = (amxd_action_t) param_actions[action];
+    bool resolve = !amxo_parser_no_resolve(pctx) && pctx->resolved_fn != NULL;
+
+    if(dm_action == action_invalid) {
+        pctx->status = amxd_status_invalid_action;
+        amxo_parser_msg(pctx, "Invalid parameter action (action id = %d)", action);
+        goto exit;
+    }
+    if(resolve) {
+        pctx->status = amxo_parser_set_param_action_impl(pctx->param,
+                                                         dm_action,
+                                                         (amxd_action_fn_t) pctx->resolved_fn,
+                                                         data);
+    }
+
+    if(pctx->status == amxd_status_ok) {
+        amxo_hooks_set_action_cb(pctx, pctx->object, pctx->param, dm_action, name, data);
+        retval = 0;
+    } else {
+        amxo_parser_msg(pctx, "Invalid parameter action (action id = %d)", action);
+    }
+
+exit:
+    return retval;
+}
+
+static int amxo_parser_set_object_action(amxo_parser_t* pctx,
+                                         amxo_action_t action,
+                                         const char* name,
+                                         amxc_var_t* data) {
+    int retval = -1;
+    amxd_action_t dm_action = (amxd_action_t) object_actions[action];
+    bool resolve = !amxo_parser_no_resolve(pctx) && pctx->resolved_fn != NULL;
+
+    if(dm_action == action_invalid) {
+        pctx->status = amxd_status_invalid_action;
+        amxo_parser_msg(pctx, "Invalid object action (action id = %d)", action);
+        goto exit;
+    }
+    if(resolve) {
+        pctx->status = amxo_parser_set_object_action_impl(pctx->object,
+                                                          dm_action,
+                                                          (amxd_action_fn_t) pctx->resolved_fn,
+                                                          data);
+    }
+
+    if(pctx->status == amxd_status_ok) {
+        amxo_hooks_set_action_cb(pctx, pctx->object, NULL, dm_action, name, data);
+        retval = 0;
+    } else {
+        amxo_parser_msg(pctx, "Invalid object (action id = %d)", action);
+    }
+
+exit:
+    return retval;
 }
 
 static int64_t amxo_attr_2_object_attr(int64_t attributes) {
@@ -718,71 +812,29 @@ exit:
 
 int amxo_parser_set_action(amxo_parser_t* pctx,
                            amxo_action_t action,
+                           const char* name,
                            amxc_var_t* data) {
 
     int retval = -1;
+    bool resolve = !amxo_parser_no_resolve(pctx);
     pctx->status = amxd_status_ok;
 
-    if(amxo_parser_no_resolve(pctx)) {
-        retval = 0;
-        amxc_var_delete(&data);
-        goto exit;
+    if((pctx->sync_contexts != NULL) && amxo_parser_is_sync_item(pctx)) {
+        retval = amxo_parser_set_sync_action(pctx, action, name, data);
+    } else if(pctx->param != NULL) {
+        retval = amxo_parser_set_param_action(pctx, action, name, data);
+    } else {
+        retval = amxo_parser_set_object_action(pctx, action, name, data);
     }
 
-    if(pctx->resolved_fn == NULL) {
+    if((pctx->resolved_fn == NULL) && resolve) {
         retval = 1;
         pctx->status = amxd_status_file_not_found;
         amxo_parser_msg(pctx, "Action %d not set - no function resolved", action);
-        goto exit;
     }
 
-    if((pctx->sync_contexts != NULL) && amxo_parser_is_sync_item(pctx)) {
-        switch(sync_actions[action]) {
-        case action_translate:
-            pctx->status = amxo_parser_sync_set_translator(pctx,
-                                                           (amxs_translation_cb_t) pctx->resolved_fn);
-            break;
-        case action_apply:
-            pctx->status = amxo_parser_sync_set_action(pctx,
-                                                       (amxs_action_cb_t) pctx->resolved_fn);
-            break;
-        default:
-            pctx->status = amxd_status_invalid_action;
-            amxo_parser_msg(pctx, "Invalid synchronisation action (action id = %d)", action);
-            goto exit;
-            break;
-        }
-    } else if(pctx->param != NULL) {
-        if(param_actions[action] == action_invalid) {
-            pctx->status = amxd_status_invalid_action;
-            amxo_parser_msg(pctx, "Invalid parameter action (action id = %d)", action);
-            goto exit;
-        }
-        pctx->status = amxo_parser_set_param_action(pctx->param,
-                                                    (amxd_action_t) param_actions[action],
-                                                    (amxd_action_fn_t) pctx->resolved_fn,
-                                                    data);
-    } else {
-        if(object_actions[action] == action_invalid) {
-            pctx->status = amxd_status_invalid_action;
-            amxo_parser_msg(pctx, "Invalid object action (action id = %d)", action);
-            goto exit;
-        }
-        pctx->status = amxo_parser_set_object_action(pctx->object,
-                                                     (amxd_action_t) object_actions[action],
-                                                     (amxd_action_fn_t) pctx->resolved_fn,
-                                                     data);
-    }
-
-    if(pctx->status != amxd_status_ok) {
-        amxo_parser_msg(pctx, "Failed to set action (action id = %d)", action);
-    } else {
-        retval = 0;
-    }
-
-exit:
     amxc_string_delete(&pctx->resolved_fn_name);
-    if(retval != 0) {
+    if((retval != 0) || !resolve) {
         amxc_var_delete(&data);
     }
     return retval;

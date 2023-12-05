@@ -140,7 +140,7 @@
 %type <action>  action_header
 %type <integer> action instance_id
 %type <bitmap>  attributes unset_attributes
-%type <cptr>    name path filter 
+%type <cptr>    name path filter action_function
 %type <cregexp> text_or_regexp
 %type <var>     flags flag value values data_option data_options data event_param event_body
 
@@ -578,7 +578,7 @@ param_content
 
 action
   : action_header action_function ';' {
-      int retval = amxo_parser_set_action(parser_ctx, $1, parser_ctx->data);
+      int retval = amxo_parser_set_action(parser_ctx, $1, $2.txt, parser_ctx->data);
       parser_ctx->data = NULL;
       YY_CHECK(retval < 0, "Action");
       YY_WARNING(retval > 0, "Action");
@@ -590,7 +590,7 @@ action
         amxc_var_delete(&$3);
       }
       parser_ctx->data = NULL;
-      retval = amxo_parser_set_action(parser_ctx, $1, data);
+      retval = amxo_parser_set_action(parser_ctx, $1, $2.txt, data);
       YY_CHECK(retval < 0, "Action");
       YY_WARNING(retval > 0, "Action");
     }
@@ -617,6 +617,7 @@ action_function
       retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, "auto");
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
+      $$ = $2;
     }
   | CALL name RESOLVER {
       int retval = 0;
@@ -625,6 +626,7 @@ action_function
       retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, $3.txt);
       YY_CHECK(retval < 0, $2.txt);
       YY_WARNING(retval > 0, $2.txt);
+      $$ = $2;
     }
 
 function_def

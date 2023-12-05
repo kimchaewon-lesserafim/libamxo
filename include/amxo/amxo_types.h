@@ -171,6 +171,13 @@ typedef void (* amxo_set_counter_t) (amxo_parser_t* parser,
                                      amxd_object_t* parent,
                                      const char* name);
 
+typedef void (* amxo_set_action_cb_t) (amxo_parser_t* parser,
+                                       amxd_object_t* object,
+                                       amxd_param_t* param,
+                                       amxd_action_t action_id,
+                                       const char* action_name,
+                                       const amxc_var_t* data);
+
 typedef struct _amxo_hooks {
     amxc_llist_it_t it;
     amxo_comment_t comment;
@@ -193,6 +200,7 @@ typedef struct _amxo_hooks {
     amxo_end_func_t end_func;
     amxo_add_mib_t add_mib;
     amxo_set_counter_t set_counter;
+    amxo_set_action_cb_t set_action_cb;
 } amxo_hooks_t;
 
 typedef enum _amxo_reason {

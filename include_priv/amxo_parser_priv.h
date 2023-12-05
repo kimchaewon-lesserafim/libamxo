@@ -305,7 +305,7 @@ PRIVATE
 int amxo_parser_call_entry_point(amxo_parser_t* pctx, const char* lib_name, const char* fn_name);
 
 PRIVATE
-int amxo_parser_set_action(amxo_parser_t* pctx, amxo_action_t action, amxc_var_t* data);
+int amxo_parser_set_action(amxo_parser_t* pctx, amxo_action_t action, const char* name, amxc_var_t* data);
 
 PRIVATE
 amxo_action_t amxo_parser_get_action_id(amxo_parser_t* pctx, const char* action_name);
