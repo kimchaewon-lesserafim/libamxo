@@ -3,7 +3,7 @@ variables:
   UTEST_TEST_COV_CMD: "make coverage"
   DOC_GEN_CMD: "make doc"
   BUILD_TARGET: libamxo
-  BUILD_DEPS: libamxc=1.10.1 libamxd=6.2.1 libamxp=1.3.2 libamxs=0.4.13 flex bison
+  BUILD_DEPS: libamxc libamxd libamxp libamxs flex bison
   TEST_DEPS: valgrind libamxut amxb-dummy
   SAH_NTE_IMAGE: $SAH_CI_IMAGE
 
