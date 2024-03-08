@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.4 - 2024-03-08(13:12:09 +0000)
+
+### Other
+
+- Update documentation on mutable unique keys
+
 ## Release v4.3.3 - 2024-01-10(11:38:39 +0000)
 
 ### Changes
