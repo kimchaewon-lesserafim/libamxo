@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.6 - 2024-03-21(20:12:09 +0000)
+
+### Fixes
+
+- Fix nested list parsed as not-nested list
+
 ## Release v4.3.5 - 2024-03-21(20:00:25 +0000)
 
 ### Fixes
