@@ -5,7 +5,8 @@ OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include ../../include_priv ../include)
 
 HEADERS = $(wildcard $(INCDIR)/amxo/*.h)
-SOURCES = $(wildcard $(SRCDIR)/amxo_*.c)
+SOURCES = $(wildcard $(SRCDIR)/amxo_*.c) \
+          $(wildcard ../common/*.c) \
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
           --std=gnu99 -g3 -Wmissing-declarations \

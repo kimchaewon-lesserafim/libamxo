@@ -1,6 +1,7 @@
 **/output/*
 **/run_test
 **/amxo_version.h
+core
 vgcore.*
 libamxo-*.*
 libamxo_*.*

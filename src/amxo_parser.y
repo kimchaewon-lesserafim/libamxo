@@ -1211,21 +1211,12 @@ data_option
 
 values
   : values ',' value {
-      if (amxc_var_type_of($1) != AMXC_VAR_ID_LIST) {
-        amxc_var_new(&$$);
-        amxc_var_set_type($$, AMXC_VAR_ID_LIST);
-        amxc_var_set_index($$, -1, $1, AMXC_VAR_FLAG_DEFAULT);
-      }
       amxc_var_set_index($$, -1, $3, AMXC_VAR_FLAG_DEFAULT);
     }
   | value {
-      if (amxc_var_type_of($1) != AMXC_VAR_ID_LIST) {
-        amxc_var_new(&$$);
-        amxc_var_set_type($$, AMXC_VAR_ID_LIST);
-        amxc_var_set_index($$, -1, $1, AMXC_VAR_FLAG_DEFAULT);
-      } else {
-        $$ = $1;
-      }
+      amxc_var_new(&$$);
+      amxc_var_set_type($$, AMXC_VAR_ID_LIST);
+      amxc_var_set_index($$, -1, $1, AMXC_VAR_FLAG_DEFAULT);
     }
   ;
 

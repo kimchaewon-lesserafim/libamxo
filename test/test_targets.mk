@@ -1,7 +1,9 @@
+VALGRIND ?= valgrind --leak-check=full --exit-on-first-error=yes --error-exitcode=1
+
 all: $(TARGET)
 
 run: $(TARGET)
-	set -o pipefail; CMOCKA_TEST_ABORT='1' valgrind --leak-check=full --exit-on-first-error=yes --error-exitcode=1 ./$< 2>&1 | tee -a $(OBJDIR)/unit_test_results.txt;
+	set -o pipefail; CMOCKA_TEST_ABORT='1' $(VALGRIND) ./$< 2>&1 | tee -a $(OBJDIR)/unit_test_results.txt;
 
 $(TARGET): $(OBJECTS)
 	$(CC) -o $@ $(OBJECTS) $(LDFLAGS) -fprofile-arcs -ftest-coverage
@@ -22,6 +24,10 @@ $(OBJDIR)/%.o: ./%.c $(OBJDIR)/../amxo_parser.tab.h | $(OBJDIR)/
 	
 $(OBJDIR)/%.o: $(SRCDIR)/%.c $(OBJDIR)/../amxo_parser.tab.h | $(OBJDIR)/
 	$(CC) $(CFLAGS) -fprofile-arcs -ftest-coverage -c -o $@ $<
+	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+
+$(OBJDIR)/%.o: ../common/%.c | $(OBJDIR)/
+	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 
 $(OBJDIR)/:
