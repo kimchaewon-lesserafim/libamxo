@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.5 - 2024-03-21(20:00:25 +0000)
+
+### Fixes
+
+- fix string literal with leading/trailing spaces parsed as without
+
 ## Release v4.3.4 - 2024-03-08(13:12:09 +0000)
 
 ### Other
