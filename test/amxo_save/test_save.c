@@ -599,6 +599,12 @@ void test_can_save_load_parameter_values_with_special_characters(UNUSED void** s
     value = amxd_object_get_value(cstring_t, object, "TextD", NULL);
     assert_string_equal(value, "A\"B");
     free(value);
+    value = amxd_object_get_value(cstring_t, object, "TextLeadingTrailingSpaces1", NULL);
+    assert_string_equal(value, " Test ");
+    free(value);
+    value = amxd_object_get_value(cstring_t, object, "TextLeadingTrailingSpaces2", NULL);
+    assert_string_equal(value, " Test ");
+    free(value);
     object = amxd_dm_findf(&dm, "MainObject.InstanceObject.2");
     assert_non_null(object);
     value = amxd_object_get_value(cstring_t, object, "TextA", NULL);
@@ -612,6 +618,12 @@ void test_can_save_load_parameter_values_with_special_characters(UNUSED void** s
     free(value);
     value = amxd_object_get_value(cstring_t, object, "TextD", NULL);
     assert_string_equal(value, "$(test)");
+    free(value);
+    value = amxd_object_get_value(cstring_t, object, "TextLeadingTrailingSpaces1", NULL);
+    assert_string_equal(value, "  text  ");
+    free(value);
+    value = amxd_object_get_value(cstring_t, object, "TextLeadingTrailingSpaces2", NULL);
+    assert_string_equal(value, " text ");
     free(value);
 
     unlink("test_save.odl");

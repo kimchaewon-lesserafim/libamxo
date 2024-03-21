@@ -256,6 +256,5 @@ void amxo_parser_print(amxo_parser_t* pctx, const char* text) {
 }
 
 void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value) {
-    amxc_string_trim(value, NULL);
     amxc_string_resolve(value, &pctx->config);
 }
