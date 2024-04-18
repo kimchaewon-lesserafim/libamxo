@@ -1,3 +1,9 @@
+libamxo (4.3.7) unstable; urgency=medium
+
+  * Fix test dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 18 Apr 2024 12:14:27 +0000
+
 libamxo (4.3.6) unstable; urgency=medium
 
   * Fix nested list parsed as not-nested list
