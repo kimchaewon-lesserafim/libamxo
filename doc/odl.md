@@ -1216,7 +1216,7 @@ The following parameter validation action are available:
 > ```
 ---
 
-Besides these default parameter validation actions it is possible to create a module that provides other more specialized parameter validation actions. An example of such module is [mod_dmext](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmext/-/blob/main/README.md). This module provides parameter validation action that can check if a valid IPv4 or IPv6 address has been provided, can check if a string is matching a regular expression, and other specialized parameter validations.
+Besides these default parameter validation actions it is possible to create a module that provides other more specialized parameter validation actions. An example of such module is [mod-dmext](https://gitlab.com/prpl-foundation/components/core/modules/mod-dmext/-/blob/main/README.md). This module provides parameter validation action that can check if a valid IPv4 or IPv6 address has been provided, can check if a string is matching a regular expression, and other specialized parameter validations.
 
 ##### Parameter Read Actions
 
@@ -2193,7 +2193,7 @@ In above example, the odl parser is instructed to use in both cases the import r
 
 When functions can not be resolved (no implementation is found) the odl parser will continue with a warning.
 
-Using the import resolver it is possible to load shared objects with common data model functionality implemented, these shared objects are commonly referred to as `modules`. The [mod-dmext.so](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmext) is an example of such a module. This module provides extra parameter validation action callbacks and provides common TR-181 data model functionality.
+Using the import resolver it is possible to load shared objects with common data model functionality implemented, these shared objects are commonly referred to as `modules`. The [mod-dmext.so](https://gitlab.com/prpl-foundation/components/core/modules/mod-dmext) is an example of such a module. This module provides extra parameter validation action callbacks and provides common TR-181 data model functionality.
 
 ## Resolver Instruction Syntax
 
