@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.3.8 - 2024-04-19(15:45:03 +0000)
+
+### Other
+
+- Update reference to mod-dmext
+
 ## Release v4.3.7 - 2024-04-18(12:14:26 +0000)
 
 ### Fixes
