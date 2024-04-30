@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.0 - 2024-04-30(09:50:15 +0000)
+
+### New
+
+- Add `+=` syntax for appending lists in config sections
+
+### Other
+
+- The amxo parser struct contains unused fields and should be removed
+
 ## Release v4.3.8 - 2024-04-19(15:45:03 +0000)
 
 ### Other
