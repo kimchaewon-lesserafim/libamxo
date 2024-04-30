@@ -191,16 +191,12 @@ void amxo_parser_child_init(amxo_parser_t* parser) {
     parser->include_stack = NULL;
     parser->hooks = NULL;
     parser->entry_points = NULL;
-    parser->_unused_1 = NULL;
-    parser->_unused_2 = NULL;
     parser->post_includes = NULL;
     parser->parent = NULL;
     parser->resolved_fn_name = NULL;
-    parser->buffer_len = 0;
     parser->data = NULL;
     parser->sync_contexts = NULL;
 
-    memset(parser->buffer, 0, 128);
     amxc_rbuffer_init(&parser->rbuffer, 0);
     amxc_string_init(&parser->msg, 0);
     amxc_astack_init(&parser->object_stack);

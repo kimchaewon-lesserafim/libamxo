@@ -268,8 +268,6 @@ struct _amxo_parser {
     amxc_llist_t function_names;     /**< Resolved function names, internally used by function resolver */
     amxc_htable_t* resolvers;        /**< Resolvers data, internally used by function resolver */
 
-    amxc_llist_t* _unused_1;         /**< NOT USED - deprecated */
-    amxc_llist_t* _unused_2;         /**< NOT USED - deprecated */
     amxc_llist_t* entry_points;      /**< List of entry points that needs to be called */
     amxc_llist_t* hooks;             /**< List of parser hooks */
     amxc_var_t* post_includes;       /**< List of include files that needs to be loaded after entry-points are called*/
@@ -283,9 +281,6 @@ struct _amxo_parser {
     amxc_lstack_t event_list;    /**< */
 
     amxo_parser_t* parent;
-
-    char buffer[128];
-    size_t buffer_len;
 
     amxc_llist_t* sync_contexts;
 };
