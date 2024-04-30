@@ -443,9 +443,15 @@ synchronize               { yylval->integer = token_keyword;
 "<-"                       { yylval->integer = AMXS_SYNC_ONLY_B_TO_A;
                             return DIRECTION;
                           }
-"<->"                      { yylval->integer = AMXS_SYNC_DEFAULT;
+"<->"                     { yylval->integer = AMXS_SYNC_DEFAULT;
                             return DIRECTION;
-                          }           
+                          }
+"\+="                     { yylval->integer = 1;
+                            return ASSIGN;
+                          }
+"="                       { yylval->integer = 0;
+                            return ASSIGN;
+                          }
 (-|\+){0,1}[[:digit:]]+   { char *endptr = NULL;
                             yylval->integer = strtoll(yytext, &endptr, 0);
                             return DIGIT; 

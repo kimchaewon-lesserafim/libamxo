@@ -50,7 +50,10 @@ d = Diagram(
           Terminal("\"'<NAME>'\""),
           Terminal("<PATH>")
         ),
-        Terminal("="),
+        Choice(0,
+          Terminal("="),
+          Terminal("+="),
+        ),
         NonTerminal("<VALUE>"),
         Terminal(";"),
       ), 

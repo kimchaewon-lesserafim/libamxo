@@ -456,6 +456,27 @@ exit:
     return retval;
 }
 
+int amxo_parser_add_config(amxo_parser_t* parser,
+                           const char* path,
+                           amxc_var_t* value) {
+
+    int retval = 0;
+    amxc_var_t* option = NULL;
+    when_null(parser, exit);
+    when_null(value, exit);
+    when_str_empty(path, exit);
+
+    option = amxo_parser_get_config(parser, path);
+    if(option == NULL) {
+        retval = amxo_parser_set_config(parser, path, value);
+    } else {
+        retval = amxc_var_add_value(option, value);
+    }
+
+exit:
+    return retval;
+}
+
 int amxo_parser_add_entry_point(amxo_parser_t* parser,
                                 amxo_entry_point_t fn) {
     int retval = -1;

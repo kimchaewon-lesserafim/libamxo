@@ -115,6 +115,7 @@
 %token <integer> GLOBAL
 %token <integer> CALL
 %token <integer> ACTION_KW
+%token <integer> ASSIGN
 %token <cptr>    STRING
 %token <cptr>    MULTILINECOMMENT
 %token <cptr>    TEXT
@@ -282,26 +283,46 @@ config_options
   ;
 
 config_option
-  : path '=' data ';' {
+  : path ASSIGN data ';' {
       amxc_var_t* data = NULL;
       $1.txt[$1.length] = 0;
-      YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $1.txt, $3) != 0,
-                       $1.txt,
-                       amxc_var_delete(&$3);
-                      );
+      switch($2) {
+        case 0: // ASSIGN '='
+          YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $1.txt, $3) != 0,
+                          $1.txt,
+                          amxc_var_delete(&$3);
+                          );
+        break;
+        case 1: // ADD ASSIGN '+='
+          YY_CHECK_ACTION(amxo_parser_add_config(parser_ctx, $1.txt, $3) != 0,
+                          $1.txt,
+                          amxc_var_delete(&$3);
+                          );
+        break;
+      }
       data = amxc_var_get_path(&parser_ctx->config, $1.txt, AMXC_VAR_FLAG_DEFAULT);
       amxo_hooks_set_config(parser_ctx, $1.txt, data);
       amxc_var_delete(&$3);
       $$ = 0;
     }
-  | GLOBAL path '=' data ';' {
+  | GLOBAL path ASSIGN data ';' {
       amxc_var_t* data = NULL;
       amxc_string_t *name = NULL;
       $2.txt[$2.length] = 0;
-      YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $2.txt, $4) != 0,
-                       $2.txt,
-                       amxc_var_delete(&$4);
-                      );
+      switch($3) {
+        case 0: // ASSIGN '='
+          YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $2.txt, $4) != 0,
+                          $2.txt,
+                          amxc_var_delete(&$4);
+                          );
+        break;
+        case 1: // ADD ASSIGN '+='
+          YY_CHECK_ACTION(amxo_parser_add_config(parser_ctx, $2.txt, $4) != 0,
+                          $2.txt,
+                          amxc_var_delete(&$4);
+                          );
+        break;
+      }
       amxc_string_new(&name, 0);
       amxc_string_append(name, $2.txt, $2.length);
       amxc_llist_append(&parser_ctx->global_config, &name->it);
@@ -527,9 +548,10 @@ param_header
       YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs), $3.txt);
       YY_CHECK(!amxo_parser_push_param(parser_ctx, $3.txt, $1, $2), $3.txt);
     }
-  | TYPE name '=' value {
+  | TYPE name ASSIGN value {
       int retval = 0;
       $2.txt[$2.length] = 0;
+      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
       YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $2.txt, 0, $1),
                        $2.txt,
                        amxc_var_delete(&$4));
@@ -537,10 +559,11 @@ param_header
       YY_CHECK_ACTION(retval < 0, $2.txt, amxc_var_delete(&$4));
       amxc_var_delete(&$4);
     }
-  | attributes TYPE name '=' value {
+  | attributes TYPE name ASSIGN value {
       bool key_attr_is_set = ($1 & (1 << attr_key));
       int retval = 0;
       $3.txt[$3.length] = 0;
+      YY_CHECK_ACTION($4 != 0, "Invalid assign", amxc_var_delete(&$5));
       YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs),
                        $3.txt,
                        amxc_var_delete(&$5));
@@ -714,15 +737,17 @@ argument_def
       YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_arg_attrs), $3.txt);
       YY_CHECK(!amxo_parser_add_arg(parser_ctx, $3.txt, $1, $2, NULL), $3.txt);
     }
-  | TYPE name '=' value {
+  | TYPE name ASSIGN value {
       $2.txt[$2.length] = 0;
+      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
       YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $2.txt, 0, $1, $4),
                        $2.txt,
                        amxc_var_delete(&$4));
       amxc_var_delete(&$4);
     }
-  | attributes TYPE name '=' value {
+  | attributes TYPE name ASSIGN value {
       $3.txt[$3.length] = 0;
+      YY_CHECK_ACTION($4 != 0, "Invalid assign", amxc_var_delete(&$5));
       YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_arg_attrs),
                        $3.txt,
                        amxc_var_delete(&$5));
@@ -796,9 +821,10 @@ event_param
       value = amxc_var_add_new_key($$, $2.txt);
       amxc_var_set_type(value, $1);
     }
-  | TYPE name '=' value ';' {
+  | TYPE name ASSIGN value ';' {
       $2.txt[$2.length] = 0;
       amxc_var_new(&$$);
+      YY_CHECK($3 != 0, "Invalid assign");
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
       amxc_var_cast($4, $1);
       amxc_var_set_key($$, $2.txt, $4, AMXC_VAR_FLAG_DEFAULT);
@@ -1121,9 +1147,10 @@ param_pop_head
   ;
 
 parameter
-  : PARAMETER name '=' value {
+  : PARAMETER name ASSIGN value {
       int retval = 0;
       $2.txt[$2.length] = 0;
+      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
       retval = amxo_parser_set_param(parser_ctx, $2.txt, $4);
       YY_CHECK_ACTION(retval < 0, $2.txt, amxc_var_delete(&$4));
       YY_WARNING(retval > 0, $2.txt);
@@ -1201,9 +1228,10 @@ data_options
   ;
 
 data_option
-  : path '=' value {
+  : path ASSIGN value {
       $1.txt[$1.length] = 0;
       amxc_var_new(&$$);
+      YY_CHECK($2 != 0, "Invalid assign");
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
       amxc_var_set_key($$, $1.txt, $3, AMXC_VAR_FLAG_DEFAULT);
     }

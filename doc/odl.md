@@ -430,6 +430,44 @@ The values in a table or an array can be again one of these types. In other word
 > The last line will add a new key to `MySubTable`.
 ***
 
+### Extending Configuration Option Values
+
+Config sections can contain list variables e.g.
+
+```
+%config {
+    mylist = [ "foo" ];
+}
+```
+
+It is possible to append items to the list by including an extra odl file.
+
+For example:
+
+```
+%config {
+    %global mylist += [ "bar"];
+}
+```
+
+This results in `mylist` being `["foo", "bar"]`.
+
+Besides lists, this can also be used for integers and strings. For example:
+```
+%config {
+    mytext-config = "Hello";
+    mynumber-config = 10;
+}
+
+%config {
+    %global mytext-config += " World";
+    %global mynumber-config += 20;
+}
+
+// Result mytext-config = "Hello World" 
+//        mynumber-config = 30
+```
+
 ### %config Syntax
 
 ![Config Syntax](doc/railroad/config.svg "config")<br>
