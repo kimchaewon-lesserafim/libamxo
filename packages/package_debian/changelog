@@ -1,3 +1,9 @@
+libamxo (5.0.1) unstable; urgency=medium
+
+  * libamxrt: boot logs are flooded with Include file not found "extensions/" messages
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 22 May 2024 12:36:04 +0000
+
 libamxo (5.0.0) unstable; urgency=medium
 
   * Add `+=` syntax for appending lists in config sections

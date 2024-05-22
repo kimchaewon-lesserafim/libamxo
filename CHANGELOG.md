@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.1 - 2024-05-22(12:36:03 +0000)
+
+### Other
+
+- libamxrt: boot logs are flooded with Include file not found "extensions/" messages
+
 ## Release v5.0.0 - 2024-04-30(09:50:15 +0000)
 
 ### New
