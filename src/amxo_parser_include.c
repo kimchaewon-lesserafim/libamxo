@@ -155,14 +155,14 @@ static int amxo_parser_check(amxo_parser_t* pctx,
     if(!amxo_parser_find(pctx, incdirs, file_path, full_path)) {
         retval = 2;
         pctx->status = amxd_status_file_not_found;
-        amxo_parser_msg(pctx, "Include file not found \"%s\"", file_path);
+        amxc_string_setf(&pctx->msg, "Include file or include directory not found \"%s\"", file_path);
         goto exit;
     }
 
     if(stat(*full_path, &statbuf) != 0) {
         retval = 2;
         pctx->status = amxd_status_file_not_found;
-        amxo_parser_msg(pctx, "Include file not found \"%s\"", file_path);
+        amxc_string_setf(&pctx->msg, "Include file or include directory not found \"%s\"", file_path);
         goto exit;
     }
 
