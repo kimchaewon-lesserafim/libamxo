@@ -500,19 +500,16 @@ static bool amxo_parser_must_save_param(amxd_object_t* object, amxc_var_t* param
     amxc_var_t* attrs = GET_ARG(param, "attributes");
     bool is_templ_param = GET_BOOL(attrs, "template");
     bool is_inst_param = GET_BOOL(attrs, "instance");
-    bool is_key_param = GET_BOOL(attrs, "key");
     bool is_persist_param = GET_BOOL(attrs, "persistent");
     bool is_creation_param = amxo_parser_is_creation_parameter(PARAM_FLAGS(param));
     bool must_save = true;
 
     if(amxd_object_get_type(object) == amxd_object_template) {
-        if(is_key_param || is_creation_param ||
-           !is_persist_param || !is_templ_param) {
+        if(is_creation_param || !is_persist_param || !is_templ_param) {
             must_save = false;
         }
     } else if(amxd_object_get_type(object) == amxd_object_instance) {
-        if(is_key_param || is_creation_param ||
-           !is_persist_param || !is_inst_param) {
+        if(is_creation_param || !is_persist_param || !is_inst_param) {
             must_save = false;
         }
     } else {
@@ -537,18 +534,25 @@ static int amxo_parser_save_params(int fd,
 
     amxc_htable_for_each(it, ht_params) {
         amxc_var_t* param = amxc_var_from_htable_it(it);
+        amxc_var_t* attrs = GET_ARG(param, "attributes");
         const char* name = PARAM_NAME(param);
         amxc_var_t* value = PARAM_VALUE(param);
         const amxc_llist_t* flags = PARAM_FLAGS(param);
+        bool is_key_param = GET_BOOL(attrs, "key");
+        bool is_creation_param = amxo_parser_is_creation_parameter(PARAM_FLAGS(param));
 
         if(!amxo_parser_must_save_param(object, param)) {
             continue;
         }
 
         amxo_parser_indent(buffer);
-        amxo_parser_writef(fd, buffer, "parameter '%s' = ", name);
-        retval = amxo_parser_save_value(fd, value, buffer, "");
-        when_true(retval < 0, exit);
+        if(is_key_param || is_creation_param) {
+            amxo_parser_writef(fd, buffer, "parameter '%s'", name);
+        } else {
+            amxo_parser_writef(fd, buffer, "parameter '%s' = ", name);
+            retval = amxo_parser_save_value(fd, value, buffer, "");
+            when_true(retval < 0, exit);
+        }
         if(!amxc_llist_is_empty(flags)) {
             amxo_parser_save_param_flags(fd, param, buffer);
         } else {
