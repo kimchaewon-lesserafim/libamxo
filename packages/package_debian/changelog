@@ -1,3 +1,9 @@
+libamxo (5.0.2) unstable; urgency=medium
+
+  * [AMX] User flags must be saved for key parameters
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Jul 2024 14:04:30 +0000
+
 libamxo (5.0.1) unstable; urgency=medium
 
   * libamxrt: boot logs are flooded with Include file not found "extensions/" messages
