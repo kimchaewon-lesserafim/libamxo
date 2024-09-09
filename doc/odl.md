@@ -2582,9 +2582,9 @@ The attribute `%async` indicates that the function is handled asynchronously. Ty
 
 The attribute `%in` indicates that the arguments can be provided by the caller.
 
-The attribute `%out` indicates that the arguments will be set by the callee and its value is accessible when the function returns.
+The attribute `%out` indicates that the arguments will be set by the callee and its value is accessible when the function returns. If an argument is both an input and output argument, a combination of `%in` and `%out` attributes can be set.
 
-Arguments declared with attribute `%madatory` are required, if a function caller does not provide such an argument, the function call fails. This attribute is ignored on `%out` only arguments.
+Arguments declared with attribute `%mandatory` are required, if a function caller does not provide such an argument, the function call fails. This attribute is ignored on `%out` only arguments.
 
 Arguments declared with attribute `%strict` must be provided by the caller with the correct type, if the provided value is not of the defined type, the function call fails. If an argument is not strictly typed, data type conversion can be done by the callee.
 
