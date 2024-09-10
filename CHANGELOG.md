@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.3 - 2024-09-10(12:02:17 +0000)
+
+### Other
+
+- Update documentation on input and output arguments of RPC methods
+
 ## Release v5.0.2 - 2024-07-10(14:04:29 +0000)
 
 ### Other
