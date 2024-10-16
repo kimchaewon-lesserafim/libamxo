@@ -657,48 +657,9 @@ void test_invalid_key_params(UNUSED void** state) {
         "}\n"
         "%populate {\n"
         "   object TestRoot.Test {\n"
-        "       instance add();\n"
-        "   }\n"
-        "}\n";
-
-    const char* odl_2 =
-        "%define {\n"
-        "    object TestRoot {\n"
-        "        object Test[] {\n"
-        "            %key string text;\n"
-        "        }\n"
-        "    }\n"
-        "}\n"
-        "%populate {\n"
-        "   object TestRoot.Test {\n"
-        "       instance add() {\n"
-        "           parameter text = \"KeyValue\";\n"
-        "       }\n"
-        "   }\n"
-        "}\n";
-
-    const char* odl_3 =
-        "%define {\n"
-        "    object TestRoot {\n"
-        "        object Test[] {\n"
-        "            %key string text;\n"
-        "        }\n"
-        "    }\n"
-        "}\n"
-        "%populate {\n"
-        "   object TestRoot.Test {\n"
         "       instance add(text = \"key1\");\n"
         "       instance add(text = \"key1\");\n"
         "   }\n"
-        "}\n";
-
-    const char* odl_4 =
-        "%define {\n"
-        "    object TestRoot {\n"
-        "        object Test[] {\n"
-        "            %key string text = \"Hallo\";\n"
-        "        }\n"
-        "    }\n"
         "}\n";
 
     amxd_dm_init(&dm);
@@ -707,25 +668,7 @@ void test_invalid_key_params(UNUSED void** state) {
     printf("%s\n", odl_1);
     fflush(stdout);
     assert_int_not_equal(amxo_parser_parse_string(&parser, odl_1, amxd_dm_get_root(&dm)), 0);
-    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_missing_key);
-    amxd_dm_clean(&dm);
-
-    printf("%s\n", odl_2);
-    fflush(stdout);
-    assert_int_not_equal(amxo_parser_parse_string(&parser, odl_2, amxd_dm_get_root(&dm)), 0);
-    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_missing_key);
-    amxd_dm_clean(&dm);
-
-    printf("%s\n", odl_3);
-    fflush(stdout);
-    assert_int_not_equal(amxo_parser_parse_string(&parser, odl_3, amxd_dm_get_root(&dm)), 0);
     assert_int_equal(amxo_parser_get_status(&parser), amxd_status_duplicate);
-    amxd_dm_clean(&dm);
-
-    printf("%s\n", odl_4);
-    fflush(stdout);
-    assert_int_not_equal(amxo_parser_parse_string(&parser, odl_4, amxd_dm_get_root(&dm)), 0);
-    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_invalid_value);
     amxd_dm_clean(&dm);
 
     amxo_parser_clean(&parser);

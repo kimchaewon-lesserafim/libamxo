@@ -44,16 +44,20 @@ d = Diagram(
         Terminal("%private")
       ),"skip"
     ),
+    Optional(
+      OptionalSequence(
+        Terminal("%read-only"),
+        Terminal("%write-once"),
+      ), "skip"
+    ),
     ZeroOrMore(
       Choice(0,
         Terminal("%persistent"),
-        Terminal("%read-only"),
         Terminal("%template"),
         Terminal("%instance"),
         Terminal("%volatile"),
         Terminal("%unique"),
-        Terminal("%key"),
-        Terminal("%mutable")
+        Terminal("%key")
       ),"","skip"
     ),
     Choice(0,

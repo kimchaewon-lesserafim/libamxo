@@ -268,6 +268,9 @@ extend                    {  yylval->integer = token_keyword;
 volatile                  { yylval->integer = 1 << attr_variable; 
                             return SET_ATTRIBUTE; 
                           }
+%write-once               { yylval->integer = 1 << attr_write_once;
+                            return SET_ATTRIBUTE; 
+                          }
 %async                    { yylval->integer = 1 << attr_asynchronous; 
                             return SET_ATTRIBUTE; 
                           }
@@ -295,7 +298,8 @@ out                       { yylval->integer = 1 << attr_out;
 %unique                   { yylval->integer = 1 << attr_unique; 
                             return SET_ATTRIBUTE; 
                           }
-%mutable                  { yylval->integer = 1 << attr_mutable; 
+%mutable                  { // This keyword is deprecated, still defined for compatibility
+                            yylval->integer = 0;
                             return SET_ATTRIBUTE; 
                           }
 %global                   { yylval->integer = token_keyword;

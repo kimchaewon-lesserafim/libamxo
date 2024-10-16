@@ -85,7 +85,7 @@ In above example the file `test.odl` will be included.  The object `MQTT.X_PRPL_
 
 # ODL Files
 
-ODL (Object Definition Language) files are files that can define a data model and bind function implementations to these definitions. These definitions make it easy to define [BBF TR181](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html) like data models in just minutes. When using the ambiorix tools and libraries it can be registered to different bus systems or use different protocols to make the defined data model(s) accessible to other applications (on the same host or remote).
+ODL (Object Definition Language) files are files that can define a data model and bind function implementations to these definitions. These definitions make it easy to define [BBF TR181](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html) like data models in just minutes. When using the ambiorix tools and libraries it can be registered to different bus systems or use different protocols to make the defined data model(s) accessible to other applications (on the same host or remote).
 
 Ambiorix uses a [Bus Agnostic API](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb) to make it possible to create services and applications on top of different bus systems and protocols. Besides the Bus Agnostic Library for each supported bus system or protocol a specific back-end must be available.
 
@@ -532,14 +532,14 @@ Each define section starts with `%define {` and ends with `}`.
 
 Everything between the curly braces `{` and `}` is considered as the body of the define section.
 
-In a `%define` section a hierarchical object tree can be defined. Such a hierarchical object tree is also known as a `data model`. It is possible to define a part of the TR181 data model as described in the [tr181 BBF data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html).
+In a `%define` section a hierarchical object tree can be defined. Such a hierarchical object tree is also known as a `data model`. It is possible to define a part of the TR181 data model as described in the [tr181 BBF data model](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html).
 
 Using `select` it is possible to extend already define objects.
 
 ***
 > **NOTE**<br>
 >
-> MIBs are used to extend data model objects at run-time (or in the `%define` section), and are not compatible with definitions in [tr181 BBF data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html). The data models defined by BBF are very static in nature, while the MIBs make the data model more dynamic, as extra parameters, objects and functions can be added and removed at any time.
+> MIBs are used to extend data model objects at run-time (or in the `%define` section), and are not compatible with definitions in [tr181 BBF data model](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html). The data models defined by BBF are very static in nature, while the MIBs make the data model more dynamic, as extra parameters, objects and functions can be added and removed at any time.
 ***
 
 An `%define` body may be empty.
@@ -610,7 +610,7 @@ For more information about `<NUMBER>` read [\<NUMBER\>](#number) in [Appendix A 
 
 #### Object Tree Example
 
-> MQTT object definition from [TR-181 2-15-usp](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html#T.D.Device:2.Device.MQTT.)
+> MQTT object definition from [TR-181 2-15-usp](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html#T.D.Device:2.Device.MQTT.)
 > ```
 > %define {
 >     %persistent object MQTT {
@@ -923,7 +923,7 @@ Valid types for data model parameters are:
 >
 > The type `csv_string` indicates that the string contains a list of strings separated with a comma `,`. (commas separated string).
 > The type `ssv_string` indicates that the string contains a list of strings separated with a space (space separated string).
-> The type `datetime` is a special string and must be a date time notation in [RFC-3339](https://tools.ietf.org/html/rfc3339) notation.
+> The type `datetime` is a special string and must be a date time in [RFC-3339](https://tools.ietf.org/html/rfc3339) notation.
 ***
 
 When no default value is specified for the parameter the default for that type is used as default value.
@@ -956,6 +956,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 > Although the syntax refers to `<VALUE>` not all value types can be used as a parameter value. First of all the provided value must be convertible to the parameter defined type. Array and table values can not be used as parameter values.
 > When an invalid value is provided for a parameter the parser will fail with an error.
 ***
+
 #### Parameter Example
 
 > ```odl
@@ -966,7 +967,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 >             %read-only csv_string TransportProtocolSupported = "TCP/IP,TLS,WebSocket";
 >         }
 >         %persistent object Client[] {
->             %persistent %unique %key string Alias;
+>             %persistent %write-once %unique %key string Alias;
 >             %persistent string Name;
 >             bool Enable = false;
 >             %read-only string Status = "Disabled";
@@ -980,7 +981,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 
 ##### Instance Count Parameters
 
-In [tr181](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html#D.Device:2.Device.MQTT.ClientNumberOfEntries) a read-only parameter is defined for each multi-instance object that contains the number of instances currently created.
+In [tr181](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html#D.Device:2.Device.MQTT.ClientNumberOfEntries) a read-only parameter is defined for each multi-instance object that contains the number of instances currently created.
 This automatic read-only counter parameter can be created in the body of the template object using the keywords `counted with`. The parameter will be created in the parent object of the template object.
 
 The `counted with` only has effect when put in the body of a template object definition, it will be ignored when put in a singleton object definition.
@@ -999,9 +1000,89 @@ For more information about `<NAME>` read [\<NAME\>](#name) in [Appendix A - Synt
 > }
 > ```
 
-##### Alias Parameters
+##### Key Parameters
 
-All (or almost all) multi-instance objects in [tr-181](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html#D.Device:2.Device.MQTT.Client.{i}.Alias) define a string parameter with name `Alias`. In the definition is stated:
+Key parameters can be used to identify a specific instance of a multi-instance object. Two kinds of key parameters can be defined, unique and combined keys.
+
+Parameters that are defined as a key will be added to the response of `add-instance` requests.
+
+To define a unique key parameter, the keyword `%unique` must be used. Only one instance can exist in a multi-instance object with a given value for that key parameter. Key parameters without the `%unique` keyword are part of a combined key. Only one instance can exist with the combination of the values of these keys. Only one combined key can be defined for a multi-instance object.
+
+Example:
+```
+%define {
+    object LocalAgent {
+        object Subscription[] {
+            %write-once %unique %key string Alias;
+            %key string Recipient;
+            %key string ID;
+        }
+    }
+}
+```
+
+In the above example the parameter `Alias` is a unique key and only one instance can exist with a given value for that key parameter in the multi-instance object `LocalAgent.Subscription`. The parameters `Recipient` and `ID` are part of a combined key. Only one instance can exist with the combination of the values of these keys in the multi-instance object `LocalAgent.Subscription`.
+
+By default key parameters are writable. This can be changed by using the parameter attributes `%read-only`, `%write-once`.
+
+- **%read-only** - A read-only key parameter can only be set or changed by the data model owner. It is recommended that the value of the key parameter is not changed after it is set.
+- **%write-once** - A write-once key parameter can be set by anyone but only once, either at creation time or later with a set operation. Once set the parameter becomes read-only and can only be changed by the data model owner.
+
+  ---
+  > **INFO**<br>
+  > - Therefor a data model consumer can specify the parameter's value when the data model consumer (client/controller) creates the object (which sets the value). Afterwards, the data model consumer (client/controller) cannot set the parameter anymore, but the data model provider/owner (server/agent) can.
+  > - Alternativly the data model consumer (client/controller) can create the object (without specifying the value of the parameter), and set the value (immediately) afterwards using a set operation. After that, the data model consumer (client/controller) cannot set the parameter value anymore.
+  > - It is also possible that the data model provider (server/agent) creates the object and sets the parameter (during creation or immediately afterwards). After that, the data model consumer (client/controller) cannot set the parameter anymore.
+  ---
+
+Examples:
+
+**Defining a write once key parameter**
+
+```
+%define {
+    object LocalAgent {
+        object Subscription[] {
+            %write-once %unique %key string Alias;
+        }
+    }
+}
+```
+
+**Defining a read-only key parameter**
+
+```
+%define {
+    object LocalAgent {
+        object Subscription[] {
+            %read-only %key string Recipient;
+        }
+    }
+}
+```
+
+In above example it will be the responsibility of the data model provider (server/agent) to set the value of the parameter, either at creation or later.
+
+**Defining a writable key parameter**
+
+```
+%define {
+    object LocalAgent {
+        object Subscription[] {
+            %key string ID;
+        }
+    }
+}
+```
+
+---
+> **NOTE**<br>
+> - The attributes `%write-once` and `%read-only` are mutally exclusive. Only one of these can be set on a key parameter.
+---
+
+##### Alias Parameter
+
+All (or almost all) multi-instance objects in [tr-181](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html#D.Device:2.Device.MQTT.Client.Alias) define a string parameter with name `Alias`. In the definition is stated:
 
 From tr-181 specification
 > A non-volatile unique key used to reference this instance. Alias provides a mechanism for a Controller to label this instance for future reference.
@@ -1023,7 +1104,7 @@ Defining an `Alias` unique key parameter in a singleton object has not effect, a
 >     %persistent object MQTT {
 >         %persistent object Client[] {
 >             counted with ClientNumberOfEntries;
->             %persistent %unique %key string Alias
+>             %persistent %write-once %unique %key string Alias
 >         }
 >     }
 > }
@@ -1031,7 +1112,7 @@ Defining an `Alias` unique key parameter in a singleton object has not effect, a
 
 When a new instance is created and no value is provided for the `Alias` parameter a value is created in form `cpe-<PARENT-NAME>-<INDEX>`, in above example it would be `cpe-Client-X` where x will be the index of the instance.
 
-##### Parameter Default Value
+#### Parameter Default Value
 
 A default value can be given with the parameter definition. To do this there are two options:
 1. The value is provided with `= <VALUE>` after the parameter name.
@@ -1047,7 +1128,7 @@ When a value is provided after the parameter name with the `= <VALUE>` and a def
 
 For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - Syntax Overview](#appendix-a-syntax-overview).<br>
 
-###### Parameter Default Example
+##### Parameter Default Example
 
 > ```
 > %define {
@@ -1097,7 +1178,7 @@ For more information about `<NAME>` read [\<NAME\>](#name) in [Appendix A - Synt
 
 ### Object And Parameter Action Callbacks Handlers
 
-Actions can be added in parameter body definitions.
+Actions can be added in object and parameter body definitions.
 
 Actions are callback functions that are called for a specific reason. The function implementation will be fetched using one of the [function resolvers](#function-resolving). It is possible to add resolver instructions after the function name. Multiple callback functions for the same reason (action name) can be provided.
 
@@ -1116,6 +1197,8 @@ The most common added action on parameters is the `validate` action.
 If private data is added to the object or parameter it is also common to add a `destroy` action, to clean-up any allocated memory block used to store the private data.
 
 More details about action implementation and how the actions must behave is described in the document [Actions, Transactions and Events](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd/-/blob/main/doc/actions_transactions_events.md) of the data model library (libamxd).
+
+The data model engine already provides default implementations for all the actions, most of the time it is not needed to define custom actions. Other data model `modules` can provide extra common used action callback functions, one such example is [mod-dmext: common data model extension module](https://gitlab.com/prpl-foundation/components/core/modules/mod-dmext). Before creating your own action callback functions, check if what you need is not already provided by a module.
 
 The possible action names for parameters are:
 
@@ -1136,9 +1219,7 @@ The possible action names for objects are:
 - `add-inst` - called to add a new instance for a multi-instance object, this action only has effect on multi-instance objects.
 - `del-inst` - called to delete an instance from a multi-instance object, this action only has effect on multi-instance objects.
 
-All actions have a default implementation. 
-
-The values of the parameters will be stored and kept in memory of the process owning the data model. The values of the parameters will be stored using the parameter's defined type. The default parameter `validate` implementation will verify if the new provided value can be converted to the defined type of the parameter. The default object `validate` implementation will always succeed.
+The values of the parameters will be stored and kept in memory of the process owning the data model. The values of the parameters will be stored using the parameter's defined type. The default parameter `validate` implementation will verify if the new provided value can be converted to the defined type of the parameter. If the value can not be converted to the defined type, the parameter `validate` implementation will return an error.
 
 #### Object and Parameter Action Callback Data
 
@@ -1177,7 +1258,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 >             on action validate call mqtt_instance_is_valid;
 >             on action destroy call mqtt_instance_cleanup;
 >
->             %persistent %unique %key string Alias;
+>             %persistent %write-once %unique %key string Alias;
 >             %persistent string Name {
 >                 on action validate call check_maximum_length 64;
 >             }
@@ -1258,9 +1339,9 @@ Besides these default parameter validation actions it is possible to create a mo
 
 ##### Parameter Read Actions
 
-In [TR-181 USP](https://usp-data-models.broadband-forum.org/tr-181-2-16-0-usp.html) specifications some parameter values can be set, but never read.
+In [TR-181 USP](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html) specifications some parameter values can be set, but never read.
 
-From [TR-181 2.16.0 (usp)](https://usp-data-models.broadband-forum.org/tr-181-2-16-0-usp.html#D.Device:2.Device.SSH.Server.)
+From [TR-181 2.16.0 (usp)](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html#D.Device:2.Device.SSH.Server.)
 > When read, this parameter returns an empty string, regardless of the actual value.
 
 This parameters are called `hidden` or `secure` parameters and is mostly applied on string parameters that contains password or other security values.
@@ -1284,6 +1365,24 @@ A default parameter read action is provided that achieves this functionality:
 > When the client uses protected access, it will be able to read the real value. This can be used by processes that are using a `secure` role.
 ---
 
+##### Object Add Instance Actions
+
+By default the key parameters are not set during creation of an instance object. Some times it is needed that a key parameter gets a value. The data model engine provides an add instance action callback function that can set a unique value for the key parameter.
+
+- `assign_default_keys` - This add-inst action callback function can set values for key parameters. Which values and which key parameters to set can be provided as data. Values can hold template placeholders which will be set at the time of creation. When this is used to set `write-once` key parameters the value of the key parameter is considered set and can not be changed afterwards (except by the data model owner).
+
+**Example of usage**
+> ```
+> %define {
+>     object MyObject {
+>         object Template[] {
+>             on action add-inst call assign_default_keys { MyKey = "MyKeyValue-{i}" };
+>             %write-once %unique %key MyKey = "";
+>         }
+>     }
+> }
+> ```
+
 #### Action Callback Handlers Considerations
 
 Some limitations are applied on action callback implementations. Action callback handlers should perform a specific task and nothing else. The data model engine applies some limitations.
@@ -1298,6 +1397,7 @@ Some limitations are applied on action callback implementations. Action callback
 - `validate` handlers should only verify if the newly provided value is valid for the parameter or should verify if the object is valid. Object validation handlers mostly check that the combination of the values of the parameters contained in the object are valid.
 
 The storage can be anything, like a location in local memory (for instance an allocated C struct), a file, a table in a database. The default implementations of the actions will store the values in local memory.
+
 ##### Getters Are No Setters
 
 All actions that perform a `read` operation on the data model (`read`, `list`, `describe`) can not change any value in the data model.  This is checked by the data model engine. If one of these handler implementations tries to change a value the action will fail.
@@ -1413,7 +1513,7 @@ For more information about `<VALUE>` read [\<VALUE\>](#value) in [Appendix A - S
 
 All objects in the data model will have some default `%protected` functions. These functions are implemented in the [ambiorix data model library](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd). In most cases you should not call these functions directly. When accessing a `remote data model` use one of the [ambiorix bus agnostic APIs](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb), for accessing the `local data model` the data model management functions from the [ambiorix data model library](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd) could be a better choice as they allow more detailed operations on the data model.
 
-It is possible to override the default implementations, but it is not recommended to do so. An example of a module that overrides the default implementations is [mod_dmproxy](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmproxy) which can translate and forward the incoming requests and is mainly used to provide the [BBF TR181 data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html).
+It is possible to override the default implementations, but it is not recommended to do so. An example of a module that overrides the default implementations is [mod_dmproxy](https://gitlab.com/prpl-foundation/components/core/modules/mod_dmproxy) which can translate and forward the incoming requests and is mainly used to provide the [BBF TR181 data model](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html).
 
 The default functions must not be defined on each object, the default functions are added automatically with the default implementation.
 
@@ -2492,7 +2592,7 @@ The attribute `%persistent` marks the object for persistent storage. Only object
 
 The attribute `%private` makes the object invisible for external sources (data model clients). Instances of template objects will not inherit this attribute. Take into account when a template object is set private, all it's instances are not visible either. Objects marked private are only accessible for the owner.
 
-The attribute `%protected` marks the object for internal use only. Typically this is set on objects that extend the standard data model as define in [TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html) but the object should not be replied on requests from remote management applications (like USP-controller, CWNPD, web-applications, ...). This attribute makes it possible to define objects that provide extra internal functionality that is visible and accessible for data model clients.
+The attribute `%protected` marks the object for internal use only. Typically this is set on objects that extend the standard data model as define in [TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html) but the object should not be replied on requests from remote management applications (like USP-controller, CWNPD, web-applications, ...). This attribute makes it possible to define objects that provide extra internal functionality that is visible and accessible for data model clients.
 
 Attributes can not be put between quotes. Zero, on or more attributes can be specified before the keyword `object`, and must be separated with at least on space (space, tab, new line).
 
@@ -2513,6 +2613,7 @@ In the `%define` section attributes can only be set. In the `%populate` section 
 - `%volatile` or `!volatile`
 - `%key`
 - `%unique`
+- `%write-once`
 
 Attributes can be set on parameters. The valid attributes are:
 
@@ -2525,7 +2626,8 @@ Attributes can be set on parameters. The valid attributes are:
 - `%volatile`
 - `%key`
 - `%unique`
-- `%mutable`
+- `%write-once`
+- `%mutable` - DEPRECATED
 
 The attribute `%read-only` prevents external sources from changing the parameter's value with a `set` operation. The process that owns the data model can change the value.
 
@@ -2533,25 +2635,27 @@ The attribute `%persistent` marks the parameter for persistent storage. Only par
 
 The attribute `%private` makes the parameter invisible for external sources. The process that owns the data model can see and access the value.
 
-The attribute `%protected` marks the parameter for internal use only. Typically this is set on parameters that extend the standard data model as define in [TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-15-1-usp.html) but the parameter should not be replied on requests from remote management applications (like USP-controller, CWNPD, web-applications, ...). This attribute makes it possible to define parameters that provide extra internal functionality that is visible and accessible for data model clients.
+The attribute `%protected` marks the parameter for internal use only. Typically this is set on parameters that extend the standard data model as define in [TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-18-0-usp.html) but the parameter should not be replied on requests from remote management applications (like USP-controller, CWNPD, web-applications, ...). This attribute makes it possible to define parameters that provide extra internal functionality that is visible and accessible for data model clients.
 
 The attribute `%template` makes the parameter `usable` on template objects. A parameter with only the `%template` attribute set (and not the `%instance`) will not be inherited by instance objects. This attribute has only effect on parameters defined in template objects and is ignored on parameters defined in singleton objects.
 
 The attribute `%instance` makes the parameter `usable` on instance objects. A parameter with the `%instance` attribute set will be inherited by instance objects. This attribute has only effect on parameters defined in template objects and is ignored on parameters defined in singleton objects. If only this attribute is set and not the `%template` attribute the parameter definition is still accessible in the template object.
 
+If none of the `%template` or `%instance` attributes are set the parameter definition will use `%instance` as default.
+
 The attribute `%volatile` marks the parameter as "changes often". The only effect that this attribute has is that no events are send when the parameter's value changes.
 
-The attribute `%key` can only be used on parameters defined in a template object. The attribute can be set on parameters in the `%populate` section if the template object does not have any instances yet. The `key` parameters are used to identify the instance in a unique way. The combination of the values of the `key` parameters must be unique. These parameters are immutable, once set the value can not be changed, unless the attribute `%mutable` is set as well. 
+The attribute `%key` can only be used on parameters defined in a template object. The `key` parameters are used to identify the instance in a unique way. The combination of the values of the `key` parameters must be unique. 
 
-The attribute `%unique` indentifies that only one instance can exists with the same value. When the attribute is used in combination with `%key` only one instance can exists with a certain value for the parameter and the parameters becomes immutable.
+The attribute `%unique` indentifies that only one instance can exists with the same value. When the attribute is used in combination with `%key` it becomes a key parameter which is not part of a combined key.
+
+Key parameters are a special kind of parameters, for more information about key parameters see section [Key Parameters](#key-parameters).
+
+The `%write-once` attribute indicates that the parameter can only be set once, either at creation time or (immediatly) afterwards using a set operation.
+
+If none of the attributes `%read-only`, `%write-once` are set the key parameter will default to a writable key parameter.
 
 Attributes can not be put between quotes. Zero, on or more attributes can be specified before the type of the parameter, and must be separated with at least on space (space, tab, new line).
-
-When no attributes are specified on parameters defined in a template object, by default the `%instance` attribute is set.
-
-Defining a parameter with the attributes `%mutable %unique %key` is very similar to using attribute `%unique`, but not exactly the same. A mutable unique key is just a unique value that can be changed with the `%key` attribute set. Parameters with the `%key` attribute set will for example be returned in an add response when an instance is added to the data model and in a get instances response. It is important that the right information is returned after an add or get instances request, so you should always check the specifications to see whether a parameter is a key or not.
-
-Defining a parameter with attributes `%mutable %key` makes the parameter part of a composite key. A composite key is the combination of multiple parameters that can identify the instance, but defining it as `%mutable` that parameter which is part of the composite key can be changed.
 
 ## Function Attributes
 

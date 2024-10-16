@@ -88,8 +88,8 @@ static int64_t amxo_attr_2_param_attr(int64_t attributes) {
     if(SET_BIT(attr_unique) & attributes) {
         param_attrs |= SET_BIT(amxd_pattr_unique);
     }
-    if(SET_BIT(attr_mutable) & attributes) {
-        param_attrs |= SET_BIT(amxd_pattr_mutable);
+    if(SET_BIT(attr_write_once) & attributes) {
+        param_attrs |= SET_BIT(amxd_pattr_write_once);
     }
     return param_attrs;
 }
@@ -149,7 +149,11 @@ static int amxo_parser_set_param_value(amxo_parser_t* pctx,
            (amxc_var_type_of(value) == AMXC_VAR_ID_LIST)) {
             pctx->status = amxd_status_invalid_value;
         } else {
+            uint32_t attrs = amxd_param_get_attrs(param);
             pctx->status = amxd_param_set_value(param, value);
+            if(IS_BIT_SET(attrs, amxd_pattr_write_once)) {
+                amxd_param_set_attr(param, amxd_pattr_read_only, false);
+            }
         }
         if(pctx->status == amxd_status_invalid_value) {
             amxo_parser_msg(pctx,
@@ -260,10 +264,30 @@ static amxd_param_t* amxo_parser_check_param(amxo_parser_t* pctx,
     return param;
 }
 
+static bool amxo_parser_check_param_attrs(amxo_parser_t* pctx, uint64_t attrs, const char* name) {
+    bool retval = true;
+    if(IS_BIT_SET(attrs, amxd_pattr_write_once) && IS_BIT_SET(attrs, amxd_pattr_read_only)) {
+        amxo_parser_msg(pctx, "Invalid attribute combination 'write-once' and `read-only` for parameter %s", name);
+        retval = false;
+    }
+    return retval;
+}
+
 bool amxo_parser_set_param_attrs(amxo_parser_t* pctx, uint64_t attr, bool enable) {
+    bool retval = true;
     int64_t pattrs = amxo_attr_2_param_attr(attr);
+
+    if(enable) {
+        pattrs |= amxd_param_get_attrs(pctx->param);
+    } else {
+        pattrs = amxd_param_get_attrs(pctx->param) & ~pattrs;
+    }
+    //when_false(amxo_parser_check_param_attrs(pctx, pattrs, pctx->param->name), exit);
+
     amxd_param_set_attrs(pctx->param, pattrs, enable);
-    return true;
+
+//exit:
+    return retval;
 }
 
 bool amxo_parser_set_param_flags(amxo_parser_t* pctx, amxc_var_t* flags) {
@@ -308,11 +332,17 @@ bool amxo_parser_push_param(amxo_parser_t* pctx,
     pctx->status = amxd_status_ok;
     param = amxd_object_get_param_def(pctx->object, name);
     if(param == NULL) {
+        when_false_status(amxo_parser_check_param_attrs(pctx, pattrs, name), exit, retval = false);
         retval = amxo_parser_add_param(pctx, name, pattrs, type);
     } else {
+        pattrs |= amxd_param_get_attrs(pctx->param);
+        when_false_status(amxo_parser_check_param_attrs(pctx, pattrs, name), exit, retval = false);
         retval = amxo_parser_update_param(pctx, param, name, type);
+        when_false(retval, exit);
+        amxd_param_set_attrs(pctx->param, pattrs, true);
     }
 
+exit:
     amxc_string_clean(&res_name);
     return retval;
 }

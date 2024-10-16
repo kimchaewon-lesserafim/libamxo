@@ -98,6 +98,9 @@ static void amxo_resolver_ftab_defaults(amxo_parser_t* parser,
     amxo_resolver_ftab_add(parser,
                            "skip_sync_apply",
                            AMXO_FUNC(amxs_sync_empty_action_cb));
+    amxo_resolver_ftab_add(parser,
+                           "assign_default_keys",
+                           AMXO_FUNC(amxd_action_object_assign_default_keys));
 }
 
 static amxo_fn_ptr_t amxo_resolver_ftab(amxo_parser_t* parser,

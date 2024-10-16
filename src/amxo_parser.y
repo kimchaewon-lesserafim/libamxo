@@ -222,7 +222,7 @@
                                     (1 << attr_key) |
                                     (1 << attr_unique) | 
                                     (1 << attr_protected) |
-                                    (1 << attr_mutable));
+                                    (1 << attr_write_once));
 
     const uint64_t amxo_func_attrs = ((1 << attr_private) | 
                                     (1 << attr_template) | 
@@ -560,16 +560,11 @@ param_header
       amxc_var_delete(&$4);
     }
   | attributes TYPE name ASSIGN value {
-      bool key_attr_is_set = ($1 & (1 << attr_key));
       int retval = 0;
       $3.txt[$3.length] = 0;
       YY_CHECK_ACTION($4 != 0, "Invalid assign", amxc_var_delete(&$5));
       YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs),
                        $3.txt,
-                       amxc_var_delete(&$5));
-      YY_CHECK_ACTION(key_attr_is_set,
-                       "Key parameters can not have a default value",
-                       parser_ctx->status = amxd_status_invalid_value;
                        amxc_var_delete(&$5));
       YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $3.txt, $1, $2),
                        $3.txt,

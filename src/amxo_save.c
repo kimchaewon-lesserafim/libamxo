@@ -540,12 +540,18 @@ static int amxo_parser_save_params(int fd,
         const amxc_llist_t* flags = PARAM_FLAGS(param);
         bool is_key_param = GET_BOOL(attrs, "key");
         bool is_creation_param = amxo_parser_is_creation_parameter(PARAM_FLAGS(param));
+        bool is_write_once = GET_BOOL(attrs, "write-once");
+        bool is_read_only = GET_BOOL(attrs, "read-only");
 
         if(!amxo_parser_must_save_param(object, param)) {
             continue;
         }
 
         amxo_parser_indent(buffer);
+
+        if(is_write_once && is_read_only) {
+            amxo_parser_writef(fd, buffer, "%read-only ");
+        }
         if(is_key_param || is_creation_param) {
             amxo_parser_writef(fd, buffer, "parameter '%s'", name);
         } else {

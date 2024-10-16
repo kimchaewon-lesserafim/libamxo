@@ -121,8 +121,8 @@ typedef enum _amxo_parser_attr {
     attr_key,
     attr_unique,
     attr_protected,
-    attr_mutable,
     attr_asynchronous,
+    attr_write_once
 } amxo_parser_attr_t;
 
 typedef enum _amxo_action {
