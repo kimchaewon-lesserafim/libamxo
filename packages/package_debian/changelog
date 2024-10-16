@@ -1,3 +1,9 @@
+libamxo (5.2.0) unstable; urgency=medium
+
+  * Clarification: AMX non function key behaviour while doing GSDM.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 16 Oct 2024 10:51:09 +0000
+
 libamxo (5.1.0) unstable; urgency=medium
 
   * ODL: Add keywords for empty sync callbacks

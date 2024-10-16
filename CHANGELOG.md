@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.2.0 - 2024-10-16(10:51:09 +0000)
+
+### Other
+
+- Clarification: AMX non function key behaviour while doing GSDM.
+
 ## Release v5.1.0 - 2024-09-30(10:07:00 +0000)
 
 ### New
