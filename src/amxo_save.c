@@ -58,28 +58,23 @@
 
 #include "amxo_parser_priv.h"
 
-#define PARAM_ATTR(param, attr_name) \
-    amxc_var_dyncast(bool,                                        \
-                     amxc_var_get_path(param,                     \
-                                       attr_name,                 \
-                                       AMXC_VAR_FLAG_DEFAULT))
+#define PARAM_ATTR_KEY(param) amxc_var_dyncast(bool, GET_ARG(GET_ARG(param, "attributes"), "key"))
 
-#define PARAM_NAME(param) \
-    amxc_var_constcast(cstring_t,                                 \
-                       amxc_var_get_path(param,                   \
-                                         "name",                  \
-                                         AMXC_VAR_FLAG_DEFAULT))
+#define PARAM_NAME(param) amxc_var_constcast(cstring_t, GET_ARG(param, "name"))
 
-#define PARAM_FLAGS(param) \
-    amxc_var_constcast(amxc_llist_t,                              \
-                       amxc_var_get_path(param,                   \
-                                         "flags",                 \
-                                         AMXC_VAR_FLAG_DEFAULT))
+#define PARAM_FLAGS(param) amxc_var_constcast(amxc_llist_t, GET_ARG(param, "flags"))
 
-#define PARAM_VALUE(param) \
-    amxc_var_get_path(param,                                      \
-                      "value",                                    \
-                      AMXC_VAR_FLAG_DEFAULT)
+#define PARAM_VALUE(param) GET_ARG(param, "value")
+
+/** Writes a string literal to the buffer or file.
+ *
+ * Only safe for writing in-line string literals to the buffer.
+ * Do not use with (const) char* or the result of array decay!
+ * example correct usage:
+ *   amxo_parser_write_raw_literal(fd, buffer, "{\n");
+ */
+#define amxo_parser_write_raw_literal(fd, buffer, data) amxo_parser_write_raw(fd, buffer, data, sizeof(data) - 1)
+
 
 static size_t buffer_size = 16348;
 static int indentation = 0;
@@ -129,6 +124,26 @@ static int amxo_parser_flush_buffer(int fd, amxc_string_t* buffer) {
     return retval;
 }
 
+static void amxo_parser_write_raw(int fd,
+                                  amxc_string_t* buffer,
+                                  const char* data,
+                                  size_t data_len) {
+    amxc_string_append(buffer, data, data_len);
+    if(amxc_string_text_length(buffer) > buffer_size) {
+        amxo_parser_flush_buffer(fd, buffer);
+    }
+}
+
+static inline void amxo_parser_write_raw_prefix_suffix(int fd,
+                                                       amxc_string_t* buffer,
+                                                       const char* prefix,
+                                                       const char* dataptr,
+                                                       const char* suffix) {
+    amxo_parser_write_raw(fd, buffer, prefix, strlen(prefix));
+    amxo_parser_write_raw(fd, buffer, dataptr, strlen(dataptr));
+    amxo_parser_write_raw(fd, buffer, suffix, strlen(suffix));
+}
+
 static void amxo_parser_writef(int fd,
                                amxc_string_t* buffer,
                                const char* fmt,
@@ -138,17 +153,6 @@ static void amxo_parser_writef(int fd,
     va_start(args, fmt);
     amxc_string_vappendf(buffer, fmt, args);
     va_end(args);
-
-    if(amxc_string_text_length(buffer) > buffer_size) {
-        amxo_parser_flush_buffer(fd, buffer);
-    }
-}
-
-static void amxo_parser_write_str(int fd,
-                                  amxc_string_t* buffer,
-                                  const char* str,
-                                  uint32_t len) {
-    amxc_string_append(buffer, str, len);
 
     if(amxc_string_text_length(buffer) > buffer_size) {
         amxo_parser_flush_buffer(fd, buffer);
@@ -241,9 +245,9 @@ static int amxo_parser_save_table_config(int fd,
         }
 
         if(strchr(key, '.') != NULL) {
-            amxo_parser_writef(fd, buffer, "\"'%s'\" = ", key);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"'", key, "'\" = ");
         } else {
-            amxo_parser_writef(fd, buffer, "\"%s\" = ", key);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", key, "\" = ");
         }
 
         retval = amxo_parser_save_value(fd, val, buffer, sep);
@@ -267,7 +271,7 @@ static int amxo_parser_save_list_config(int fd,
         }
         amxo_parser_indent(buffer);
         retval = amxo_parser_save_value(fd, val, buffer, sep);
-        amxo_parser_write_str(fd, buffer, "\n", 1);
+        amxo_parser_write_raw_literal(fd, buffer, "\n");
         when_true(retval < 0, exit);
     }
     retval = 0;
@@ -298,12 +302,14 @@ static int amxo_parser_save_value(int fd,
     case AMXC_VAR_ID_UINT64:
     case AMXC_VAR_ID_BOOL:
         txt = amxc_var_dyncast(cstring_t, value);
-        amxo_parser_writef(fd, buffer, "%s%s", txt, termination);
+        amxo_parser_write_raw(fd, buffer, txt, strlen(txt));
+        amxo_parser_write_raw(fd, buffer, termination, strlen(termination));
         free(txt);
         break;
     case AMXC_VAR_ID_TIMESTAMP:
         txt = amxc_var_dyncast(cstring_t, value);
-        amxo_parser_writef(fd, buffer, "\"%s\"%s", txt, termination);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", txt, "\"");
+        amxo_parser_write_raw(fd, buffer, termination, strlen(termination));
         free(txt);
         break;
     case AMXC_VAR_ID_CSTRING:
@@ -313,24 +319,25 @@ static int amxo_parser_save_value(int fd,
         amxc_string_init(&str_value, 0);
         amxc_string_set(&str_value, amxc_var_constcast(cstring_t, value));
         amxo_parser_escape_value(&str_value);
-        amxo_parser_writef(fd, buffer, "\"%s\"%s", amxc_string_get(&str_value, 0), termination);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", amxc_string_get(&str_value, 0), "\"");
+        amxo_parser_write_raw(fd, buffer, termination, strlen(termination));
         amxc_string_clean(&str_value);
     }
     break;
     case AMXC_VAR_ID_HTABLE:
-        amxo_parser_write_str(fd, buffer, "{\n", 2);
+        amxo_parser_write_raw_literal(fd, buffer, "{\n");
         indentation++;
         amxo_parser_save_table_config(fd, value, buffer);
         indentation--;
-        amxo_parser_writef(fd, buffer, "}%s\n", termination);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "}", termination, "\n");
         break;
     case AMXC_VAR_ID_LIST:
-        amxo_parser_write_str(fd, buffer, "[\n", 2);
+        amxo_parser_write_raw_literal(fd, buffer, "[\n");
         indentation++;
         amxo_parser_save_list_config(fd, value, buffer);
         indentation--;
         amxo_parser_indent(buffer);
-        amxo_parser_writef(fd, buffer, "]%s\n", termination);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "]", termination, "\n");
         break;
     default:
         retval = -1;
@@ -344,22 +351,22 @@ static int amxo_parser_save_config_options(int fd,
                                            amxc_var_t* config,
                                            amxc_string_t* buffer) {
     int retval = 0;
-    amxo_parser_write_str(fd, buffer, "%config {\n", 10);
+    amxo_parser_write_raw_literal(fd, buffer, "%config {\n");
     indentation++;
     amxc_var_for_each(val, config) {
         const char* key = amxc_var_key(val);
         amxo_parser_indent(buffer);
         if(strchr(key, '.') != NULL) {
-            amxo_parser_writef(fd, buffer, "\"'%s'\" = ", key);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"'", key, "'\" = ");
         } else {
-            amxo_parser_writef(fd, buffer, "\"%s\" = ", key);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", key, "\" = ");
         }
 
         retval = amxo_parser_save_value(fd, val, buffer, ";");
         when_true(retval < 0, exit);
     }
     indentation--;
-    amxo_parser_write_str(fd, buffer, "}\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, "}\n");
 
 exit:
     return retval;
@@ -375,18 +382,18 @@ static int amxo_parser_instance_header(int fd,
     amxo_parser_indent(buffer);
     amxo_parser_writef(fd, buffer, "instance add(%d", amxd_object_get_index(object));
     if(amxd_name_is_valid(inst_name)) {
-        amxo_parser_writef(fd, buffer, ", '%s'", inst_name);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", inst_name, "'");
     }
 
     amxc_var_init(&params);
     amxd_object_get_params_with_attr(object, &params, SET_BIT(amxd_pattr_key), amxd_dm_access_private);
     amxc_var_for_each(param, &params) {
         const char* name = amxc_var_key(param);
-        amxo_parser_writef(fd, buffer, ", '%s' = ", name);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", name, "' = ");
         retval = amxo_parser_save_value(fd, param, buffer, "");
         when_true(retval < 0, exit);
     }
-    amxo_parser_write_str(fd, buffer, ") {\n", 4);
+    amxo_parser_write_raw_literal(fd, buffer, ") {\n");
 
 exit:
     amxc_var_clean(&params);
@@ -411,10 +418,10 @@ static int amxo_parser_open_parent_tree(int fd,
     if(amxd_object_get_type(object) == amxd_object_instance) {
         amxo_parser_instance_header(fd, object, buffer);
     } else {
+        const char* obj_name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
         amxo_parser_indent(buffer);
-        amxo_parser_writef(fd, buffer,
-                           "object '%s' {\n",
-                           amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+        amxo_parser_write_raw_prefix_suffix(fd, buffer,
+                                            "object '", obj_name, "' {\n");
     }
     indentation++;
 
@@ -430,7 +437,7 @@ static int amxo_parser_save_mibs(int fd,
     while(it) {
         const char* name = (const char*) amxc_array_it_get_data(it);
         amxo_parser_indent(buffer);
-        amxo_parser_writef(fd, buffer, "extend using mib '%s';\n", name);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "extend using mib '", name, "';\n");
         it = amxc_array_it_get_next(it);
     }
 
@@ -443,26 +450,30 @@ static int amxo_parser_save_param_flags(int fd,
     int retval = 0;
     const amxc_llist_t* flags = PARAM_FLAGS(param);
     const char* sep = "";
-    amxo_parser_write_str(fd, buffer, " {\n", 3);
+    size_t sep_length = 0;
+    amxo_parser_write_raw_literal(fd, buffer, " {\n");
     indentation++;
     amxo_parser_indent(buffer);
-    amxo_parser_write_str(fd, buffer, "userflags ", 10);
+    amxo_parser_write_raw_literal(fd, buffer, "userflags ");
     amxc_llist_iterate(it, flags) {
         amxc_var_t* var_flag = amxc_var_from_llist_it(it);
         const char* flag = amxc_var_constcast(cstring_t, var_flag);
-        amxo_parser_writef(fd, buffer, "%s %%%s", sep, flag);
+        amxo_parser_write_raw(fd, buffer, sep, sep_length);
+        amxo_parser_write_raw_literal(fd, buffer, " %");
+        amxo_parser_write_raw(fd, buffer, flag, strlen(flag));
+
         sep = ",";
+        sep_length = 1;
     }
-    amxo_parser_write_str(fd, buffer, ";\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, ";\n");
     indentation--;
     amxo_parser_indent(buffer);
-    amxo_parser_write_str(fd, buffer, "}\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, "}\n");
 
     return retval;
 }
 
-static bool amxo_parser_must_save_param(amxd_object_t* object, amxc_var_t* param) {
-    amxc_var_t* attrs = GET_ARG(param, "attributes");
+static bool amxo_parser_must_save_param(const amxd_object_t* object, const amxc_var_t* attrs) {
     bool is_templ_param = GET_BOOL(attrs, "template");
     bool is_inst_param = GET_BOOL(attrs, "instance");
     bool is_persist_param = GET_BOOL(attrs, "persistent");
@@ -506,26 +517,26 @@ static int amxo_parser_save_params(int fd,
         bool is_write_once = GET_BOOL(attrs, "write-once");
         bool is_read_only = GET_BOOL(attrs, "read-only");
 
-        if(!amxo_parser_must_save_param(object, param)) {
+        if(!amxo_parser_must_save_param(object, attrs)) {
             continue;
         }
 
         amxo_parser_indent(buffer);
 
         if(is_write_once && is_read_only) {
-            amxo_parser_write_str(fd, buffer, "%read-only ", 11);
+            amxo_parser_write_raw_literal(fd, buffer, "%read-only ");
         }
         if(is_key_param) {
-            amxo_parser_writef(fd, buffer, "parameter '%s'", name);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "'");
         } else {
-            amxo_parser_writef(fd, buffer, "parameter '%s' = ", name);
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
             retval = amxo_parser_save_value(fd, value, buffer, "");
             when_true(retval < 0, exit);
         }
         if(!amxc_llist_is_empty(flags)) {
             amxo_parser_save_param_flags(fd, param, buffer);
         } else {
-            amxo_parser_write_str(fd, buffer, ";\n", 2);
+            amxo_parser_write_raw_literal(fd, buffer, ";\n");
         }
     }
 
@@ -547,10 +558,10 @@ static int amxo_parser_save_leave(int fd,
     if(amxd_object_get_type(obj) == amxd_object_instance) {
         amxo_parser_instance_header(fd, obj, buffer);
     } else {
+        const char* obj_name = amxd_object_get_name(obj, AMXD_OBJECT_NAMED);
         amxo_parser_indent(buffer);
-        amxo_parser_writef(fd, buffer,
-                           "object '%s' {\n",
-                           amxd_object_get_name(obj, AMXD_OBJECT_NAMED));
+        amxo_parser_write_raw_prefix_suffix(fd, buffer,
+                                            "object '", obj_name, "' {\n");
 
     }
     indentation++;
@@ -558,7 +569,7 @@ static int amxo_parser_save_leave(int fd,
     when_true(retval < 0, exit);
     indentation--;
     amxo_parser_indent(buffer);
-    amxo_parser_write_str(fd, buffer, "}\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, "}\n");
 
 exit:
     return retval;
@@ -608,7 +619,7 @@ static int amxo_parser_close_parent_tree(int fd,
 
     indentation--;
     amxo_parser_indent(buffer);
-    amxo_parser_write_str(fd, buffer, "}\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, "}\n");
 
     retval = amxo_parser_close_parent_tree(fd,
                                            amxd_object_get_parent(object),
@@ -623,7 +634,7 @@ static int amxo_parser_save_tree(int fd,
                                  uint32_t depth,
                                  amxc_string_t* buffer) {
     int retval = 0;
-    amxo_parser_write_str(fd, buffer, "%populate {\n", 12);
+    amxo_parser_write_raw_literal(fd, buffer, "%populate {\n");
     indentation++;
 
     retval = amxo_parser_open_parent_tree(fd, object, buffer);
@@ -634,7 +645,7 @@ static int amxo_parser_save_tree(int fd,
     when_failed(retval, exit);
 
     indentation--;
-    amxo_parser_write_str(fd, buffer, "}\n", 2);
+    amxo_parser_write_raw_literal(fd, buffer, "}\n");
 
 exit:
     return retval;
