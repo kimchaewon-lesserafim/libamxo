@@ -445,23 +445,23 @@ static int amxo_parser_save_mibs(int fd,
 }
 
 static int amxo_parser_save_param_flags(int fd,
-                                        amxc_var_t* param,
+                                        amxc_var_t* flags,
                                         amxc_string_t* buffer) {
     int retval = 0;
-    const amxc_llist_t* flags = PARAM_FLAGS(param);
     const char* sep = "";
     size_t sep_length = 0;
     amxo_parser_write_raw_literal(fd, buffer, " {\n");
     indentation++;
     amxo_parser_indent(buffer);
     amxo_parser_write_raw_literal(fd, buffer, "userflags ");
-    amxc_llist_iterate(it, flags) {
-        amxc_var_t* var_flag = amxc_var_from_llist_it(it);
-        const char* flag = amxc_var_constcast(cstring_t, var_flag);
-        amxo_parser_write_raw(fd, buffer, sep, sep_length);
-        amxo_parser_write_raw_literal(fd, buffer, " %");
-        amxo_parser_write_raw(fd, buffer, flag, strlen(flag));
-
+    amxc_var_for_each(var_flag, flags) {
+        const char* flag = amxc_var_key(var_flag);
+        bool is_set = GET_BOOL(var_flag, NULL);
+        if (flag != NULL && is_set) {
+            amxo_parser_write_raw(fd, buffer, sep, sep_length);
+            amxo_parser_write_raw_literal(fd, buffer, " %");
+            amxo_parser_write_raw(fd, buffer, flag, strlen(flag));
+        }
         sep = ",";
         sep_length = 1;
     }
@@ -473,71 +473,38 @@ static int amxo_parser_save_param_flags(int fd,
     return retval;
 }
 
-static bool amxo_parser_must_save_param(const amxd_object_t* object, const amxc_var_t* attrs) {
-    bool is_templ_param = GET_BOOL(attrs, "template");
-    bool is_inst_param = GET_BOOL(attrs, "instance");
-    bool is_persist_param = GET_BOOL(attrs, "persistent");
-    bool must_save = true;
-
-    if(amxd_object_get_type(object) == amxd_object_template) {
-        if(!is_persist_param || !is_templ_param) {
-            must_save = false;
-        }
-    } else if(amxd_object_get_type(object) == amxd_object_instance) {
-        if(!is_persist_param || !is_inst_param) {
-            must_save = false;
-        }
-    } else {
-        if(!is_persist_param) {
-            must_save = false;
-        }
-    }
-
-    return must_save;
-}
-
 static int amxo_parser_save_params(int fd,
                                    amxd_object_t* object,
                                    amxc_string_t* buffer) {
     int retval = 0;
-    const amxc_htable_t* ht_params = NULL;
     amxc_var_t params;
+    uint32_t attributes = SET_BIT(amxd_pattr_persistent);
     amxc_var_init(&params);
 
-    amxd_object_describe_params(object, &params, amxd_dm_access_private);
-    ht_params = amxc_var_constcast(amxc_htable_t, &params);
+    amxd_object_get_params_with_attr(object, &params, attributes, amxd_dm_access_private);
 
-    amxc_htable_for_each(it, ht_params) {
-        amxc_var_t* param = amxc_var_from_htable_it(it);
-        amxc_var_t* attrs = GET_ARG(param, "attributes");
-        const char* name = PARAM_NAME(param);
-        amxc_var_t* value = PARAM_VALUE(param);
-        const amxc_llist_t* flags = PARAM_FLAGS(param);
-        bool is_key_param = GET_BOOL(attrs, "key");
-        bool is_write_once = GET_BOOL(attrs, "write-once");
-        bool is_read_only = GET_BOOL(attrs, "read-only");
-
-        if(!amxo_parser_must_save_param(object, attrs)) {
-            continue;
-        }
-
-        amxo_parser_indent(buffer);
-
-        if(is_write_once && is_read_only) {
-            amxo_parser_write_raw_literal(fd, buffer, "%read-only ");
-        }
-        if(is_key_param) {
-            amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "'");
-        } else {
+    amxc_var_for_each(param, &params) {
+        const char* name = amxc_var_key(param);
+        amxd_param_t* param_def = amxd_object_get_param_def(object, name);
+        if (param_def != NULL) {
+            if (amxd_object_get_type(object) == amxd_object_template && param_def->attr.templ == 0) {
+                continue;
+            } if (amxd_object_get_type(object) == amxd_object_instance && param_def->attr.instance == 0) {
+                continue;
+            }
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
-            retval = amxo_parser_save_value(fd, value, buffer, "");
-            when_true(retval < 0, exit);
-        }
-        if(!amxc_llist_is_empty(flags)) {
-            amxo_parser_save_param_flags(fd, param, buffer);
-        } else {
+            retval = amxo_parser_save_value(fd, param, buffer, "");
+            if (param_def->flags != NULL) {
+                amxo_parser_save_param_flags(fd, param_def->flags, buffer);
+            } else {
+                amxo_parser_write_raw_literal(fd, buffer, ";\n");    
+            }
+        }  else {
+            amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
+            retval = amxo_parser_save_value(fd, param, buffer, "");
             amxo_parser_write_raw_literal(fd, buffer, ";\n");
         }
+        when_true(retval < 0, exit);
     }
 
 exit:
