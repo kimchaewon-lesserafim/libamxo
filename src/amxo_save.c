@@ -457,7 +457,7 @@ static int amxo_parser_save_param_flags(int fd,
     amxc_var_for_each(var_flag, flags) {
         const char* flag = amxc_var_key(var_flag);
         bool is_set = GET_BOOL(var_flag, NULL);
-        if (flag != NULL && is_set) {
+        if((flag != NULL) && is_set) {
             amxo_parser_write_raw(fd, buffer, sep, sep_length);
             amxo_parser_write_raw_literal(fd, buffer, " %");
             amxo_parser_write_raw(fd, buffer, flag, strlen(flag));
@@ -486,20 +486,21 @@ static int amxo_parser_save_params(int fd,
     amxc_var_for_each(param, &params) {
         const char* name = amxc_var_key(param);
         amxd_param_t* param_def = amxd_object_get_param_def(object, name);
-        if (param_def != NULL) {
-            if (amxd_object_get_type(object) == amxd_object_template && param_def->attr.templ == 0) {
+        if(param_def != NULL) {
+            if((amxd_object_get_type(object) == amxd_object_template) && (param_def->attr.templ == 0)) {
                 continue;
-            } if (amxd_object_get_type(object) == amxd_object_instance && param_def->attr.instance == 0) {
+            }
+            if((amxd_object_get_type(object) == amxd_object_instance) && (param_def->attr.instance == 0)) {
                 continue;
             }
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
             retval = amxo_parser_save_value(fd, param, buffer, "");
-            if (param_def->flags != NULL) {
+            if(param_def->flags != NULL) {
                 amxo_parser_save_param_flags(fd, param_def->flags, buffer);
             } else {
-                amxo_parser_write_raw_literal(fd, buffer, ";\n");    
+                amxo_parser_write_raw_literal(fd, buffer, ";\n");
             }
-        }  else {
+        } else {
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
             retval = amxo_parser_save_value(fd, param, buffer, "");
             amxo_parser_write_raw_literal(fd, buffer, ";\n");
