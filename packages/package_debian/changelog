@@ -1,3 +1,9 @@
+libamxo (5.3.0) unstable; urgency=medium
+
+  * Reduce unnecessary formatted writes
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Dec 2024 07:26:02 +0000
+
 libamxo (5.2.0) unstable; urgency=medium
 
   * Clarification: AMX non function key behaviour while doing GSDM.
