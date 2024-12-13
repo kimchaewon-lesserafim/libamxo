@@ -61,27 +61,40 @@
 
 typedef struct _mib_info {
     amxc_htable_it_t hit;
-    char* expression;
+    amxp_expr_t* expression;
     char* file;
 } mib_info_t;
 
-static void amxo_parser_add_mib_info(amxc_htable_t* mibs,
+static bool amxo_parser_add_mib_info(amxc_htable_t* mibs,
                                      const char* name,
                                      const char* expression,
                                      const char* file) {
     mib_info_t* info = NULL;
-    when_true(amxc_htable_contains(mibs, name), exit);
+    amxp_expr_t* expr = NULL;
+    bool success = false;
+
+    when_failed(amxp_expr_new(&expr, expression), exit)
+    if(amxc_htable_contains(mibs, name)) {
+        amxp_expr_delete(&expr);
+        success = true;
+        goto exit;
+    }
 
     info = (mib_info_t*) calloc(1, sizeof(mib_info_t));
     when_null(info, exit);
 
-    info->expression = strdup(expression);
+    info->expression = expr;
     info->file = strdup(file);
 
-    amxc_htable_insert(mibs, name, &info->hit);
+    if(amxc_htable_insert(mibs, name, &info->hit) != 0) {
+        amxo_parser_del_mib_info(NULL, &info->hit);
+        goto exit;
+    }
+
+    success = true;
 
 exit:
-    return;
+    return success;
 }
 
 static FILE* amxo_parser_open_mib_file(char* name,
@@ -110,7 +123,6 @@ static bool amxo_parser_build_mib_info(amxo_parser_t* parser,
     bool retval = true;
     const char* name = NULL;
     const char* expression = NULL;
-    amxp_expr_t expr;
 
     name = basename(ep->d_name);
     expression = name;
@@ -121,15 +133,10 @@ static bool amxo_parser_build_mib_info(amxo_parser_t* parser,
         first_line[ strlen(first_line) - 3 ] = 0;
         expression = first_line + 6;
     }
-    if(amxp_expr_init(&expr, expression) == amxp_expr_status_ok) {
-        amxo_parser_add_mib_info(&parser->mibs,
-                                 name,
-                                 expression,
-                                 amxc_string_get(filename, 0));
-    } else {
-        retval = false;
-    }
-    amxp_expr_clean(&expr);
+    retval = amxo_parser_add_mib_info(&parser->mibs,
+                                      name,
+                                      expression,
+                                      amxc_string_get(filename, 0));
 
     return retval;
 }
@@ -178,7 +185,7 @@ exit:
 void amxo_parser_del_mib_info(UNUSED const char* key,
                               amxc_htable_it_t* it) {
     mib_info_t* info = amxc_htable_it_get_data(it, mib_info_t, hit);
-    free(info->expression);
+    amxp_expr_delete(&info->expression);
     free(info->file);
     free(info);
 }
@@ -324,14 +331,11 @@ int amxo_parser_add_mibs(amxo_parser_t* parser,
     amxc_htable_for_each(it, (&parser->mibs)) {
         const char* mib_name = amxc_htable_it_get_key(it);
         mib_info_t* info = amxc_htable_it_get_data(it, mib_info_t, hit);
-        amxp_expr_t expr;
-        amxp_expr_init(&expr, info->expression);
-        if(fn(object, &expr)) {
+        if(fn(object, info->expression)) {
             if(amxo_parser_apply_mib(parser, object, mib_name) == 0) {
                 retval++;
             }
         }
-        amxp_expr_clean(&expr);
     }
 
 exit:
@@ -350,17 +354,14 @@ int amxo_parser_remove_mibs(amxo_parser_t* parser,
     amxc_htable_for_each(it, (&parser->mibs)) {
         const char* mib_name = amxc_htable_it_get_key(it);
         mib_info_t* info = amxc_htable_it_get_data(it, mib_info_t, hit);
-        amxp_expr_t expr;
         if(!amxd_object_has_mib(object, mib_name)) {
             continue;
         }
-        amxp_expr_init(&expr, info->expression);
-        if(!fn(object, &expr)) {
+        if(!fn(object, info->expression)) {
             if(amxd_object_remove_mib(object, mib_name) == amxd_status_ok) {
                 retval++;
             }
         }
-        amxp_expr_clean(&expr);
     }
 
 exit:
@@ -379,9 +380,7 @@ int amxo_parser_apply_mibs(amxo_parser_t* parser,
     amxc_htable_for_each(it, (&parser->mibs)) {
         const char* mib_name = amxc_htable_it_get_key(it);
         mib_info_t* info = amxc_htable_it_get_data(it, mib_info_t, hit);
-        amxp_expr_t expr;
-        amxp_expr_init(&expr, info->expression);
-        if(fn(object, &expr)) {
+        if(fn(object, info->expression)) {
             if(amxo_parser_apply_mib(parser, object, mib_name) == 0) {
                 retval++;
             }
@@ -390,7 +389,6 @@ int amxo_parser_apply_mibs(amxo_parser_t* parser,
                 retval++;
             }
         }
-        amxp_expr_clean(&expr);
     }
 
 exit:
