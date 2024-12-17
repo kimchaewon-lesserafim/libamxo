@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.3.1 - 2024-12-17(11:05:14 +0000)
+
+### Other
+
+- Cache parsed mib expressions
+
 ## Release v5.3.0 - 2024-12-11(07:26:01 +0000)
 
 ### Other

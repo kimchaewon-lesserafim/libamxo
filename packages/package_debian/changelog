@@ -1,3 +1,9 @@
+libamxo (5.3.1) unstable; urgency=medium
+
+  * Cache parsed mib expressions
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 17 Dec 2024 11:05:15 +0000
+
 libamxo (5.3.0) unstable; urgency=medium
 
   * Reduce unnecessary formatted writes
