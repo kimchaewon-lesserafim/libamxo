@@ -493,6 +493,7 @@ static int amxo_parser_save_params(int fd,
             if((amxd_object_get_type(object) == amxd_object_instance) && (param_def->attr.instance == 0)) {
                 continue;
             }
+            amxo_parser_indent(buffer);
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
             retval = amxo_parser_save_value(fd, param, buffer, "");
             if(param_def->flags != NULL) {
@@ -501,6 +502,7 @@ static int amxo_parser_save_params(int fd,
                 amxo_parser_write_raw_literal(fd, buffer, ";\n");
             }
         } else {
+            amxo_parser_indent(buffer);
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
             retval = amxo_parser_save_value(fd, param, buffer, "");
             amxo_parser_write_raw_literal(fd, buffer, ";\n");

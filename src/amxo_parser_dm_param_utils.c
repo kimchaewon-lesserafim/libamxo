@@ -277,16 +277,8 @@ bool amxo_parser_set_param_attrs(amxo_parser_t* pctx, uint64_t attr, bool enable
     bool retval = true;
     int64_t pattrs = amxo_attr_2_param_attr(attr);
 
-    if(enable) {
-        pattrs |= amxd_param_get_attrs(pctx->param);
-    } else {
-        pattrs = amxd_param_get_attrs(pctx->param) & ~pattrs;
-    }
-    //when_false(amxo_parser_check_param_attrs(pctx, pattrs, pctx->param->name), exit);
-
     amxd_param_set_attrs(pctx->param, pattrs, enable);
 
-//exit:
     return retval;
 }
 
