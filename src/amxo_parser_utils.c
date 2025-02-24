@@ -243,13 +243,18 @@ amxo_action_t amxo_parser_get_action_id(amxo_parser_t* pctx,
 
 void amxo_parser_print(amxo_parser_t* pctx, const char* text) {
     amxc_string_t print_txt;
+    uint32_t changes = 0;
 
     amxc_string_init(&print_txt, 0);
+    amxc_string_set(&print_txt, text);
 
-    if(amxc_string_set_resolved(&print_txt, text, &pctx->config) > 0) {
-        text = amxc_string_get(&print_txt, 0);
-    }
+    do {
+        changes = 0;
+        changes += amxc_string_resolve_env(&print_txt);
+        changes += amxc_string_resolve_var(&print_txt, &pctx->config);
+    } while(changes > 0);
 
+    text = amxc_string_get(&print_txt, 0);
     printf("%s (%s@%d)\n", text, pctx->file, pctx->line);
 
     amxc_string_clean(&print_txt);
