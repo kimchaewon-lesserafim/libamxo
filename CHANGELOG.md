@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.3.3 - 2025-02-24(21:57:09 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- - Too many escape characters are stripped from strings
+
 ## Release v5.3.2 - 2025-01-06(11:45:56 +0000)
 
 ### Other
