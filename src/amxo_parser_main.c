@@ -473,6 +473,40 @@ exit:
     return retval;
 }
 
+uint32_t amxo_parser_update_config(amxo_parser_t* pctx,
+                                   const char* config_path,
+                                   amxc_var_t* data,
+                                   uint32_t assig_op,
+                                   bool global) {
+    amxc_var_t* stored_data = NULL;
+    uint32_t retval = 0;
+    amxc_string_t* res_name = NULL;
+    amxc_string_new(&res_name, 0);
+
+    if(amxc_string_set_resolved(res_name, config_path, &pctx->config) > 0) {
+        config_path = amxc_string_get(res_name, 0);
+    } else if(global) {
+        amxc_string_set(res_name, config_path);
+    }
+
+    switch(assig_op) {
+    case 0:         // ASSIGN '='
+        retval = amxo_parser_set_config(pctx, config_path, data);
+        break;
+    case 1:         // ADD ASSIGN '+=
+        retval = amxo_parser_add_config(pctx, config_path, data);
+        break;
+    }
+    stored_data = amxc_var_get_path(&pctx->config, config_path, AMXC_VAR_FLAG_DEFAULT);
+    amxo_hooks_set_config(pctx, config_path, stored_data);
+    if(global) {
+        amxc_llist_append(&pctx->global_config, &res_name->it);
+    } else {
+        amxc_string_delete(&res_name);
+    }
+    return retval;
+}
+
 int amxo_parser_add_entry_point(amxo_parser_t* parser,
                                 amxo_entry_point_t fn) {
     int retval = -1;

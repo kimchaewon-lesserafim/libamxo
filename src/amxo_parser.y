@@ -284,50 +284,20 @@ config_options
 
 config_option
   : path ASSIGN data ';' {
-      amxc_var_t* data = NULL;
       $1.txt[$1.length] = 0;
-      switch($2) {
-        case 0: // ASSIGN '='
-          YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $1.txt, $3) != 0,
-                          $1.txt,
-                          amxc_var_delete(&$3);
-                          );
-        break;
-        case 1: // ADD ASSIGN '+='
-          YY_CHECK_ACTION(amxo_parser_add_config(parser_ctx, $1.txt, $3) != 0,
-                          $1.txt,
-                          amxc_var_delete(&$3);
-                          );
-        break;
-      }
-      data = amxc_var_get_path(&parser_ctx->config, $1.txt, AMXC_VAR_FLAG_DEFAULT);
-      amxo_hooks_set_config(parser_ctx, $1.txt, data);
+      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $1.txt, $3, $2, false) != 0,
+                                                $1.txt,
+                                                amxc_var_delete(&$3);
+                                                );
       amxc_var_delete(&$3);
       $$ = 0;
     }
   | GLOBAL path ASSIGN data ';' {
-      amxc_var_t* data = NULL;
-      amxc_string_t *name = NULL;
       $2.txt[$2.length] = 0;
-      switch($3) {
-        case 0: // ASSIGN '='
-          YY_CHECK_ACTION(amxo_parser_set_config(parser_ctx, $2.txt, $4) != 0,
-                          $2.txt,
-                          amxc_var_delete(&$4);
-                          );
-        break;
-        case 1: // ADD ASSIGN '+='
-          YY_CHECK_ACTION(amxo_parser_add_config(parser_ctx, $2.txt, $4) != 0,
-                          $2.txt,
-                          amxc_var_delete(&$4);
-                          );
-        break;
-      }
-      amxc_string_new(&name, 0);
-      amxc_string_append(name, $2.txt, $2.length);
-      amxc_llist_append(&parser_ctx->global_config, &name->it);
-      data = amxc_var_get_path(&parser_ctx->config, $2.txt, AMXC_VAR_FLAG_DEFAULT);
-      amxo_hooks_set_config(parser_ctx, $2.txt, data);
+      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $2.txt, $4, $3, true) != 0,
+                                                $2.txt,
+                                                amxc_var_delete(&$4);
+                                                );
       amxc_var_delete(&$4);
       $$ = 0;
     }
@@ -1224,11 +1194,18 @@ data_options
 
 data_option
   : path ASSIGN value {
+      amxc_string_t txt;
       $1.txt[$1.length] = 0;
+      amxc_string_init(&txt, $1.length + 1);
+      amxc_string_append(&txt, $1.txt, $1.length);
+      amxo_parser_resolve_value(parser_ctx, &txt);
+
       amxc_var_new(&$$);
       YY_CHECK($2 != 0, "Invalid assign");
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
-      amxc_var_set_key($$, $1.txt, $3, AMXC_VAR_FLAG_DEFAULT);
+      amxc_var_set_key($$, amxc_string_get(&txt, 0), $3, AMXC_VAR_FLAG_DEFAULT);
+
+      amxc_string_clean(&txt);
     }
   ;
 
