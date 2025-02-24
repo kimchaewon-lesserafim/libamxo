@@ -1,3 +1,9 @@
+libamxo (5.4.0) unstable; urgency=medium
+
+  * - [libamxo] Parser does not take into consideration a variable call
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Feb 2025 22:01:48 +0000
+
 libamxo (5.3.3) unstable; urgency=medium
 
   * adapt synt to prpl-foundation

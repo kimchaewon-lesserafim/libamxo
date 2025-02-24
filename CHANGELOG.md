@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.0 - 2025-02-24(22:01:47 +0000)
+
+### Other
+
+- - [libamxo] Parser does not take into consideration a variable call
+
 ## Release v5.3.3 - 2025-02-24(21:57:09 +0000)
 
 ### Other
