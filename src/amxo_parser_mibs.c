@@ -275,7 +275,6 @@ int amxo_parser_load_mib(amxo_parser_t* parser,
                          amxd_dm_t* dm,
                          const char* mib_name) {
     int retval = -1;
-    amxd_status_t status = amxd_status_ok;
     amxd_object_t* mib = NULL;
 
     when_null(parser, exit);
@@ -290,7 +289,7 @@ int amxo_parser_load_mib(amxo_parser_t* parser,
         when_true(retval != 0, exit);
     }
 
-    retval = status == amxd_status_ok ? 0 : -1;
+    retval = 0;
 
 exit:
     return retval;
