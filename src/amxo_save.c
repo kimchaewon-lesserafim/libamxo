@@ -92,16 +92,39 @@ static int amxo_parser_save_value(int fd,
 static int amxo_parser_write(int fd, const char* buf, size_t bytes) {
     int retval = 0;
     size_t length = 0;
-    ssize_t written = 0;
-    while(length != bytes) {
-        written = write(fd, buf + length, bytes - length);
+    ssize_t written;
+
+    // Ensure bytes is within a reasonable limit to prevent overflow risks
+    if(bytes > SSIZE_MAX) {
+        retval = -EINVAL;  // Invalid argument
+        goto exit;
+    }
+
+    while(length < bytes) {
+        size_t chunk_size = bytes - length;
+
+        written = write(fd, buf + length, chunk_size);
+
         if(written < 0) {
-            retval = errno;
+            if(errno == EINTR) {
+                continue;    // Retry if interrupted
+            }
+            retval = -errno; // Return negative error code
             break;
         }
+        if(written == 0) {
+            retval = -EIO; // Unexpected end of write
+            break;
+        }
+        if((size_t) written > chunk_size) { // Safety check
+            retval = -EINVAL;
+            break;
+        }
+
         length += written;
     }
 
+exit:
     return retval;
 }
 
