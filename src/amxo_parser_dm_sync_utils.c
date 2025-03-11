@@ -180,11 +180,9 @@ int amxo_parser_sync_update_flags(int direction) {
     return direction;
 }
 
-void amxo_parser_del_sync_data(amxc_llist_it_t* it) {
-    amxo_sync_data_t* data = amxc_container_of(it, amxo_sync_data_t, it);
-    when_null(data, exit);
-
-    amxc_llist_it_take(it);
+static void amxo_parser_del_sync_data_impl(amxo_sync_data_t** sync_data) {
+    amxo_sync_data_t* data = *sync_data;
+    amxc_llist_it_take(&data->it);
     amxc_htable_it_clean(&data->hit, NULL);
 
     when_null(data->entry, exit);
@@ -204,7 +202,17 @@ void amxo_parser_del_sync_data(amxc_llist_it_t* it) {
     }
 
 exit:
+    *sync_data = NULL;
     free(data);
+}
+
+void amxo_parser_del_sync_data(amxc_llist_it_t* it) {
+    amxo_sync_data_t* data = amxc_container_of(it, amxo_sync_data_t, it);
+    when_null(data, exit);
+    amxo_parser_del_sync_data_impl(&data);
+
+exit:
+    return;
 }
 
 void amxo_parser_pop_sync_item(amxo_parser_t* pctx) {
@@ -274,7 +282,7 @@ int amxo_parser_push_sync_ctx(amxo_parser_t* pctx,
 exit:
     if(status != 0) {
         if(data != NULL) {
-            amxo_parser_del_sync_data(&data->it);
+            amxo_parser_del_sync_data_impl(&data);
         }
     }
     amxc_string_clean(&res_path_a);
@@ -310,7 +318,7 @@ int amxo_parser_push_sync_template(amxo_parser_t* pctx,
 exit:
     if(status != 0) {
         if(data != NULL) {
-            amxo_parser_del_sync_data(&data->it);
+            amxo_parser_del_sync_data_impl(&data);
         }
     }
     amxd_path_clean(&path);
