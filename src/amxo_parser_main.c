@@ -118,7 +118,7 @@ ssize_t amxo_parser_fd_reader(amxo_parser_t* parser, char* buf, size_t max_size)
         offset++;
     }
     if(result - offset > 0) {
-        if(lseek(parser->fd, -offset, SEEK_CUR) == 1) {
+        if(lseek(parser->fd, -offset, SEEK_CUR) == -1) {
             printf("Read failed (lseek error %d)\n", errno);
             result = -1;
             goto exit;
