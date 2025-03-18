@@ -326,6 +326,9 @@ PRIVATE
 int amxo_parser_add_config(amxo_parser_t* parser, const char* path, amxc_var_t* value);
 
 PRIVATE
+uint32_t amxo_parser_update_config(amxo_parser_t* pctx, const char* config_path, amxc_var_t* data, uint32_t assign_op, bool global);
+
+PRIVATE
 void amxo_parser_resolve_value(amxo_parser_t* pctx, amxc_string_t* value);
 
 PRIVATE
