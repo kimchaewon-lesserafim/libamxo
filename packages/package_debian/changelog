@@ -1,3 +1,9 @@
+libamxo (5.4.8) unstable; urgency=medium
+
+  * build hosttools in openwrt environment iso distillery
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Mar 2025 07:17:56 +0000
+
 libamxo (5.4.7) unstable; urgency=medium
 
 
