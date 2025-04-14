@@ -103,6 +103,7 @@ static FILE* amxo_parser_open_mib_file(char* name,
     ssize_t read = 0;
     size_t len = 0;
     FILE* odlfile = fopen(amxc_string_get(filename, 0), "r");
+    when_null(odlfile, exit);
 
     name[strlen(name) - 4] = 0;
     read = getline(first_line, &len, odlfile);
@@ -113,6 +114,7 @@ static FILE* amxo_parser_open_mib_file(char* name,
         odlfile = NULL;
     }
 
+exit:
     return odlfile;
 }
 
