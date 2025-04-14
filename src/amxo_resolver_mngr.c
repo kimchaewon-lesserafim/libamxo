@@ -111,9 +111,15 @@ void amxo_parser_clean_resolvers(amxo_parser_t* parser) {
         const char* key = amxc_htable_it_get_key(hit_data);
         amxo_resolver_t* resolver = NULL;
         hit_resolver = amxc_htable_get(&resolvers, key);
-        resolver = amxc_htable_it_get_data(hit_resolver, amxo_resolver_t, hit);
-        if(resolver->clean != NULL) {
-            resolver->clean(parser, resolver->priv);
+        if(hit_resolver != NULL) {
+            resolver = amxc_htable_it_get_data(hit_resolver, amxo_resolver_t, hit);
+            if(resolver->clean != NULL) {
+                resolver->clean(parser, resolver->priv);
+            } else {
+                amxo_parser_remove_resolver_data(parser, key);
+            }
+        } else {
+            amxo_parser_remove_resolver_data(parser, key);
         }
         hit_data = amxc_htable_get_first(parser->resolvers);
     }
