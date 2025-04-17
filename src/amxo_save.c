@@ -331,7 +331,7 @@ static int amxo_parser_save_value(int fd,
         break;
     case AMXC_VAR_ID_TIMESTAMP:
         txt = amxc_var_dyncast(cstring_t, value);
-        amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", txt, "\"");
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, "\"", txt == NULL ? "" : txt, "\"");
         amxo_parser_write_raw(fd, buffer, termination, strlen(termination));
         free(txt);
         break;
