@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.9 - 2025-04-17(21:01:44 +0000)
+
+### Other
+
+- crash of DHCPv4-Manager
+
 ## Release v5.4.8 - 2025-03-28(07:17:56 +0000)
 
 ### Other

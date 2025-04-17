@@ -1,3 +1,9 @@
+libamxo (5.4.9) unstable; urgency=medium
+
+  * crash of DHCPv4-Manager
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Apr 2025 21:01:44 +0000
+
 libamxo (5.4.8) unstable; urgency=medium
 
   * build hosttools in openwrt environment iso distillery
