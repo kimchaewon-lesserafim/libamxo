@@ -58,14 +58,6 @@
 
 #include "amxo_parser_priv.h"
 
-#define PARAM_ATTR_KEY(param) amxc_var_dyncast(bool, GET_ARG(GET_ARG(param, "attributes"), "key"))
-
-#define PARAM_NAME(param) amxc_var_constcast(cstring_t, GET_ARG(param, "name"))
-
-#define PARAM_FLAGS(param) amxc_var_constcast(amxc_llist_t, GET_ARG(param, "flags"))
-
-#define PARAM_VALUE(param) GET_ARG(param, "value")
-
 /** Writes a string literal to the buffer or file.
  *
  * Only safe for writing in-line string literals to the buffer.
@@ -399,7 +391,8 @@ static int amxo_parser_instance_header(int fd,
                                        amxd_object_t* object,
                                        amxc_string_t* buffer) {
     int retval = 0;
-    amxc_var_t params;
+    amxc_var_t key_params;
+    amxc_var_t unique_params;
     const char* inst_name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
 
     amxo_parser_indent(buffer);
@@ -408,9 +401,20 @@ static int amxo_parser_instance_header(int fd,
         amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", inst_name, "'");
     }
 
-    amxc_var_init(&params);
-    amxd_object_get_params_with_attr(object, &params, SET_BIT(amxd_pattr_key), amxd_dm_access_private);
-    amxc_var_for_each(param, &params) {
+    amxc_var_init(&key_params);
+    amxc_var_init(&unique_params);
+    amxd_object_get_params_with_attr(object, &key_params, SET_BIT(amxd_pattr_key), amxd_dm_access_private);
+    amxd_object_get_params_with_attr(object, &unique_params, SET_BIT(amxd_pattr_unique), amxd_dm_access_private);
+    amxc_var_for_each(param, &key_params) {
+        amxc_var_t* unique_param = NULL;
+        const char* name = amxc_var_key(param);
+        amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", name, "' = ");
+        retval = amxo_parser_save_value(fd, param, buffer, "");
+        when_true(retval < 0, exit);
+        unique_param = GET_ARG(&unique_params, name);
+        amxc_var_delete(&unique_param);
+    }
+    amxc_var_for_each(param, &unique_params) {
         const char* name = amxc_var_key(param);
         amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", name, "' = ");
         retval = amxo_parser_save_value(fd, param, buffer, "");
@@ -419,7 +423,8 @@ static int amxo_parser_instance_header(int fd,
     amxo_parser_write_raw_literal(fd, buffer, ") {\n");
 
 exit:
-    amxc_var_clean(&params);
+    amxc_var_clean(&key_params);
+    amxc_var_clean(&unique_params);
     return retval;
 }
 
