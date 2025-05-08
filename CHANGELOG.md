@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.10 - 2025-05-08(10:19:33 +0000)
+
+### Other
+
+- - [libamxd]When creating a new instance unique values are not taken into account to validate the new instance
+
 ## Release v5.4.9 - 2025-04-17(21:01:44 +0000)
 
 ### Other
