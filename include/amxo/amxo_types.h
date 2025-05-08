@@ -73,7 +73,7 @@ typedef void (* amxo_fn_ptr_t)(void);
 /**
    @ingroup amxo_resolver
    @brief
-   Function ponter caster macro.
+   Function pointer caster macro.
 
    @param x C function pointer
  */

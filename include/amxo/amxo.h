@@ -85,7 +85,7 @@ extern "C"
    Ambiorix ODL parser API
 
    Defining a data model pure in code is not a pleasant job and very
-   repititive. Using an ODL file makes this job a lot easier.
+   repetitive. Using an ODL file makes this job a lot easier.
 
    The odl parser will read the file and create the data model as described
    in that file. The parser can resolve data model function using function
@@ -280,7 +280,7 @@ void amxo_parser_delete(amxo_parser_t** parser);
     On success 0 is returned, 1 on failure.
     When parsing failed, more information about the reason can be found in the
     status field or message field. Use @ref amxo_parser_get_status and
-    @ref amxo_parser_get_message respectivily.
+    @ref amxo_parser_get_message respectively.
  */
 int amxo_parser_parse_fd(amxo_parser_t* parser,
                          int fd,
@@ -300,7 +300,7 @@ int amxo_parser_parse_fd(amxo_parser_t* parser,
    This function changes the current working directory while parsing
    the odl file. During the parsing process the current working directory
    is set to the odl's file directory. The current working directory is
-   reset to the orignal when parsing is done (success or failure). All include
+   reset to the original when parsing is done (success or failure). All include
    files (without path) are always searched in the current working directory
 
    If this behaviour is unwanted, use @ref amxo_parser_parse_fd instead.
@@ -328,7 +328,7 @@ int amxo_parser_parse_fd(amxo_parser_t* parser,
     On success 0 is returned, 1 on failure.
     When parsing failed, more information about the reason can be found in the
     status field or message field. Use @ref amxo_parser_get_status and
-    @ref amxo_parser_get_message respectivily.
+    @ref amxo_parser_get_message respectively.
  */
 int amxo_parser_parse_file(amxo_parser_t* parser,
                            const char* file_path,
@@ -368,7 +368,7 @@ int amxo_parser_parse_file(amxo_parser_t* parser,
     On success 0 is returned, 1 on failure.
     When parsing failed, more information about the reason can be found in the
     status field or message field. Use @ref amxo_parser_get_status and
-    @ref amxo_parser_get_message respectivily.
+    @ref amxo_parser_get_message respectively.
  */
 int amxo_parser_parse_string(amxo_parser_t* parser,
                              const char* text,
@@ -472,7 +472,7 @@ const char* amxo_parser_get_message(amxo_parser_t* parser) {
    function will return the string "<unknown>".
 
    When parsing fails it will return the top level file name, and not the file
-   name where the error occured, in case of included odl files.
+   name where the error occurred, in case of included odl files.
 
    @param parser the odl parser instance
 
@@ -556,7 +556,7 @@ int amxo_parser_add_entry_point(amxo_parser_t* parser,
    If one of the entry points returns a failure (not 0), the other entry points
    are still called.
 
-   If all entry points are executed successfull and post-include files are available
+   If all entry points are executed successful and post-include files are available
    these will be loaded as well.
 
    @param parser the odl parser instance
@@ -565,8 +565,8 @@ int amxo_parser_add_entry_point(amxo_parser_t* parser,
 
    @return
    Returns 0 when success.
-   A possitive number indicates the number of failed entry points.
-   A negative number indicates failre on the parser side.
+   A positive number indicates the number of failed entry points.
+   A negative number indicates failure on the parser side.
  */
 int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
                                     amxd_dm_t* dm,
@@ -598,7 +598,7 @@ int amxo_parser_invoke_entry_points(amxo_parser_t* parser,
 
    @return
    Returns 0 when success.
-   A possitive number indicates the number of failed entry points.
+   A positive number indicates the number of failed entry points.
    A negative number indicates failure on the parser side.
  */
 int amxo_parser_rinvoke_entry_points(amxo_parser_t* parser,
@@ -723,7 +723,7 @@ amxc_var_t* amxo_parser_get_config(amxo_parser_t* parser,
    Configuration options change the behaviour of the parser, resolvers or the
    application itself
 
-   If the configuration option does not exists, it is added and intialized to
+   If the configuration option does not exists, it is added and initialized to
    a "null" variant.
 
    @param parser the odl parser instance
