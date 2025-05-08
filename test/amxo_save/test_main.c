@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_save_takes_rw_data_path_into_account),
         cmocka_unit_test(test_save_can_change_buffer_size),
         cmocka_unit_test(test_can_save_load_parameter_values_with_special_characters),
+        cmocka_unit_test(test_unique_values_must_be_saved_in_instance_header),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

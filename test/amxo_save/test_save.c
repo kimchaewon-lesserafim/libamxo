@@ -630,3 +630,21 @@ void test_can_save_load_parameter_values_with_special_characters(UNUSED void** s
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
 }
+
+void test_unique_values_must_be_saved_in_instance_header(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, "test_unique_values.odl", amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_save_object(&parser, "test_save.odl", amxd_dm_get_root(&dm), false), 0);
+    amxd_dm_clean(&dm);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, "test_unique_values.odl", amxd_dm_get_root(&dm)), 0);
+
+    unlink("test_save.odl");
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+}
