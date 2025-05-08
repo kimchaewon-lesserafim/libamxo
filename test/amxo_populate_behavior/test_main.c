@@ -69,6 +69,9 @@ int main(void) {
         cmocka_unit_test(test_duplicate_instance_can_update),
         cmocka_unit_test(test_duplicate_instance_with_keys_can_update),
         cmocka_unit_test(test_transactions_with_two_keys),
+        cmocka_unit_test(test_add_two_instances_with_same_unique_values_fails),
+        cmocka_unit_test(test_add_two_instances_with_unique_values_set_in_body_fails),
+        cmocka_unit_test(test_add_two_instances_with_unique_values_set_in_header_succeeds),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

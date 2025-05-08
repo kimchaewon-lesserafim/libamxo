@@ -293,7 +293,6 @@ void test_duplicate_instance_with_keys_can_update(UNUSED void** state) {
     amxo_parser_clean(&parser);
 }
 
-
 void test_transactions_with_two_keys(UNUSED void** state) {
     amxd_dm_t dm;
     amxo_parser_t parser;
@@ -343,6 +342,92 @@ void test_transactions_with_two_keys(UNUSED void** state) {
 
     object = amxd_object_findf(templ, "[Key1 == 1].");
     assert_ptr_not_equal(object, NULL);
+
+    amxd_dm_clean(&dm);
+    amxo_parser_clean(&parser);
+}
+
+void test_add_two_instances_with_same_unique_values_fails(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    const char* main_odl =
+        "%define {\n"
+        "    object MyObject {\n"
+        "        object MyTemplate[] {\n"
+        "            %unique string Text = \"default\";\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "%populate {\n"
+        "    object MyObject.MyTemplate {\n"
+        "        instance add();\n"
+        "        instance add();\n"
+        "    }\n"
+        "}\n";
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    assert_int_not_equal(amxo_parser_parse_string(&parser, main_odl, amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_duplicate);
+
+    amxd_dm_clean(&dm);
+    amxo_parser_clean(&parser);
+}
+
+void test_add_two_instances_with_unique_values_set_in_body_fails(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    const char* main_odl =
+        "%define {\n"
+        "    object MyObject {\n"
+        "        object MyTemplate[] {\n"
+        "            %unique string Text = \"default\";\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "%populate {\n"
+        "    object MyObject.MyTemplate {\n"
+        "        instance add();\n"
+        "        instance add() {\n"
+        "            parameter Text = \"Hello\";"
+        "        }\n"
+        "    }\n"
+        "}\n";
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    assert_int_not_equal(amxo_parser_parse_string(&parser, main_odl, amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_duplicate);
+
+    amxd_dm_clean(&dm);
+    amxo_parser_clean(&parser);
+}
+
+void test_add_two_instances_with_unique_values_set_in_header_succeeds(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    const char* main_odl =
+        "%define {\n"
+        "    object MyObject {\n"
+        "        object MyTemplate[] {\n"
+        "            %unique string Text = \"default\";\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "%populate {\n"
+        "    object MyObject.MyTemplate {\n"
+        "        instance add();\n"
+        "        instance add(Text = \"Hello\");\n"
+        "    }\n"
+        "}\n";
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    assert_int_equal(amxo_parser_parse_string(&parser, main_odl, amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_get_status(&parser), amxd_status_ok);
 
     amxd_dm_clean(&dm);
     amxo_parser_clean(&parser);
