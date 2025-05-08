@@ -1,0 +1,6 @@
+%populate {
+    object MyRootObject.TemplateObject {
+        instance add(0);
+        instance add(0, Text = "Hello");
+    }
+}
