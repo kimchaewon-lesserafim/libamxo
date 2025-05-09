@@ -1,3 +1,9 @@
+libamxo (5.4.11) unstable; urgency=medium
+
+  * - [amx] Fix typos in the documentation
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 May 2025 09:44:44 +0000
+
 libamxo (5.4.10) unstable; urgency=medium
 
   * - [libamxd]When creating a new instance unique values are not taken into account to validate the new instance
