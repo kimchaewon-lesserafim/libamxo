@@ -798,20 +798,17 @@ event_param
 
 event_subscribe
   : ON EVENT text_or_regexp event_func ';' {
-      int retval = amxo_parser_subscribe_object(parser_ctx,
-                                                $3.txt, $3.is_regexp,
-                                                NULL);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      int retval = amxo_parser_subscribe_object(parser_ctx, $3.txt, $3.is_regexp, NULL);
+      free($3.txt);
+      YY_CHECK(retval < 0, "");
+      YY_WARNING(retval > 0, "");
     }
   | ON EVENT text_or_regexp event_func filter ';' {
       int retval = 0;
-      $5.txt[$5.length] = 0;
-      retval = amxo_parser_subscribe_object(parser_ctx,
-                                            $3.txt, $3.is_regexp,
-                                            $5.txt);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      retval = amxo_parser_subscribe_object(parser_ctx, $3.txt, $3.is_regexp, $5.txt);
+      free($3.txt);
+      YY_CHECK(retval < 0,"");
+      YY_WARNING(retval > 0, "");
     }
   ;
 
@@ -908,39 +905,36 @@ sync_param_body
 
 event_populate
   : ON EVENT text_or_regexp event_func ';' {
-      int retval = amxo_parser_subscribe(parser_ctx, 
-                                         $3.txt, $3.is_regexp, 
-                                         NULL);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      int retval = amxo_parser_subscribe(parser_ctx, $3.txt, $3.is_regexp, NULL);
+      free($3.txt);
+      YY_CHECK(retval < 0, "");
+      YY_WARNING(retval > 0, "");
     }
   | ON EVENT text_or_regexp OF text_or_regexp event_func';' {
-      int retval = amxo_parser_subscribe_path(parser_ctx,
-                                              $3.txt, $3.is_regexp,
-                                              $5.txt, $5.is_regexp);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      int retval = amxo_parser_subscribe_path(parser_ctx, $3.txt, $3.is_regexp, $5.txt, $5.is_regexp);
+      free($3.txt);
+      free($5.txt);
+      YY_CHECK(retval < 0, "");
+      YY_WARNING(retval > 0, "");
     }
   | ON EVENT text_or_regexp event_func filter';' {
       int retval = 0;
-      $5.txt[$5.length] = 0;
-      retval = amxo_parser_subscribe(parser_ctx, 
-                                     $3.txt, $3.is_regexp,
-                                     $5.txt);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      retval = amxo_parser_subscribe(parser_ctx, $3.txt, $3.is_regexp, $5.txt);
+      free($3.txt);
+      YY_CHECK(retval < 0, "");
+      YY_WARNING(retval > 0, "");
     }
   ;
 
 text_or_regexp
   : TEXT {
       $1.txt[$1.length] = 0;
-      $$.txt = $1.txt;
+      $$.txt = strdup($1.txt);
       $$.is_regexp = false;  
     }
   | REGEXP '(' TEXT ')' {
       $3.txt[$3.length] = 0;
-      $$.txt = $3.txt;
+      $$.txt = strdup($3.txt);
       $$.is_regexp = true;  
     }
   ;
@@ -965,6 +959,7 @@ event_func
 
 filter
   : FILTER TEXT {
+      $2.txt[$2.length] = 0;
       $$ = $2;
     }
   ;
