@@ -1,0 +1,1230 @@
+%define {
+    /**
+    * This object describes the ab speedtest on the device.
+    *
+    * @version 1.0
+    */
+    %read-only object X_AB-COM_PerformanceDiagnostics {
+
+        %persistent string DownloadTransports {
+            default "HTTP,UDP_THROUGHPUT";
+            userflags %usersetting;
+        }
+
+        %persistent string UploadTransports {
+            default "HTTP,UDP_THROUGHPUT";
+            userflags %usersetting;
+        }
+
+        %persistent bool ThroughputTestingEnabled {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent bool EnableNss {
+            default true;
+            userflags %usersetting;
+        }
+
+        %persistent bool PerformDownloadThroughputTest {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent bool PerformUploadThroughputTest {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent string TestServerIPAddress {
+            default "";
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestRequestInterval {  // It is in seconds
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestRequestLimit {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 SpeedTierScaling {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestRequestUDPPort {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestRequestTimeout {   // It is in milliseconds
+            default 60000;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestResultsTCPPort {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent bool EnableTLSProtectedTestResults {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 LowActivityThreshold {    // It is in bit/sec
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 LowActivityWaitTime {    // It is in milliseconds
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 LowActivityWaitExpirationTime {   // It is in seconds
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 LowActivityWaitExpirationCount {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 ClientVersionNumber {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent string RequestedTestProtocol {
+            default "HTTP";
+            userflags %usersetting;
+        }
+
+        %persistent string NDTClientVersion {
+            default "";
+            userflags %usersetting;
+        }
+
+        %persistent string DownstreamSpeedTier {
+            on action validate call check_maximum_length 16;
+            default "";
+            userflags %usersetting;
+        }
+
+        %persistent string UpstreamSpeedTier {
+            on action validate call check_maximum_length 16;
+            default "";
+            userflags %usersetting;
+        }
+
+        %persistent string DeviceSerialNumber {
+            on action validate call check_maximum_length 64;
+            default "";
+            userflags %usersetting;
+        }
+
+        %persistent string LATA_ID {
+            on action validate call check_maximum_length 64;
+            default "LATA_ID";
+            userflags %usersetting;
+        }
+
+        %persistent string GWR_ID {
+            on action validate call check_maximum_length 64;
+            default "GWR_ID";
+            userflags %usersetting;
+        }
+
+        %persistent string OLT_ID {
+            on action validate call check_maximum_length 64;
+            default "OLT_ID";
+            userflags %usersetting;
+        }
+
+        %persistent string ONT_ID {
+            on action validate call check_maximum_length 64;
+            default "ONT_ID";
+            userflags %usersetting;
+        }
+
+        %persistent bool DebugLogsEnabled {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent bool EnableVmiTestClient=false;
+
+        %protected bool DumpNssStats = false;
+
+        %persistent string MaxIPUpload;
+
+        %persistent string MaxIPDownload;
+
+        %persistent bool OffloadTCPEnable {
+            default false;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 OffloadTCPWindow {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %read-only object Trigger {
+
+            %persistent string SpeedTestType {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string TransactionID {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string SpeedTestDirection {
+                default "UpAndDown";
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadUDPRate {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadUDPRate {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string TestConfigStr {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string SiteID {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string SpeedTestOtherEndPoint {
+                default "Internet";
+                userflags %usersetting;
+            }
+
+            %persistent uint32 SpeedTestMaxDuration {
+                default 60;
+                userflags %usersetting;
+            }
+
+            %persistent string OoklaServerID {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string TestUtilityStringOokla {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string TestUtilityStringVMI {
+                default "";
+                userflags %usersetting;
+            }
+
+            %read-only string TestResponse;
+
+            %read-only int32 TestProgress;
+
+            %read-only string DownloadSpeed;
+
+            %read-only string UploadSpeed;
+
+            %read-only string Latency;
+
+            %read-only string PacketLossRate;
+
+            %read-only string Jitter;
+
+            %persistent string DownloadLatencyIQM {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadLatencyLow {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadLatencyHigh {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadLatencyJitter {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadLatencyIQM {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadLatencyLow {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadLatencyHigh {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadLatencyJitter {
+                default "";
+                userflags %usersetting;
+            }
+
+        }
+
+        %persistent object DownloadDiagnostics {
+
+            %persistent string DiagnosticsState {
+                default "None";
+                userflags %usersetting;
+            }
+
+            %persistent string Interface = "Device.IP.Interface.3." {
+                on action validate call check_maximum_length 256;
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadURL {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent uint32 DSCP {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent uint8 EthernetPriority = 0 {
+                on action validate call check_maximum 7;
+            }
+
+            %persistent string ServerLatency {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string DownloadBandwidth {
+                default "";
+                userflags %usersetting;
+            }
+
+            %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+            %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+            %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+            %read-only uint64 TestBytesReceived;
+
+            %read-only uint64 TotalBytesReceived;
+
+            %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+            %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+            %read-only uint32 ConcurrentSessions;
+
+            %read-only uint64 TestBytesReceivedUnderFullLoading;
+
+            %read-only uint64 TotalBytesReceivedUnderFullLoading;
+
+            %read-only uint32 TimeBasedTestIncrements;
+
+            %read-only uint64 TotalBytesSent;
+
+            %read-only uint64 TotalBytesSentUnderFullLoading;
+
+            %read-only uint32 TimeBasedTestIncrementsOffset;
+
+            %read-only uint32 DNSResponseTotal;
+
+            %persistent csv_string DownloadTransports = "HTTP,UDP_THROUGHPUT";
+
+            %persistent bool EnablePerConnectionResults = false;
+
+            %persistent uint16 TimeBasedTestMeasurementInterval = 0 {
+                on action validate call check_maximum 999;
+            }
+
+            %persistent uint8 TimeBasedTestMeasurementOffset = 0 {
+                on action validate call check_maximum 255;
+            }
+
+            %persistent uint16 TimeBasedTestDuration = 0 {
+                on action validate call check_maximum 999;
+            }
+
+            %persistent string ProtocolVersion = "Any";
+
+            %read-only string IPAddressUsed {
+                on action validate call check_maximum_length 45;
+            }
+
+            %read-only uint64 PeriodOfFullLoading;
+
+            %persistent uint32 NumberOfConnections = 1 {
+                on action validate call check_minimum 1;
+                on action validate call check_maximum "IPDiagnostics.DownloadDiagnosticMaxConnections";
+            }
+
+            object PerConnectionResult[] {
+
+                counted with PerConnectionResultNumberOfEntries;
+
+                %read-only string ROMTim="0001-01-01T00:00:00Z";
+
+                %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+                %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+                %read-only uint64 TestBytesReceived;
+
+                %read-only uint64 TotalBytesReceived;
+
+                %read-only uint64 TotalBytesSent;
+
+                %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+                %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+                %protected uint64 BytesUnderFullLoading;
+
+            }
+
+            object IncrementalResult[] {
+
+                counted with IncrementalResultNumberOfEntries;
+
+                %read-only uint64 TestBytesReceived;
+
+                %read-only uint64 TotalBytesReceived;
+
+                %read-only uint64 TotalBytesSent;
+
+                %read-only string StartTime="0001-01-01T00:00:00Z";
+
+                %read-only string EndTime="0001-01-01T00:00:00Z";
+
+                %read-only bool IPv4DownloadDiagnosticsSupported;
+
+                %read-only bool IPv6DownloadDiagnosticsSupported;
+            }
+        }
+
+        %read-only object UploadDiagnostics {
+
+            %persistent string DiagnosticsState {
+                default "None";
+                userflags %usersetting;
+            }
+
+            %persistent string Interface = "Device.IP.Interface.3." {
+                on action validate call check_maximum_length 256;
+                userflags %usersetting;
+            }
+
+            %persistent string UploadURL {
+                on action validate call check_maximum_length 256;
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent uint32 DSCP {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent uint32 EthernetPriority  {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent uint32 TestFileLength  {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent string ServerLatency {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string UploadBandwidth {
+                default "";
+                userflags %usersetting;
+            }
+
+            %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+            %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+            %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+            %read-only uint64 TotalBytesSent;
+
+            %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+            %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+            %read-only uint32 ConcurrentSessions;
+
+            %read-only uint64 TestBytesSent;
+
+            %read-only uint64 TestBytesSentUnderFullLoading;
+
+            %read-only uint64 TotalBytesReceived;
+
+            %read-only uint64 TotalBytesReceivedUnderFullLoading;
+
+            %persistent csv_string UploadTransports = "HTTP,UDP_THROUGHPUT";
+
+            %read-only uint64 TotalBytesSentUnderFullLoading;
+
+            %read-only uint32 TimeBasedTestIncrements;
+
+            %read-only uint32 TimeBasedTestIncrementsOffset;
+
+            %persistent uint16 TimeBasedTestDuration = 0 {
+                on action validate call check_maximum 999;
+            }
+
+            %persistent uint16 TimeBasedTestMeasurementInterval = 0 {
+                on action validate call check_maximum 999;
+            }
+
+            %persistent uint8 TimeBasedTestMeasurementOffset = 0 {
+                on action validate call check_maximum 255;
+            }
+
+            %read-only uint64 PeriodOfFullLoading;
+
+            %persistent string ProtocolVersion = "Any";
+
+            %read-only string IPAddressUsed {
+                on action validate call check_maximum_length 45;
+            }
+
+            %persistent bool EnablePerConnectionResults = false;
+
+            %persistent uint32 UploadDiagnosticsMaxConnections = 1;
+
+            %persistent uint32 NumberOfConnections = 1 {
+                on action validate call check_minimum 1;
+                on action validate call check_maximum "IPDiagnostics.UploadDiagnosticMaxConnections";
+            }
+
+            %persistent uint32 UploadDiagnosticsMaxIncrementalsResult = 1;
+
+            object PerConnectionResult[] {
+
+                counted with PerConnectionResultNumberOfEntries;
+
+                %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+                %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+                %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+                %read-only uint64 TestBytesReceived;
+
+                %read-only uint64 TotalBytesReceived;
+
+                %read-only uint64 TotalBytesSent;
+
+                %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+                %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+                %protected uint64 BytesUnderFullLoading;
+
+            }
+
+            object IncrementalResult[] {
+
+                counted with IncrementalResultNumberOfEntries;
+
+                %read-only uint64 TestBytesSent;
+
+                %read-only uint64 TotalBytesReceived;
+
+                %read-only uint64 TotalBytesSent;
+
+                %read-only string StartTime="0001-01-01T00:00:00Z";
+
+                %read-only string EndTime="0001-01-01T00:00:00Z";
+
+                %read-only bool IPv4UploadDiagnosticsSupported;
+
+                %read-only bool IPv6UploadDiagnosticsSupported;
+            }
+        }
+
+        %read-only object NodeSpeedTest {
+
+            %persistent string TestProtocol {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string IpAddress {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent string Interface {
+                default "";
+                userflags %usersetting;
+            }
+
+            %persistent bool ListenMode {
+                default false;
+                userflags %usersetting;
+            }
+
+            %persistent uint32 Port {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent bool Enable {
+                default false;
+                userflags %usersetting;
+            }
+
+            %persistent uint32 TestTimeout {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent uint32 Bitrate {
+                default 0;
+                userflags %usersetting;
+            }
+
+            %persistent string TestResponse {
+                default "None";
+                userflags %usersetting;
+            }
+
+            %read-only object Results {
+                %persistent string DownloadSpeed {
+                    default "";
+                    userflags %usersetting;
+                }
+
+                %persistent string UploadSpeed {
+                    default "";
+                    userflags %usersetting;
+                }
+
+                %persistent uint64 Latency {
+                    default 0;
+                    userflags %usersetting;
+                }
+
+                %read-only object Upload {
+                    %persistent uint64 BytesSent {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 BytesReceived {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 SentBitrate {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 PacketsLost {
+                        default 0;
+                        userflags %usersetting;
+                    }
+                }
+                %read-only object Download {
+                    %persistent uint64 BytesSent {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 BytesReceived {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 ReceivedBitrate {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 PacketsLost {
+                        default 0;
+                        userflags %usersetting;
+                    }
+                }
+            }
+
+            %persistent object ResultsHistory[] {
+
+                counted with ResultsHistoryNumberOfEntries;
+
+                %persistent bool IsExtender {
+                    default false;
+                    userflags %usersetting;
+                }
+
+                %persistent string DownloadMbps {
+                    default "";
+                    userflags %usersetting;
+                }
+
+                %persistent string UploadMbps {
+                    default "";
+                    userflags %usersetting;
+                }
+
+                %persistent uint64 LatencyMs {
+                    default 0;
+                    userflags %usersetting;
+                }
+
+                %persistent string TestTime="0001-01-01T00:00:00" {
+                    userflags %usersetting;
+                }
+            }
+        }
+    }
+
+    %read-only object X_AB-COM_UDPThroughput {
+
+        %persistent uint32 ControlTcpPort {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent string DiagnosticsState {
+            default "None";
+            userflags %usersetting;
+        }
+
+        %persistent uint32 DSCP {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 EthernetPriority {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent string Interface = "Device.IP.Interface.3." {
+            on action validate call check_maximum_length 256;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 PacketSize {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TestDuration {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TimeBasedTestIncrements {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 TxSpeedPerPort {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %persistent uint32 UDPPortList {
+            default 0;
+            userflags %usersetting;
+        }
+
+        %read-only object UdpPort {
+
+            %read-only object Download {
+
+                %read-only object Results {
+
+                    %persistent string BOMTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                      %persistent string EOMTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent string PacketLossRatio {
+                        default "";
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 PacketsLost {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TCPOpenRequestTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TCPOpenResponseTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TestBytesReceivedUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TestBytesSentUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TotalBytesReceivedUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TotalBytesSentUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TxSpeedPerPort {
+                        default "";
+                        userflags %usersetting;
+                    }
+
+                    %persistent string UDPPortList {
+                        default "";
+                        userflags %usersetting;
+                    }
+                }
+            }
+
+            %read-only object Upload {
+
+                %read-only object Results {
+
+                    %persistent string BOMTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                      %persistent string EOMTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent string PacketLossRatio {
+                        default "";
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 PacketsLost {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TCPOpenRequestTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TCPOpenResponseTime="0001-01-01T00:00:00Z" {
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TestBytesReceivedUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TestBytesSentUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TotalBytesReceivedUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent uint64 TotalBytesSentUnderFullLoading {
+                        default 0;
+                        userflags %usersetting;
+                    }
+
+                    %persistent string TxSpeedPerPort {
+                        default "";
+                        userflags %usersetting;
+                    }
+
+                    %persistent string UDPPortList {
+                        default "";
+                        userflags %usersetting;
+                    }
+                }
+            }
+        }
+    }
+}
+
+%populate {
+
+    synchronize 'X_AB-COM_PerformanceDiagnostics.UploadDiagnostics.' <-> 'X_AB-COM_UploadDiagnostics.' {
+        %batch parameter NumberOfConnections <-> NumberOfConnections;
+        %batch parameter BOMTime <-> BOMTime;
+        %batch parameter DSCP <-> DSCP;
+        %batch parameter DiagnosticsState <-> DiagnosticsState;
+        %batch parameter EOMTime <-> EOMTime;
+        %batch parameter EthernetPriority <-> EthernetPriority;
+        %batch parameter EnablePerConnectionResults <-> EnablePerConnectionResults;
+        %batch parameter IPAddressUsed <-> IPAddressUsed;
+        %batch parameter Interface <-> Interface;
+        %batch parameter ProtocolVersion <-> ProtocolVersion;
+        %batch parameter PeriodOfFullLoading <-> PeriodOfFullLoading;
+        %batch parameter ROMTime <-> ROMTime;
+        %batch parameter TCPOpenRequestTime <-> TCPOpenRequestTime;
+        %batch parameter TCPOpenResponseTime <-> TCPOpenResponseTime;
+        %batch parameter TestBytesSent <-> TestBytesSent;
+        %batch parameter TestBytesSentUnderFullLoading <-> TestBytesSentUnderFullLoading;
+        %batch parameter TestFileLength <-> TestFileLength;
+        %batch parameter TimeBasedTestDuration <-> TimeBasedTestDuration;
+        %batch parameter TimeBasedTestMeasurementInterval <-> TimeBasedTestMeasurementInterval;
+        %batch parameter TimeBasedTestMeasurementOffset <-> TimeBasedTestMeasurementOffset;
+        %batch parameter TotalBytesReceived <-> TotalBytesReceived;
+        %batch parameter TotalBytesReceivedUnderFullLoading <-> TotalBytesReceivedUnderFullLoading;
+        %batch parameter TotalBytesSent <-> TotalBytesSent;
+        %batch parameter TotalBytesSentUnderFullLoading <-> TotalBytesSentUnderFullLoading;
+        %batch parameter UploadDiagnosticsMaxConnections <-> UploadDiagnosticsMaxConnections;
+        %batch parameter UploadDiagnosticsMaxIncrementalsResult <-> UploadDiagnosticsMaxIncrementalsResult;
+        %batch parameter UploadTransports <-> UploadTransports;
+        %batch parameter UploadURL <-> UploadURL;
+    }
+
+    synchronize 'X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics.' <-> 'X_AB-COM_DownloadDiagnostics.' {
+        %batch parameter BOMTime <-> BOMTime;
+        %batch parameter DSCP <-> DSCP;
+        %batch parameter DiagnosticsState <-> DiagnosticsState;
+        %batch parameter DownloadTransports <-> DownloadTransports;
+        %batch parameter DownloadURL <-> DownloadURL;
+        %batch parameter EOMTime <-> EOMTime;
+        %batch parameter EnablePerConnectionResults <-> EnablePerConnectionResults;
+        %batch parameter EthernetPriority <-> EthernetPriority;
+        %batch parameter IPAddressUsed <-> IPAddressUsed;
+        %batch parameter Interface <-> Interface;
+        %batch parameter NumberOfConnections <-> NumberOfConnections;
+        %batch parameter PeriodOfFullLoading <-> PeriodOfFullLoading;
+        %batch parameter ProtocolVersion <-> ProtocolVersion;
+        %batch parameter ROMTime <-> ROMTime;
+        %batch parameter TCPOpenRequestTime <-> TCPOpenRequestTime;
+        %batch parameter TCPOpenResponseTime <-> TCPOpenResponseTime;
+        %batch parameter TestBytesReceived <-> TestBytesReceived;
+        %batch parameter TestBytesReceivedUnderFullLoading <-> TestBytesReceivedUnderFullLoading;
+        %batch parameter TimeBasedTestDuration <-> TimeBasedTestDuration;
+        %batch parameter TimeBasedTestMeasurementInterval <-> TimeBasedTestMeasurementInterval;
+        %batch parameter TimeBasedTestMeasurementOffset <-> TimeBasedTestMeasurementOffset;
+        %batch parameter TotalBytesReceived <-> TotalBytesReceived;
+        %batch parameter TotalBytesReceivedUnderFullLoading <-> TotalBytesReceivedUnderFullLoading;
+        %batch parameter TotalBytesSent <-> TotalBytesSent;
+        %batch parameter TestBytesSentUnderFullLoading <-> TestBytesSentUnderFullLoading;
+    }
+
+    synchronize 'X_AB-COM_PerformanceDiagnostics.UploadDiagnostics.' <-> 'X_AB-COM_PerformanceDiagnostics.UploadDiagnostics.' {
+        %batch parameter ConcurrentSessions <-> NumberOfConnections;
+    }
+
+    synchronize 'X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics.' <-> 'X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics.' {
+        %batch parameter ConcurrentSessions <-> NumberOfConnections;
+    }
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.Trigger." && (
+                   (contains("parameters.SpeedTestType")) ||
+                   (contains("parameters.OoklaServerID")) ||
+                   (contains("parameters.TransactionID")) ||
+                   (contains("parameters.TestUtilityStringOokla")) ||
+                   (contains("parameters.TestUtilityStringVMI"))
+                )';
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.Trigger." && (
+                   (contains("parameters.SpeedTestMaxDuration"))
+                )';
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.TestServerIPAddress"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.TestRequestUDPPort"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.TestResultsTCPPort"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.RequestedTestProtocol"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.PerformDownloadThroughputTest"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.DumpNssStats"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.PerformUploadThroughputTest"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && ((contains("parameters.TestRequestLimit")))';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.TestRequestInterval"))
+                )';
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.TestRequestTimeout"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.DownloadTransports"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.UploadTransports"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.MaxIPUpload"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.MaxIPDownload"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics." && (
+                   (contains("parameters.DownloadTransports"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.UploadTransports"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.ThroughputTestingEnabled"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.EnableNss"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.UpstreamSpeedTier"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.DownstreamSpeedTier"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.SpeedTierScaling"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.LATA_ID"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics." && (
+                   (contains("parameters.DiagnosticsState"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.DiagnosticsState"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.TestFileLength"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.OLT_ID"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.GWR_ID"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics." && (
+                   (contains("parameters.ONT_ID"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics." && (
+                   (contains("parameters.DownloadURL"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.UploadURL"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics." && (
+                   (contains("parameters.Interface"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.Interface"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.DownloadDiagnostics." && (
+                   (contains("parameters.DSCP"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.UploadDiagnostics." && (
+                   (contains("parameters.DSCP"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.DiagnosticsState"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.TxSpeedPerPort"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.ControlTcpPort"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.PacketSize"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.TestDuration"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.DSCP"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.Interface"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UDPThroughput." && (
+                   (contains("parameters.UDPPortList"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.TestProtocol"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.IpAddress"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.Interface"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.ListenMode"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.Port"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.TestTimeout"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.Bitrate"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_PerformanceDiagnostics.NodeSpeedTest." && (
+                   (contains("parameters.Enable"))
+                )';
+}
