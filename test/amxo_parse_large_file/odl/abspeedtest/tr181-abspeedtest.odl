@@ -1,0 +1,12 @@
+%config{
+    name = "tr181-abspeedtest";
+
+    include-dirs = [
+        ".",
+        "./odl/abspeedtest/"
+    ];
+
+}
+
+include "${name}_definition.odl";
+include "${name}_updig_downdig_definition.odl";
