@@ -394,7 +394,13 @@ static int amxo_parser_instance_header(int fd,
     amxc_var_t key_params;
     amxc_var_t unique_params;
     const char* inst_name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
+    amxc_var_t value;
+    amxc_var_t get_args;
 
+    amxc_var_init(&value);
+    amxc_var_init(&get_args);
+    amxc_var_set_type(&get_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &get_args, "access", amxd_dm_access_protected);
     amxo_parser_indent(buffer);
     amxo_parser_writef(fd, buffer, "instance add(%d", amxd_object_get_index(object));
     if(amxd_name_is_valid(inst_name)) {
@@ -408,9 +414,17 @@ static int amxo_parser_instance_header(int fd,
     amxc_var_for_each(param, &key_params) {
         amxc_var_t* unique_param = NULL;
         const char* name = amxc_var_key(param);
+        amxd_param_t* param_def = amxd_object_get_param_def(object, name);
+
         amxo_parser_write_raw_prefix_suffix(fd, buffer, ", '", name, "' = ");
-        retval = amxo_parser_save_value(fd, param, buffer, "");
+        if(param_def != NULL) {
+            amxd_dm_invoke_action(object, param_def, action_param_read, &get_args, &value);
+            retval = amxo_parser_save_value(fd, &value, buffer, "");
+        } else {
+            retval = amxo_parser_save_value(fd, param, buffer, "");
+        }
         when_true(retval < 0, exit);
+
         unique_param = GET_ARG(&unique_params, name);
         amxc_var_delete(&unique_param);
     }
@@ -423,6 +437,8 @@ static int amxo_parser_instance_header(int fd,
     amxo_parser_write_raw_literal(fd, buffer, ") {\n");
 
 exit:
+    amxc_var_clean(&get_args);
+    amxc_var_clean(&value);
     amxc_var_clean(&key_params);
     amxc_var_clean(&unique_params);
     return retval;
@@ -507,6 +523,14 @@ static int amxo_parser_save_params(int fd,
     int retval = 0;
     amxc_var_t params;
     uint32_t attributes = SET_BIT(amxd_pattr_persistent);
+    amxc_var_t value;
+    amxc_var_t get_args;
+
+    amxc_var_init(&get_args);
+    amxc_var_set_type(&get_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &get_args, "access", amxd_dm_access_protected);
+
+    amxc_var_init(&value);
     amxc_var_init(&params);
 
     amxd_object_get_params_with_attr(object, &params, attributes, amxd_dm_access_private);
@@ -523,7 +547,8 @@ static int amxo_parser_save_params(int fd,
             }
             amxo_parser_indent(buffer);
             amxo_parser_write_raw_prefix_suffix(fd, buffer, "parameter '", name, "' = ");
-            retval = amxo_parser_save_value(fd, param, buffer, "");
+            amxd_dm_invoke_action(object, param_def, action_param_read, &get_args, &value);
+            retval = amxo_parser_save_value(fd, &value, buffer, "");
             if(param_def->flags != NULL) {
                 amxo_parser_save_param_flags(fd, param_def->flags, buffer);
             } else {
@@ -539,6 +564,8 @@ static int amxo_parser_save_params(int fd,
     }
 
 exit:
+    amxc_var_clean(&get_args);
+    amxc_var_clean(&value);
     amxc_var_clean(&params);
     return retval;
 }
