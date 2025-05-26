@@ -2819,11 +2819,59 @@ The keywords are grouped and in alphabetic order.
 
 The odl parser library (libamxo) provides functions that can save the configuration options or the data model in odl format.
 
-To save configuration options use `amxo_parser_save_config` or `amxo_parser_save`.
+To save configuration options use `amxo_parser_save_config`.
 
-To save a data model (or part of a data model) use `amxo_parser_save_object` or `amxo_parser_save`. 
+To save a data model (or part of a data model) use `amxo_parser_save_object`.
 
-When saving the data model, only objects and parameters marked with the `%persistent` attribute are considered. If an object without the `%persistent` attribute is encountered within the hierarchical object tree, none of its contents or sub-tree will be saved, even if child objects or parameters within that object possess the `%persistent` attribute. 
+To save the confiuration and a data model (or part of a data model) use  `amxo_parser_save`.
+
+When saving the data model, only objects and parameters marked with the `%persistent` attribute are considered. If an object without the `%persistent` attribute is encountered within the hierarchical object tree, none of its contents or sub-tree will be saved, even if child objects or parameters within that object possess the `%persistent` attribute.
+
+When saving the data model, starting from an object in the hierachical data model tree, the parent objects must all be persistent and the name (or identifierrs) of each object will be added to the saved file. This will ensure that loading the saved file will reproduce
+the same objects and instances. The details (parameters or other instances) of any parent object will not be saved when starting from
+an object in the hierarchical tree.
+
+All persistent parameters of an object will be saved, this includes the private parameters. To get the list of the persistent parameters the odl save functionality uses private access. Parameters with read handler actions can return a different value depending on the access level, the value stored in the file is the value that will be retrieved using protected access.
+
+Example:
+
+Assume this data model definition
+```
+%define {
+    %persistent object ObjectWithHiddenValue {
+        %peristent string HiddenValue = "Secret" {
+            on action read call hide_value;
+        }
+        %persistent string Value = "Text";
+        %private %persistent string HiddenPrivate = "Private Secret" {
+            on action read call hide_value;
+        }
+    }
+}
+```
+
+When saving the above data model it will create a save file containing this data:
+
+```
+%populate {
+    object ObjectWithHiddenValue {
+        parameter HiddenValue = "Secret";
+        parameter Value = "Text";
+        parameter HiddenPrivate = "Private Secret";
+    }
+}
+```
+
+When fetching the object parameters the following result will be returned when using public access:
+(JSON format)
+```
+{
+    "ObjectWithHiddenValue.": {
+        "HiddenValue": "",
+        "Value": "Text"
+    }
+}
+```
 
 # Appendix E - Tools and Applications Using ODL Parser
 
