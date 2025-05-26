@@ -1,3 +1,9 @@
+libamxo (5.4.12) unstable; urgency=medium
+
+  * [amxo] tr181-vzspeedtest failed to start - Subscribe failed
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 26 May 2025 10:35:57 +0000
+
 libamxo (5.4.11) unstable; urgency=medium
 
   * - [amx] Fix typos in the documentation

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.12 - 2025-05-26(10:35:56 +0000)
+
+### Other
+
+- [amxo] tr181-vzspeedtest failed to start - Subscribe failed
+
 ## Release v5.4.11 - 2025-05-09(09:44:43 +0000)
 
 ### Other
