@@ -1,0 +1,16 @@
+%define {
+    %persistent object ObjectWithRef {
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+            on action read call read_param_value;
+        }
+        %persistent string Hidden {
+            on action read call hide_value;
+        }
+        %persistent %private string Data = "Text" {
+            on action read call hide_value;
+        }
+   }
+}
+
+#include "test_save.odl";
