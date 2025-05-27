@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.13 - 2025-05-27(05:46:11 +0000)
+
+### Other
+
+- [mod-dmext] Persistency saves non Device prefixed paths when using read_object_ref
+
 ## Release v5.4.12 - 2025-05-26(10:35:56 +0000)
 
 ### Other

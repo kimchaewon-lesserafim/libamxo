@@ -1,3 +1,9 @@
+libamxo (5.4.13) unstable; urgency=medium
+
+  * [mod-dmext] Persistency saves non Device prefixed paths when using read_object_ref
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 27 May 2025 05:46:12 +0000
+
 libamxo (5.4.12) unstable; urgency=medium
 
   * [amxo] tr181-vzspeedtest failed to start - Subscribe failed
