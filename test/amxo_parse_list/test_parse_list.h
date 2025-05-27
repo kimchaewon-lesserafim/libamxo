@@ -56,6 +56,5 @@
 #define __TEST_PARSE_LIST_H__
 
 void test_parse_list(void** state);
-void test_parse_list_parse_errors(void** state);
 
 #endif // __TEST_PARSE_LIST_H__

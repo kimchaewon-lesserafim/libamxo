@@ -85,6 +85,7 @@
   amxc_var_t* var;
   amxo_txt_regexp_t cregexp;
   amxo_action_t action;
+  amxc_string_t* string;
 }
 
 %token <integer> REQUIRES
@@ -141,8 +142,9 @@
 %type <action>  action_header
 %type <integer> action instance_id
 %type <bitmap>  attributes unset_attributes
-%type <cptr>    name path filter action_function
+%type <cptr>    filter
 %type <cregexp> text_or_regexp
+%type <string>  name path action_function
 %type <var>     flags flag value values data_option data_options data event_param event_body
 
 %{
@@ -284,21 +286,24 @@ config_options
 
 config_option
   : path ASSIGN data ';' {
-      $1.txt[$1.length] = 0;
-      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $1.txt, $3, $2, false) != 0,
-                                                $1.txt,
-                                                amxc_var_delete(&$3);
-                                                );
+      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $1->buffer, $3, $2, false) != 0,
+                      $1->buffer,
+                      printf("FAILED\n");
+                      amxc_var_delete(&$3);
+                      amxc_string_delete(&$1);
+                     );
       amxc_var_delete(&$3);
+      amxc_string_delete(&$1);
       $$ = 0;
     }
   | GLOBAL path ASSIGN data ';' {
-      $2.txt[$2.length] = 0;
-      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $2.txt, $4, $3, true) != 0,
-                                                $2.txt,
-                                                amxc_var_delete(&$4);
-                                                );
+      YY_CHECK_ACTION(amxo_parser_update_config(parser_ctx, $2->buffer, $4, $3, true) != 0,
+                      $2->buffer,
+                      amxc_var_delete(&$4);
+                      amxc_string_delete(&$2);
+                     );
       amxc_var_delete(&$4);
+      amxc_string_delete(&$2);
       $$ = 0;
     }
   ;
@@ -370,9 +375,11 @@ import
     }
   | IMPORT TEXT AS name ';' {
       $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
-      YY_CHECK(amxo_resolver_import_open(parser_ctx, $2.txt, $4.txt, RTLD_LAZY) != 0,
-                $2.txt);
+      YY_CHECK_ACTION(amxo_resolver_import_open(parser_ctx, $2.txt, $4->buffer, RTLD_LAZY) != 0,
+                      $2.txt,
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$4);
     }
   | IMPORT TEXT ldflags ';' {
       $2.txt[$2.length] = 0;
@@ -381,9 +388,11 @@ import
     }
   | IMPORT TEXT ldflags AS name ';' {
       $2.txt[$2.length] = 0;
-      $5.txt[$5.length] = 0;
-      YY_CHECK(amxo_resolver_import_open(parser_ctx, $2.txt, $5.txt, $3) != 0,
-                $2.txt);
+      YY_CHECK_ACTION(amxo_resolver_import_open(parser_ctx, $2.txt, $5->buffer, $3) != 0,
+                      $2.txt,
+                      amxc_string_delete(&$5);
+                     );
+      amxc_string_delete(&$5);
     }
   ;
    
@@ -427,47 +436,76 @@ object_def
 
 entry_point
   : ENTRY name '.' name ';' {
-      $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
-      YY_CHECK(amxo_parser_call_entry_point(parser_ctx, $2.txt, $4.txt) != 0,
-                $2.txt);
-
+      YY_CHECK_ACTION(amxo_parser_call_entry_point(parser_ctx, $2->buffer, $4->buffer) != 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$2);
+      amxc_string_delete(&$4);
     }
   ;
 
 object_def_header
   : OBJECT name {
       amxd_object_type_t type = ($1 == token_mib)?amxd_object_mib:amxd_object_singleton;
-      $2.txt[$2.length] = 0;
-      YY_CHECK(amxo_parser_create_object(parser_ctx, $2.txt, 0, type) < 0, $2.txt);
+      YY_CHECK_ACTION(amxo_parser_create_object(parser_ctx, $2->buffer, 0, type) < 0, 
+                      $2->buffer,
+                      amxc_string_delete(&$2)
+                     );
+      amxc_string_delete(&$2);
     }
   | attributes OBJECT name {
       amxd_object_type_t type = ($2 == token_mib)?amxd_object_mib:amxd_object_singleton;
-      $3.txt[$3.length] = 0;
       YY_WARNING(type == amxd_object_mib, "Attributes declared on mib object are ignored");
       if (type != amxd_object_mib) {
-        YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $3.txt);
+        YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                        $3->buffer,
+                        amxc_string_delete(&$3)
+                       );
       }
-      YY_CHECK(amxo_parser_create_object(parser_ctx, $3.txt, $1, amxd_object_singleton) < 0, $3.txt);
+      YY_CHECK_ACTION(amxo_parser_create_object(parser_ctx, $3->buffer, $1, amxd_object_singleton) < 0,
+                      $3->buffer,
+                      amxc_string_delete(&$3)
+                     );
+      amxc_string_delete(&$3);
     }
   | OBJECT name multi {
-      $2.txt[$2.length] = 0;
-      YY_CHECK($1 == token_mib, "Mib objects can not be multi-instance");
-      YY_CHECK(amxo_parser_create_object(parser_ctx, $2.txt, 0, amxd_object_template) < 0, $2.txt);
+      YY_CHECK_ACTION($1 == token_mib,
+                      "Mib objects can not be multi-instance",
+                      amxc_string_delete(&$2);
+                     );
+      YY_CHECK_ACTION(amxo_parser_create_object(parser_ctx, $2->buffer, 0, amxd_object_template) < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
       YY_WARNING(amxd_object_set_max_instances(parser_ctx->object, $3) != amxd_status_ok,
                  "Failed to set maximum instances");
+      amxc_string_delete(&$2);
     }
   | attributes OBJECT name multi {
-      $3.txt[$3.length] = 0;
-      YY_CHECK($2 == token_mib, "Mib objects can not be multi-instance");
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $3.txt);
-      YY_CHECK(amxo_parser_create_object(parser_ctx, $3.txt, $1, amxd_object_template) < 0, $3.txt);
+      YY_CHECK_ACTION($2 == token_mib,
+                      "Mib objects can not be multi-instance",
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(amxo_parser_create_object(parser_ctx, $3->buffer, $1, amxd_object_template) < 0,
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
       YY_WARNING(amxd_object_set_max_instances(parser_ctx->object, $4) != amxd_status_ok,
                  "Failed to set maximum instances");
+      amxc_string_delete(&$3);
     }
   | SELECT path {
-      $2.txt[$2.length] = 0;
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $2.txt), $2.txt);
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $2->buffer),
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      amxc_string_delete(&$2);
     }
   ;
 
@@ -510,38 +548,69 @@ parameter_def
 
 param_header
   : TYPE name {
-      $2.txt[$2.length] = 0;
-      YY_CHECK(!amxo_parser_push_param(parser_ctx, $2.txt, 0, $1), $2.txt);
+      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $2->buffer, 0, $1),
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      amxc_string_delete(&$2);
     }
   | attributes TYPE name {
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs), $3.txt);
-      YY_CHECK(!amxo_parser_push_param(parser_ctx, $3.txt, $1, $2), $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $3->buffer, $1, $2),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | TYPE name ASSIGN value {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
-      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $2.txt, 0, $1),
-                       $2.txt,
-                       amxc_var_delete(&$4));
-      retval = amxo_parser_set_param(parser_ctx, $2.txt, $4);
-      YY_CHECK_ACTION(retval < 0, $2.txt, amxc_var_delete(&$4));
+      YY_CHECK_ACTION($3 != 0,
+                      "Invalid assign",
+                      amxc_string_delete(&$2);
+                      amxc_var_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $2->buffer, 0, $1),
+                       $2->buffer,
+                       amxc_var_delete(&$4);
+                       amxc_string_delete(&$2);
+                      );
+      retval = amxo_parser_set_param(parser_ctx, $2->buffer, $4);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_var_delete(&$4);
+                      amxc_string_delete(&$2);
+                     );
       amxc_var_delete(&$4);
+      amxc_string_delete(&$2);
     }
   | attributes TYPE name ASSIGN value {
       int retval = 0;
-      $3.txt[$3.length] = 0;
-      YY_CHECK_ACTION($4 != 0, "Invalid assign", amxc_var_delete(&$5));
+      YY_CHECK_ACTION($4 != 0,
+                      "Invalid assign",
+                      amxc_var_delete(&$5);
+                      amxc_string_delete(&$3);
+                     );
       YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_param_attrs),
-                       $3.txt,
-                       amxc_var_delete(&$5));
-      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $3.txt, $1, $2),
-                       $3.txt,
-                       amxc_var_delete(&$5));
-      retval = amxo_parser_set_param(parser_ctx, $3.txt, $5);
-      YY_CHECK_ACTION(retval < 0, $3.txt, amxc_var_delete(&$5));
+                       $3->buffer,
+                       amxc_var_delete(&$5);
+                       amxc_string_delete(&$3);
+                      );
+      YY_CHECK_ACTION(!amxo_parser_push_param(parser_ctx, $3->buffer, $1, $2),
+                       $3->buffer,
+                       amxc_var_delete(&$5);
+                       amxc_string_delete(&$3);
+                      );
+      retval = amxo_parser_set_param(parser_ctx, $3->buffer, $5);
+      YY_CHECK_ACTION(retval < 0,
+                      $3->buffer,
+                      amxc_var_delete(&$5);
+                      amxc_string_delete(&$3);
+                     );
       amxc_var_delete(&$5);
+      amxc_string_delete(&$3);
     }
   ;
 
@@ -556,7 +625,8 @@ param_content
       int retval = amxo_parser_set_param(parser_ctx, NULL, $2);
       YY_CHECK_ACTION(retval < 0,
                        amxd_param_get_name(parser_ctx->param),
-                       amxc_var_delete(&$2));
+                       amxc_var_delete(&$2)
+                      );
       amxc_var_delete(&$2);
     }
   | FLAGS flags ';' {
@@ -566,10 +636,14 @@ param_content
 
 action
   : action_header action_function ';' {
-      int retval = amxo_parser_set_action(parser_ctx, $1, $2.txt, parser_ctx->data);
+      int retval = amxo_parser_set_action(parser_ctx, $1, $2->buffer, parser_ctx->data);
       parser_ctx->data = NULL;
-      YY_CHECK(retval < 0, "Action");
+      YY_CHECK_ACTION(retval < 0,
+                      "Action",
+                      amxc_string_delete(&$2);
+                     );
       YY_WARNING(retval > 0, "Action");
+      amxc_string_delete(&$2);
     }
   | action_header action_function data ';' {
       amxc_var_t* data = parser_ctx->data == NULL?$3:parser_ctx->data;
@@ -578,19 +652,24 @@ action
         amxc_var_delete(&$3);
       }
       parser_ctx->data = NULL;
-      retval = amxo_parser_set_action(parser_ctx, $1, $2.txt, data);
-      YY_CHECK(retval < 0, "Action");
+      retval = amxo_parser_set_action(parser_ctx, $1, $2->buffer, data);
+      YY_CHECK_ACTION(retval < 0,
+                      "Action",
+                      amxc_string_delete(&$2);
+                     );
       YY_WARNING(retval > 0, "Action");
+      amxc_string_delete(&$2);
     }
   ;
 
 action_header
   : ON ACTION_KW name {
-      if ($3.length != 0) {
-        $3.txt[$3.length] = 0;
-      }
-      $$ = amxo_parser_get_action_id(parser_ctx, $3.txt);
-      YY_CHECK($$ < 0 , $3.txt);
+      $$ = amxo_parser_get_action_id(parser_ctx, $3->buffer);
+      YY_CHECK_ACTION($$ < 0,
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | ON ACTION_KW TYPE {
       YY_CHECK($3 != AMXC_VAR_ID_LIST , "Invalid action");
@@ -601,19 +680,22 @@ action_header
 action_function
   : CALL name {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, "auto");
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2->buffer, amxo_function_action, "auto");
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2)
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
       $$ = $2;
     }
   | CALL name RESOLVER {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      $3.txt[$3.length] = 0;
-      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_action, $3.txt);
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2->buffer, amxo_function_action, $3.txt);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2)
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
       $$ = $2;
     }
 
@@ -661,18 +743,27 @@ function_def
 function_header
   : TYPE name {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      retval = amxo_parser_push_func(parser_ctx, $2.txt, 0, $1);
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_push_func(parser_ctx, $2->buffer, 0, $1);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
+      amxc_string_delete(&$2);
     }
   | attributes TYPE name {
       int retval = 0;
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_func_attrs), $3.txt);
-      retval = amxo_parser_push_func(parser_ctx, $3.txt, $1, $2);
-      YY_CHECK(retval < 0, $3.txt);
-      YY_WARNING(retval > 0, $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_func_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      retval = amxo_parser_push_func(parser_ctx, $3->buffer, $1, $2);
+      YY_CHECK_ACTION(retval < 0,
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_WARNING(retval > 0, $3->buffer);
+      amxc_string_delete(&$3);
     }
   ;
 
@@ -694,73 +785,116 @@ func_body
 
 argument_def
   : TYPE name { 
-      $2.txt[$2.length] = 0;
-      YY_CHECK(!amxo_parser_add_arg(parser_ctx, $2.txt, 0, $1, NULL), $2.txt);
+      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $2->buffer, 0, $1, NULL),
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      amxc_string_delete(&$2);
     }
   | attributes TYPE name { 
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_arg_attrs), $3.txt);
-      YY_CHECK(!amxo_parser_add_arg(parser_ctx, $3.txt, $1, $2, NULL), $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_arg_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $3->buffer, $1, $2, NULL),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | TYPE name ASSIGN value {
-      $2.txt[$2.length] = 0;
-      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
-      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $2.txt, 0, $1, $4),
-                       $2.txt,
-                       amxc_var_delete(&$4));
+      YY_CHECK_ACTION($3 != 0,
+                      "Invalid assign",
+                      amxc_var_delete(&$4);
+                      amxc_string_delete(&$2);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $2->buffer, 0, $1, $4),
+                       $2->buffer,
+                       amxc_var_delete(&$4);
+                       amxc_string_delete(&$2);
+                     );
       amxc_var_delete(&$4);
+      amxc_string_delete(&$2);
     }
   | attributes TYPE name ASSIGN value {
-      $3.txt[$3.length] = 0;
-      YY_CHECK_ACTION($4 != 0, "Invalid assign", amxc_var_delete(&$5));
+      YY_CHECK_ACTION($4 != 0,
+                      "Invalid assign",
+                      amxc_var_delete(&$5)
+                     );
       YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_arg_attrs),
-                       $3.txt,
-                       amxc_var_delete(&$5));
-      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $3.txt, $1, $2, $5),
-                       $3.txt,
-                       amxc_var_delete(&$5));
+                       $3->buffer,
+                       amxc_var_delete(&$5);
+                       amxc_string_delete(&$3);
+                      );
+      YY_CHECK_ACTION(!amxo_parser_add_arg(parser_ctx, $3->buffer, $1, $2, $5),
+                       $3->buffer,
+                       amxc_var_delete(&$5);
+                       amxc_string_delete(&$3);
+                      );
       amxc_var_delete(&$5);
+      amxc_string_delete(&$3);
     }
   ;
 
 counted
   : COUNTER WITH name ';' {
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_set_counter(parser_ctx, $3.txt), $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_set_counter(parser_ctx, $3->buffer),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   ;
 
 add_mib
   : EXTEND USING OBJECT name ';' {
-      $4.txt[$4.length] = 0;
-      YY_CHECK($3 != token_mib, $4.txt);
-      YY_CHECK(!amxo_parser_add_mib(parser_ctx, $4.txt), $4.txt);
+      YY_CHECK_ACTION($3 != token_mib,
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_add_mib(parser_ctx, $4->buffer),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$4);
     } 
   | EXTEND WITH OBJECT name ';' {
-      $4.txt[$4.length] = 0;
-      YY_CHECK($3 != token_mib, $4.txt);
-      YY_CHECK(!amxo_parser_add_mib(parser_ctx, $4.txt), $4.txt);
+      YY_CHECK_ACTION($3 != token_mib,
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_add_mib(parser_ctx, $4->buffer),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$4);
     } 
   ;
 
 event_def
   : EVENT name ';' {
-      $2.txt[$2.length] = 0;
-      YY_CHECK(amxd_object_add_event(parser_ctx->object, $2.txt) != 0, 
-               "Failed to add event");
+      YY_CHECK_ACTION(amxd_object_add_event(parser_ctx->object, $2->buffer) != 0, 
+                      "Failed to add event",
+                      amxc_string_delete(&$2);
+                     );
       $$ = 0;
+      amxc_string_delete(&$2);
     }
   | EVENT name '{' '}' {
-      $2.txt[$2.length] = 0;
-      YY_CHECK(amxd_object_add_event(parser_ctx->object, $2.txt) != 0, 
-               "Failed to add event");
+      YY_CHECK_ACTION(amxd_object_add_event(parser_ctx->object, $2->buffer) != 0, 
+                      "Failed to add event",
+                      amxc_string_delete(&$2);
+                     );
       $$ = 0;
+      amxc_string_delete(&$2);
     }
   | EVENT name '{' event_body '}' {
-      $2.txt[$2.length] = 0;
-      YY_CHECK(amxd_object_add_event_ext(parser_ctx->object, $2.txt, $4) != 0, 
-               "Failed to add event");
+      YY_CHECK_ACTION(amxd_object_add_event_ext(parser_ctx->object, $2->buffer, $4) != 0, 
+                      "Failed to add event",
+                      amxc_string_delete(&$2)
+                     );
       $$ = 0;
+      amxc_string_delete(&$2);
     }
   ;
 
@@ -780,19 +914,22 @@ event_body
 event_param
   : TYPE name ';' {
       amxc_var_t* value = NULL;
-      $2.txt[$2.length] = 0;
       amxc_var_new(&$$);
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
-      value = amxc_var_add_new_key($$, $2.txt);
+      value = amxc_var_add_new_key($$, $2->buffer);
       amxc_var_set_type(value, $1);
+      amxc_string_delete(&$2);
     }
   | TYPE name ASSIGN value ';' {
-      $2.txt[$2.length] = 0;
       amxc_var_new(&$$);
-      YY_CHECK($3 != 0, "Invalid assign");
+      YY_CHECK_ACTION($3 != 0,
+                      "Invalid assign",
+                      amxc_string_delete(&$2)
+                     );
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
       amxc_var_cast($4, $1);
-      amxc_var_set_key($$, $2.txt, $4, AMXC_VAR_FLAG_DEFAULT);
+      amxc_var_set_key($$, $2->buffer, $4, AMXC_VAR_FLAG_DEFAULT);
+      amxc_string_delete(&$2);
     }
   ;
 
@@ -818,7 +955,6 @@ populate
   | sync_populate
   ; 
 
-
 sync_populate
   : sync_header '{' sync_items '}'
   ;
@@ -826,20 +962,29 @@ sync_populate
 sync_header
   : SYNC path DIRECTION path {
       int status = 0;
-      $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
       $3 = amxo_parser_sync_update_flags($3);
-      status = amxo_parser_push_sync_ctx(parser_ctx, $2.txt, $4.txt, $3);
-      YY_CHECK(status != 0, "Synchronization context");
+      status = amxo_parser_push_sync_ctx(parser_ctx, $2->buffer, $4->buffer, $3);
+      YY_CHECK_ACTION(status != 0,
+                      "Synchronization context",
+                      amxc_string_delete(&$2);
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$2);
+      amxc_string_delete(&$4);
     }
   | SYNC path DIRECTION path AS name {
       int status = 0;
-      $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
-      $6.txt[$6.length] = 0;
       $3 = amxo_parser_sync_update_flags($3);
-      status = amxo_parser_push_sync_template(parser_ctx, $2.txt, $4.txt, $3, $6.txt);
-      YY_CHECK(status != 0, "Synchronization context");
+      status = amxo_parser_push_sync_template(parser_ctx, $2->buffer, $4->buffer, $3, $6->buffer);
+      YY_CHECK_ACTION(status != 0, 
+                      "Synchronization context",
+                      amxc_string_delete(&$2);
+                      amxc_string_delete(&$4);
+                      amxc_string_delete(&$6);
+                     );
+      amxc_string_delete(&$2);
+      amxc_string_delete(&$4);
+      amxc_string_delete(&$6);
     }
   ;
 
@@ -862,11 +1007,15 @@ sync_object
 sync_object_header
   : OBJECT path DIRECTION path {
       int status = 0;
-      $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
       $3 = amxo_parser_sync_update_flags($3);
-      status = amxo_parser_push_sync_object(parser_ctx, $2.txt, $4.txt, $3);
-      YY_CHECK(status != 0, "Object synchronization");
+      status = amxo_parser_push_sync_object(parser_ctx, $2->buffer, $4->buffer, $3);
+      YY_CHECK_ACTION(status != 0,
+                      "Object synchronization",
+                      amxc_string_delete(&$2);
+                      amxc_string_delete(&$4)
+                     );
+      amxc_string_delete(&$2);
+      amxc_string_delete(&$4);
     }
   ;
 
@@ -882,19 +1031,27 @@ sync_param
 sync_param_header
   : PARAMETER name DIRECTION name {
       int status = 0;
-      $2.txt[$2.length] = 0;
-      $4.txt[$4.length] = 0;
       $3 = amxo_parser_sync_update_flags($3);
-      status = amxo_parser_push_sync_parameter(parser_ctx, $2.txt, $4.txt, $3);
-      YY_CHECK(status != 0, "Parameter synchronization");
+      status = amxo_parser_push_sync_parameter(parser_ctx, $2->buffer, $4->buffer, $3);
+      YY_CHECK_ACTION(status != 0,
+                      "Parameter synchronization",
+                      amxc_string_delete(&$2);
+                      amxc_string_delete(&$4)
+                     );
+      amxc_string_delete(&$2);
+      amxc_string_delete(&$4);
     }
   | SYNC_ATTRIBUTE PARAMETER name DIRECTION name {
       int status = 0;
-      $3.txt[$3.length] = 0;
-      $5.txt[$5.length] = 0;
       $4 = amxo_parser_sync_update_flags($4);
-      status = amxo_parser_push_sync_parameter(parser_ctx, $3.txt, $5.txt, $4 | $1);
-      YY_CHECK(status != 0, "Parameter synchronization");
+      status = amxo_parser_push_sync_parameter(parser_ctx, $3->buffer, $5->buffer, $4 | $1);
+      YY_CHECK_ACTION(status != 0,
+                      "Parameter synchronization",
+                      amxc_string_delete(&$3);
+                      amxc_string_delete(&$5)
+                     );
+      amxc_string_delete(&$3);
+      amxc_string_delete(&$5);
     }
   ;
 
@@ -942,18 +1099,24 @@ text_or_regexp
 event_func
   : CALL name {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, "auto");
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2->buffer, amxo_function_event, "auto");
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2)
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
+      amxc_string_delete(&$2);
     }
   | CALL name RESOLVER {
       int retval = 0;
-      $2.txt[$2.length] = 0;
       $3.txt[$3.length] = 0;
-      retval = amxo_parser_resolve_internal(parser_ctx, $2.txt, amxo_function_event, $3.txt);
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_resolve_internal(parser_ctx, $2->buffer, amxo_function_event, $3.txt);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2)
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
+      amxc_string_delete(&$2);
     }
   ;
 
@@ -978,36 +1141,87 @@ object_populate
 
 object_pop_header
   : OBJECT path { 
-      $2.txt[$2.length] = 0;
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $2.txt), $2.txt);
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $2->buffer),
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      amxc_string_delete(&$2);
     }
   | unset_attributes attributes OBJECT path { 
-      $4.txt[$4.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $4.txt);
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $2, amxo_object_attrs), $4.txt);
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $4.txt), $4.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $1, false), $4.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $2, true), $4.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $2, amxo_object_attrs),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $4->buffer),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $1, false),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $2, true),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$4);
     }
   | attributes unset_attributes OBJECT path { 
-      $4.txt[$4.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $4.txt);
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $2, amxo_object_attrs), $4.txt);
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $4.txt), $4.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $1, true), $4.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $2, false), $4.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $2, amxo_object_attrs),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $4->buffer),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $1, true),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $2, false),
+                      $4->buffer,
+                      amxc_string_delete(&$4);
+                     );
+      amxc_string_delete(&$4);
     }
   | unset_attributes OBJECT path { 
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $3.txt);
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $3.txt), $3.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $1, false),  $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $3->buffer),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $1, false),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | attributes OBJECT path { 
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs), $3.txt);
-      YY_CHECK(!amxo_parser_push_object(parser_ctx, $3.txt), $3.txt);
-      YY_CHECK(!amxo_parser_set_object_attrs(parser_ctx, $1, true), $3.txt);
+      YY_CHECK_ACTION(!amxo_parser_check_attr(parser_ctx, $1, amxo_object_attrs),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_push_object(parser_ctx, $3->buffer),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      YY_CHECK_ACTION(!amxo_parser_set_object_attrs(parser_ctx, $1, true),
+                      $3->buffer,
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | INSTANCE OF '(' ')' {
       YY_CHECK(!amxo_parser_add_instance(parser_ctx, 0, NULL, NULL), "");
@@ -1020,12 +1234,18 @@ instance_id
       YY_CHECK(!amxo_parser_add_instance(parser_ctx, $1, NULL, NULL), "");
     }
   | name {
-      $1.txt[$1.length] = 0;
-      YY_CHECK(!amxo_parser_add_instance(parser_ctx, 0, $1.txt, NULL), "");
+      YY_CHECK_ACTION(!amxo_parser_add_instance(parser_ctx, 0, $1->buffer, NULL),
+                      "",
+                      amxc_string_delete(&$1);
+                     );
+      amxc_string_delete(&$1);
     }
   | DIGIT ',' name {
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_add_instance(parser_ctx, $1, $3.txt, NULL), "");
+      YY_CHECK_ACTION(!amxo_parser_add_instance(parser_ctx, $1, $3->buffer, NULL),
+                      "",
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   | data_options {
       YY_CHECK(!amxo_parser_add_instance(parser_ctx, 0, NULL, $1), "");
@@ -1034,12 +1254,18 @@ instance_id
       YY_CHECK(!amxo_parser_add_instance(parser_ctx, $1, NULL, $3), "");
     }
   | name ',' data_options {
-      $1.txt[$1.length] = 0;
-      YY_CHECK(!amxo_parser_add_instance(parser_ctx, 0, $1.txt, $3), "");
+      YY_CHECK_ACTION(!amxo_parser_add_instance(parser_ctx, 0, $1->buffer, $3),
+                      "",
+                      amxc_string_delete(&$1);
+                     );
+      amxc_string_delete(&$1);
     }
   | DIGIT ',' name ',' data_options {
-      $3.txt[$3.length] = 0;
-      YY_CHECK(!amxo_parser_add_instance(parser_ctx, $1, $3.txt, $5), "");
+      YY_CHECK_ACTION(!amxo_parser_add_instance(parser_ctx, $1, $3->buffer, $5),
+                      "",
+                      amxc_string_delete(&$3);
+                     );
+      amxc_string_delete(&$3);
     }
   ;
 
@@ -1109,19 +1335,30 @@ param_pop_head
 parameter
   : PARAMETER name ASSIGN value {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      YY_CHECK_ACTION($3 != 0, "Invalid assign", amxc_var_delete(&$4));
-      retval = amxo_parser_set_param(parser_ctx, $2.txt, $4);
-      YY_CHECK_ACTION(retval < 0, $2.txt, amxc_var_delete(&$4));
-      YY_WARNING(retval > 0, $2.txt);
+      YY_CHECK_ACTION($3 != 0,
+                      "Invalid assign",
+                      amxc_string_delete(&$2);
+                      amxc_var_delete(&$4);
+                     );
+      retval = amxo_parser_set_param(parser_ctx, $2->buffer, $4);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                      amxc_var_delete(&$4);
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
+      amxc_string_delete(&$2);
       amxc_var_delete(&$4);
     }
   | PARAMETER name {
       int retval = 0;
-      $2.txt[$2.length] = 0;
-      retval = amxo_parser_set_param(parser_ctx, $2.txt, NULL);
-      YY_CHECK(retval < 0, $2.txt);
-      YY_WARNING(retval > 0, $2.txt);
+      retval = amxo_parser_set_param(parser_ctx, $2->buffer, NULL);
+      YY_CHECK_ACTION(retval < 0,
+                      $2->buffer,
+                      amxc_string_delete(&$2);
+                     );
+      YY_WARNING(retval > 0, $2->buffer);
+      amxc_string_delete(&$2);
     }
   ;
 
@@ -1133,13 +1370,12 @@ param_pop_body
 
 path
   : name '.' path {
-    $1.txt[$1.length] = '.';
-    $$.txt = $1.txt;
-    $$.length = strlen($1.txt);
+    amxc_string_append($1, ".", 1);
+    amxc_string_append($1, amxc_string_get($3, 0), amxc_string_text_length($3));
+    amxc_string_delete(&$3);
+    $$ = $1;
   }
-  | name {
-    $1.txt[$1.length] = 0;
-  }
+  | name
   ;
 
 unset_attributes
@@ -1157,8 +1393,16 @@ attributes
   ;
 
 name
-  : STRING
-  | TEXT
+  : STRING {
+      $1.txt[$1.length] = 0;
+      amxc_string_new(&$$, 0);
+      amxc_string_append($$, $1.txt, $1.length);
+    }
+  | TEXT {
+      $1.txt[$1.length] = 0;
+      amxc_string_new(&$$, 0);
+      amxc_string_append($$, $1.txt, $1.length);
+    }
   ;
 
 data
@@ -1189,18 +1433,15 @@ data_options
 
 data_option
   : path ASSIGN value {
-      amxc_string_t txt;
-      $1.txt[$1.length] = 0;
-      amxc_string_init(&txt, $1.length + 1);
-      amxc_string_append(&txt, $1.txt, $1.length);
-      amxo_parser_resolve_value(parser_ctx, &txt);
-
+      amxo_parser_resolve_value(parser_ctx, $1);
+      YY_CHECK_ACTION($2 != 0,
+                      "Invalid assign",
+                      amxc_string_delete(&$1);
+                     );
       amxc_var_new(&$$);
-      YY_CHECK($2 != 0, "Invalid assign");
       amxc_var_set_type($$, AMXC_VAR_ID_HTABLE);
-      amxc_var_set_key($$, amxc_string_get(&txt, 0), $3, AMXC_VAR_FLAG_DEFAULT);
-
-      amxc_string_clean(&txt);
+      amxc_var_set_key($$, amxc_string_get($1, 0), $3, AMXC_VAR_FLAG_DEFAULT);
+      amxc_string_delete(&$1);
     }
   ;
 
