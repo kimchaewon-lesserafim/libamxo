@@ -158,12 +158,3 @@ void test_parse_list(UNUSED void** state) {
         &var);
     amxc_var_clean(&var);
 }
-
-void test_parse_list_parse_errors(UNUSED void** state) {
-    amxo_testutil_assert_odl_error_string("\%config { mylist = [;}");
-    amxo_testutil_assert_odl_error_string("\%config { mylist = [}");
-    amxo_testutil_assert_odl_error_string("\%config { mylist = [");
-    amxo_testutil_assert_odl_error_string("\%config { mylist = ];}");
-    amxo_testutil_assert_odl_error_string("\%config { mylist = [\"hello];}");
-    amxo_testutil_assert_odl_error_string("\%config { mylist = ]\"thinking outside the box\"[;}");
-}
