@@ -62,6 +62,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_read_abspeedtest),
+        cmocka_unit_test(test_read_tr181_bridging),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

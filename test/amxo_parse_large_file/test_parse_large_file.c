@@ -72,6 +72,7 @@
 #include <amxp/amxp.h>
 #include <amxp/amxp_signal.h>
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_action.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_expression.h>
 #include <amxd/amxd_parameter.h>
@@ -84,6 +85,66 @@
 #define UNUSED __attribute__((unused))
 
 static void event_handler(UNUSED const char* const sig_name, UNUSED const amxc_var_t* const data, UNUSED void* const priv) {
+}
+
+static amxd_status_t action_handler(amxd_object_t* object,
+                                    amxd_param_t* param,
+                                    amxd_action_t reason,
+                                    const amxc_var_t* const args,
+                                    amxc_var_t* const retval,
+                                    void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    switch(reason) {
+    case action_param_read:
+        status = amxd_action_param_read(object, param, reason, args, retval, priv);
+        break;
+    case action_param_write:
+        status = amxd_action_param_write(object, param, reason, args, retval, priv);
+        break;
+    case action_param_validate:
+        status = amxd_action_param_validate(object, param, reason, args, retval, priv);
+        break;
+    case action_param_describe:
+        status = amxd_action_param_describe(object, param, reason, args, retval, priv);
+        break;
+    case action_param_destroy:
+        status = amxd_action_param_destroy(object, param, reason, args, retval, priv);
+        break;
+    case action_object_read:
+        status = amxd_action_object_read(object, param, reason, args, retval, priv);
+        break;
+    case action_object_write:
+        status = amxd_action_object_write(object, param, reason, args, retval, priv);
+        break;
+    case action_object_validate:
+        status = amxd_action_object_validate(object, param, reason, args, retval, priv);
+        break;
+    case action_object_list:
+        status = amxd_action_object_list(object, param, reason, args, retval, priv);
+        break;
+    case action_object_describe:
+        status = amxd_action_object_describe(object, param, reason, args, retval, priv);
+        break;
+    case action_object_add_inst:
+        status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+        break;
+    case action_object_del_inst:
+        status = amxd_action_object_del_inst(object, param, reason, args, retval, priv);
+        break;
+    case action_object_destroy:
+        status = amxd_action_object_destroy(object, param, reason, args, retval, priv);
+        break;
+    default:
+        status = amxd_status_function_not_implemented;
+    }
+    return status;
+}
+
+static amxd_status_t method(UNUSED amxd_object_t* object,
+                            UNUSED amxd_function_t* func,
+                            UNUSED amxc_var_t* args,
+                            UNUSED amxc_var_t* ret) {
+    return amxd_status_ok;
 }
 
 void test_read_abspeedtest(UNUSED void** state) {
@@ -101,6 +162,38 @@ void test_read_abspeedtest(UNUSED void** state) {
         printf("%s\n", amxo_parser_get_message(&parser));
     }
     assert_int_equal(retval, 0);
+
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+}
+
+void test_read_tr181_bridging(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    int retval = 0;
+    amxd_object_t* object = NULL;
+    amxd_param_t* param = NULL;
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    amxo_resolver_ftab_add(&parser, "dummy_action", AMXO_FUNC(action_handler));
+    amxo_resolver_ftab_add(&parser, "dummy_handler", AMXO_FUNC(event_handler));
+    amxo_resolver_ftab_add(&parser, "AddPort", AMXO_FUNC(method));
+    amxo_resolver_ftab_add(&parser, "DisablePort", AMXO_FUNC(method));
+    amxo_resolver_ftab_add(&parser, "GetMACList", AMXO_FUNC(method));
+    retval = amxo_parser_parse_file(&parser, "./odl/tr181-bridging/tr181-bridging.odl", amxd_dm_get_root(&dm));
+
+    if(retval != 0) {
+        printf("%s\n", amxo_parser_get_message(&parser));
+    }
+    assert_int_equal(retval, 0);
+
+    object = amxd_dm_findf(&dm, "Bridging.Bridge.Port.");
+    assert_non_null(object);
+    param = amxd_object_get_param_def(object, "Type");
+    assert_non_null(param);
+    assert_true(amxd_param_has_action(param, action_param_validate));
 
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
