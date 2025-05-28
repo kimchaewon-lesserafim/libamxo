@@ -56,5 +56,6 @@
 #define __TEST_PARSE_LARGE_FILE_H__
 
 void test_read_abspeedtest(void** state);
+void test_read_tr181_bridging(void** state);
 
 #endif // __TEST_PARSE_LARGE_FILE_H__

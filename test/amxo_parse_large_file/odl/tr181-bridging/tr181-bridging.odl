@@ -1,0 +1,52 @@
+#include "mod_sahtrace.odl";
+#include "mod_apparmor.odl";
+#include "global_variables.odl";
+
+%config {
+    name = "tr181-bridging";
+    mod_name = "mod_nm";
+    import-dbg = false;
+    dm-eventing-enabled = true;
+
+    definition_file = "${name}_definition.odl";
+
+    storage-path = "${rw_data_path}/${name}/";
+    %global odl = {
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "${name}_defaults/",
+        directory = "${storage-path}/odl"
+    };
+
+    tr181-bridging = {
+        mod-dir = "/usr/lib/amx/bridging/modules",
+        external-mod-dir = "/usr/lib/amx/modules"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = "${default_log_level}"
+    };
+    trace-zones = {bridging = "${default_trace_zone_level}", br_events = "${default_trace_zone_level}", port_events = "${default_trace_zone_level}", actions = "${default_trace_zone_level}",
+                   mod-bridging = "${default_trace_zone_level}", soc_utils = "${default_trace_zone_level}", subscriptions = "${default_trace_zone_level}",
+                   vlan-bridging = "${default_trace_zone_level}", nm_populate = "${default_trace_zone_level}", stp_utils = "${default_trace_zone_level}"};
+
+    NetModel = "nm_bridgeport,nm_vlan";
+    nm_bridgeport = {
+        InstancePath = "Bridging\.Bridge\..*\.Port\.",
+        Tags = "bridgeport",
+        Prefix = "bridge-"
+    };
+    nm_vlan = {
+        InstancePath = "Bridging\.Bridge\..*\.VLANPort\.",
+        Tags = "vlan inbridge netdev",
+        Prefix = "bridgevlan-"
+    };
+}
+
+requires "NetModel.";
+requires "NetDev.";
+requires "Ethernet.";
+
+include "${definition_file}";

@@ -1,0 +1,359 @@
+%define {
+    /**
+    * Bridge Port table
+    *
+    * @version 1.0
+    */
+    select Bridging {
+        select Bridge {
+            /**
+            * Bridge Port table, which MUST contain an entry for each bridge port
+            * (a stackable interface object as described in [Section 4.2/TR-181i2]).
+            *
+            * There are two types of bridge ports: management (upward facing) and
+            * non-management (downward facing). This is determined by configuring the Boolean
+            * ManagementPort parameter. The CPE will automatically configure each management
+            * bridge port to appear in the interface stack above all non-management
+            * bridge ports that share the same Bridge instance.
+            *
+            * At most one entry in this table can exist with a given value for Alias, or with a
+            * given value for Name. On creation of a new table entry, the Agent MUST choose
+            * initial values for Alias and Name such that the new entry does not conflict with
+            * any existing entries. The non-functional key parameters Alias and Name are
+            * immutable and therefore MUST NOT change once they've been assigned.
+            *
+            * @version 1.0
+            */
+            %persistent object Port[] {
+                on action destroy call dummy_action;
+
+                /**
+                * The number of entries in the Port table.
+                *
+                * @version 1.0
+                */
+                counted with PortNumberOfEntries;
+
+                /**
+                * Enables or disables the bridge port.
+                *
+                * This parameter is based on ifAdminStatus from [RFC2863].
+                *
+                * @version 1.0
+                */
+                %persistent bool Enable;
+
+                /**
+                * The current operational state of the bridge port (see [Section 4.2.2/TR-181i2]).
+                * Enumeration of:
+                *   Up
+                *   Down
+                *   Unknown
+                *   Dormant
+                *   NotPresent
+                *   LowerLayerDown
+                *   Error
+                *
+                * When Enable is false then this parameter SHOULD normally be Down
+                * (or NotPresent or Error if there is a fault condition on the interface).
+                * When Enable is changed to true then this parameter SHOULD change to Up if and
+                * only if the interface is able to transmit and receive network traffic;
+                * it SHOULD change to Dormant if and only if the interface is
+                * operable but is waiting for external actions before it can transmit and receive
+                * network traffic (and subsequently change to Up if still operable when the
+                * expected actions have completed);
+                * it SHOULD change to LowerLayerDown if and only if the interface
+                * is prevented from entering the Up state because one or more of the interfaces
+                * beneath it is down;
+                * it SHOULD remain in the Error state if there is an error or other fault
+                * condition detected on the interface;
+                * it SHOULD remain in the NotPresent state if the interface has
+                * missing (typically hardware) components;
+                * it SHOULD change to Unknown if the state of the interface can not be determined
+                * for some reason.
+                *
+                * This parameter is based on ifOperStatus from [RFC2863].
+                *
+                * @version 1.0
+                */
+                %read-only string Status = "Down" {
+                    on action validate call check_enum
+                        ["NotPresent", "Down", "LowerLayerDown", "Dormant", "Up", "Error", "Unknown"];
+                }
+
+                /**
+                * A non-volatile unique key used to reference this instance. Alias provides a
+                * mechanism for a Controller to label this instance for future reference.
+                *
+                * The following mandatory constraints MUST be enforced:
+                *   The value MUST NOT be empty.
+                *   The value MUST start with a letter.
+                *   If the value is not assigned by the Controller at creation time,
+                *   the Agent MUST assign a value with an "cpe-" prefix.
+                *
+                * The value MUST NOT change once it's been assigned.
+                *
+                * @version 1.0
+                */
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                /**
+                * The textual name of the bridge port as assigned by the CPE.
+                *
+                * @version 1.0
+                */
+                %persistent %read-only string Name {
+                    on action validate call check_maximum_length 64;
+                }
+
+                /**
+                * The accumulated time in seconds since the bridge port entered its current
+                * operational state
+                *
+                * @version 1.0
+                */
+                %read-only uint32 LastChange {
+                    on action read call dummy_action;
+                }
+
+                /**
+                * Comma-separated list (maximum list length 2048) of strings.
+                * Each list item MUST be the Path Name of an interface object that is stacked
+                * immediately below this interface object. If the referenced object is deleted,
+                * the corresponding item MUST be removed from the list.
+                * See [Section 4.2.1/TR-181i2].
+                *
+                * When ManagementPort is set to true the CPE MUST set LowerLayers to reference
+                * all non-management bridge ports that are within the same Bridge instance
+                * (and update LowerLayers when subsequent non-management bridge ports are added
+                * or deleted on that Bridge).
+                * The Controller SHOULD NOT set LowerLayers in this case.
+                *
+                * @version 1.0
+                */
+                %persistent %read-only csv_string LowerLayers {
+                    on action write call dummy_action;
+                    on action validate call check_maximum_length  2048;
+                    on action validate call dummy_action "^Device\.";
+                }
+
+                /**
+                * If true then the entry is a management (upward facing) bridge port rather than a
+                * non-management (downward facing) bridge port. For a given Bridge instance,
+                * each management bridge port appears in the interface stack above all
+                * non-management bridge ports.
+                * The concept of Management Port is discussed in [Chapter 8/802.1Q-2005].
+                *
+                * @version 1.0
+                */
+                %persistent bool ManagementPort = false {
+                    on action validate call dummy_action;
+                }
+
+                /**
+                * The type of bridge port as defined in 802.1Q [Section 17 IEEE8021BridgePortType/802.1Q-2011].
+                *
+                * Enumeration of:
+                *   ProviderNetworkPort (Indicates this Port is an S-TAG aware port of a ProviderBridge)
+                *   CustomerNetworkPort (Indicates this Port is an S-TAG aware port of a ProviderBridge)
+                *   CustomerEdgePort (Indicates this Port is an C-TAG aware port of a ProviderBridge)
+                *   CustomerVLANPort (Indicates this Port is an C-TAG aware port of a Customer Bridge)
+                *   VLANUnawarePort (Indicates this Port is a VLAN unaware member of an 802.1D-2004 bridge)
+                *
+                * @version 1.0
+                */
+                %persistent string Type = "VLANUnawarePort" {
+                    on action validate call check_enum
+                        ["ProviderNetworkPort", "CustomerNetworkPort", "CustomerEdgePort", "CustomerVLANPort", "VLANUnawarePort"];
+                }
+
+                /**
+                * Bridge Port Default User Priority.
+                *
+                * @version 1.0
+                */
+                %persistent uint32 DefaultUserPriority {
+                    on action validate call check_range [0, 7];
+                }
+
+                /**
+                * Comma-separated list (8 items) of unsigned integers (value 0 to 7).
+                * List items represent user priority regeneration values for each
+                * ingress user priority on this Bridge Port.
+                *
+                * @version 1.0
+                */
+                %persistent csv_string PriorityRegeneration = "0,1,2,3,4,5,6,7" {
+                    on action validate call check_maximum_length 32;
+                }
+
+                /**
+                * Bridge Port state as defined in 802.1D [802.1D-2004] and 802.1Q [802.1Q-2011]. 
+                * Enumeration of:
+                *   Disabled
+                *   Blocking
+                *   Listening
+                *   Learning
+                *   Forwarding
+                *   Broken
+                *
+                * @version 1.0
+                */
+                %persistent %read-only string PortState = "Disabled" {
+                    on action validate call check_enum
+                        ["Disabled", "Blocking", "Listening", "Learning", "Forwarding", "Broken"];
+                }
+
+                /**
+                * PVID (or Port VID) is the VLAN ID with which an untagged or priority tagged
+                * frame that arrives on this port will be associated
+                * (i.e. default Port VLAN ID as defined in 802.1Q [802.1Q-2011]).
+                *
+                * For an 802.1D Bridge [802.1D-2004], this parameter MUST be ignored.
+                *
+                * @version 1.0
+                */
+                %persistent uint32 PVID = 1 {
+                    on action validate call check_range [1, 4094];
+                }
+
+                /**
+                * Indicates which types of frame arriving on this port will be admitted
+                * to the bridge (i.e. Bridge Port acceptable frame types as defined
+                * in 802.1Q [802.1Q-2011]).
+                *
+                * Enumeration of:
+                *   AdmitAll
+                *   AdmitOnlyVLANTagged (OPTIONAL)
+                *   AdmitOnlyPrioUntagged (OPTIONAL)
+                *
+                * For an 802.1D [802.1D-2004] Bridge, the value of this parameter MUST be AdmitAll.
+                *
+                * @version 1.0
+                */
+                %persistent string AcceptableFrameTypes = "AdmitAll" {
+                    on action validate call check_enum
+                        ["AdmitAll", "AdmitOnlyVLANTagged", "AdmitOnlyPrioUntagged"];
+                }
+
+                /**
+                * Enables or disables Ingress Filtering as defined in 802.1Q [802.1Q-2011].
+                * If enabled (true), causes frames arriving on this port to be discarded if the port
+                * is not in the VLAN ID's member set (which is configured via the VLANPort table).
+                *
+                * For an 802.1D [802.1D-2004] Bridge, the value of this parameter MUST be false.
+                *
+                * @version 1.0
+                */
+                %persistent bool IngressFiltering = false;
+
+                /**
+                * Enables or disables priority tagging on this Bridge Port.
+                * When true, egress frames leaving this interface will be
+                * priority tagged with the frame's associated priority value,
+                * which will either be derived directly from the ingress frame or else
+                * set via QoS.Classification.\{i\}.EthernetPriorityMark.
+                *
+                * When false, egress frames leaving this interface will be untagged.
+                *
+                * The parameter does not affect reception of ingress frames.
+                *
+                * Only applies on bridge ports that are untagged member of one or more VLAN's.
+                *
+                * @version 1.0
+                */
+                %persistent bool PriorityTagging = false;
+
+                /**
+                * Throughput statistics for this interface.
+                *
+                * The CPE MUST reset the interface's Stats parameters
+                * (unless otherwise stated in individual object or parameter descriptions) either
+                * when the interface becomes operationally down due to a previous administrative
+                * down (i.e. the interface's Status parameter transitions to a down state after
+                * the interface is disabled) or when the interface becomes administratively up
+                * (i.e. the interface's Enable parameter transitions from false to true).
+                * Administrative and operational interface status is discussed in [Section 4.2.2/TR-181i2].
+                *
+                * @version 1.0
+                */
+                object Stats {
+                    on action read call dummy_action;
+                    on action list call dummy_action;
+                    on action describe call dummy_action;
+                }
+
+                /**
+                * Enables or disables IGMP on this port.
+                *
+                * @version 1.0
+                */
+                %persistent bool '${global_vendor_prefix_}IGMP' = true;
+
+                /**
+                * Indicates that a port is a wireless interface
+                * Needed for uci implementation since it makes a difference
+                * in the config file that should be used.
+                *
+                * @version 1.0
+                */
+                %protected %persistent bool IsWireless = false;
+
+                /**
+                * Indicates the wifi-ifaces section name
+                * Needed for uci implementation since ifname does not consistently
+                * match with the NetDev name provided to the Bridging manager.
+                *
+                * @version 1.0
+                */
+                %protected %persistent %read-only string WirelessSectionName;
+
+                /**
+                * Manually configure this port as a point-to-point link for RSTP.
+                *
+                * This feature only needs to be enabled if the RSTP implementation 
+                * cannot automatically detect whether this port is a point-to-point link.
+                * If STP is used instead of RSTP, this feature has no effect since rapid 
+                * transition for P2P links does not exist in regular STP.
+                *
+                * @version 1.0
+                */
+                %protected %persistent bool ForceSTPPointToPoint = 0;
+
+                /**
+                * Event that is sent when a MAC address is detected behind the port or when it is
+                * removed. 
+                *
+                * Event parameters:
+                * - MACAddress: The MAC address of the detected device
+                * - Action: "MAC_Added" or "MAC_Removed"
+                * - BridgePort: < reference to the LL Ethernet, MoCA, WiFi or Switch port interface >
+                * - NetDevName: the name of the corresponding NetDev interface (if any)
+                * - CPUPort: false (default), only true if this is an event from the CPU port
+                * - Bridge: < reference to the Bridge interface >
+                * 
+                * @version 1.0
+                */
+                event "MACEvent!" {
+                    string MACAddress;
+                    string Action;
+                    string BridgePort;
+                    string NetDevName;
+                    bool CPUPort;
+                    string Bridge;
+                }
+
+                /**
+                * Returns the current list of MAC addresses that are found behind this port.
+                *
+                * @param mac_list List of strings where each string is a MAC address
+                *
+                * @version 1.0
+                */
+                %protected void GetMACList(%out list mac_list);
+            }
+        }
+    }
+}
