@@ -1,3 +1,9 @@
+libamxo (5.4.14) unstable; urgency=medium
+
+  * [Amxo] Amxo parser reads incorrect content in large odl file
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 02 Jun 2025 09:17:20 +0000
+
 libamxo (5.4.13) unstable; urgency=medium
 
   * [mod-dmext] Persistency saves non Device prefixed paths when using read_object_ref

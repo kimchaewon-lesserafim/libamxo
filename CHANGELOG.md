@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.14 - 2025-06-02(09:17:20 +0000)
+
+### Other
+
+- [Amxo] Amxo parser reads incorrect content in large odl file
+
 ## Release v5.4.13 - 2025-05-27(05:46:11 +0000)
 
 ### Other
