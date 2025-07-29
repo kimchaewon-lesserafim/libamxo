@@ -63,5 +63,8 @@ void test_duplicate_instance_default_behavior(void** state);
 void test_duplicate_instance_can_update(void** state);
 void test_duplicate_instance_with_keys_can_update(void** state);
 void test_transactions_with_two_keys(void** state);
+void test_add_two_instances_with_same_unique_values_fails(void** state);
+void test_add_two_instances_with_unique_values_set_in_body_fails(void** state);
+void test_add_two_instances_with_unique_values_set_in_header_succeeds(void** state);
 
 #endif // __TEST_DEFINE_BEHAVIOR_H__
