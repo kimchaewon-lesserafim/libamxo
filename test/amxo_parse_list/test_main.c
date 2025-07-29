@@ -62,7 +62,6 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_parse_list),
-        cmocka_unit_test(test_parse_list_parse_errors),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -1,0 +1,1014 @@
+%define {
+    /**
+    * This object describes the ab speedtest on the device.
+    *
+    * @version 1.0
+    */
+    %persistent object X_AB-COM_DownloadDiagnostics {
+        /*
+            * Indicates the availability of diagnostics data. Enumeration of:
+            *
+            * - None (READONLY)
+            * - Requested
+            * - Canceled (OPTIONAL)
+            * - Completed (READONLY)
+            * - Error_CannotResolveHostName (READONLY)
+            * - Error_NoRouteToHost (The CPE can not reach the requested Ping host address)
+            * - Error_InitConnectionFailed (READONLY)
+            * - Error_NoResponse (READONLY)
+            * - Error_TransferFailed (READONLY)
+            * - Error_PasswordRequestFailed (READONLY)
+            * - Error_LoginFailed (READONLY)
+            * - Error_NoTransferMode (READONLY)
+            * - Error_NoPASV (READONLY)
+            * - Error_IncorrectSize (READONLY)
+            * - Error_Timeout (READONLY)
+            * - Error_Internal (READONLY)
+            * - Error_Other (READONLY)
+            *
+            * If the value of this parameter is anything other than Complete, the values of the other results parameters
+            * for this test are indeterminate.
+            *
+            * @version 1.0
+            */
+        string DiagnosticsState = "None" {
+            on action validate call check_enum ["None",
+                                                "Requested",
+                                                "Canceled",
+                                                "Completed",
+                                                "Error_CannotResolveHostName",
+                                                "Error_NoRouteToHost",
+                                                "Error_InitConnectionFailed",
+                                                "Error_NoResponse",
+                                                "Error_TransferFailed",
+                                                "Error_PasswordRequestFailed",
+                                                "Error_LoginFailed",
+                                                "Error_NoTransferMode",
+                                                "Error_NoPASV",
+                                                "Error_IncorrectSize",
+                                                "Error_Timeout",
+                                                "Error_Internal",
+                                                "Error_Other"];
+        }
+
+        /*
+            * The value MUST be the Path Name of a table row. The IP-layer interface over which the test is to be performed.
+            * Example: Device.IP.Interface.1
+            *
+            * If an empty string is specified, the CPE MUST use the interface as directed by its routing policy
+            * (Forwarding table entries) to determine the appropriate interface.
+            *
+            * @version 2.0
+            */
+        %persistent string Interface = "Device.IP.Interface.3." {
+            on action validate call check_maximum_length 256;
+        }
+
+        /*
+            * The [URL] for the CPE to perform the download on.
+            * This parameter MUST be in the form of a valid HTTP [RFC2616] or FTP [RFC959] URL.
+            *
+            * - When using FTP transport, FTP binary transfer MUST be used.
+            * - When using HTTP transport, persistent connections MUST be used and pipelining MUST NOT be used.
+            * - When using HTTP transport the HTTP Authentication MUST NOT be used.
+            *
+            * Note: For time based tests (TimeBasedTestDuration > 0) the Controller MAY add a hint to duration of the test
+            * to the URL. See [Section 4.3/TR-143] for more details.
+            *
+            * @version 2.0
+            */
+        %persistent string DownloadURL {
+            on action validate call check_maximum_length 2048;
+        }
+
+        /*
+            * Comma-separated list of strings. Supported DownloadDiagnostics transport protocols for a CPE device. Each list item is an enumeration of:
+            * - HTTP
+            * - UDP_THROUGHPUT (OPTIONAL)
+            *
+            * @version 1.0
+            */
+        %persistent csv_string DownloadTransports = "HTTP,UDP_THROUGHPUT";
+
+        /*
+            * The DiffServ code point for marking packets transmitted in the test.
+            *
+            * @version 1.0
+            */
+        %persistent uint8 DSCP = 0 {
+            on action validate call check_maximum 63;
+        }
+
+        /*
+            * Ethernet priority code for marking packets transmitted in the test (if applicable).
+            *
+            * @version 1.0
+            */
+        %persistent uint8 EthernetPriority = 0 {
+            on action validate call check_maximum 7;
+        }
+
+        /*
+            * Controls time based testing [Section 4.3/TR-143]. When TimeBasedTestDuration > 0, TimeBasedTestDuration is the
+            * duration in seconds of a time based test. If TimeBasedTestDuration is 0, the test is not based on time, but on
+            * the size of the file to be downloaded.
+            *
+            * @version 1.0
+            */
+        %persistent uint16 TimeBasedTestDuration = 0 {
+            on action validate call check_maximum 999;
+        }
+
+        /*
+            * The measurement interval duration in seconds for objects in IncrementalResult for a time based FTP/HTTP download test
+            * (when TimeBasedTestDuration > 0).
+            *
+            * For example if TimeBasedTestDuration is 90 seconds and TimeBasedTestMeasurementInterval is 10 seconds,
+            * there will be 9 results in IncrementalResult, each with a 10 seconds duration.
+            *
+            * @version 1.0
+            */
+        %persistent uint16 TimeBasedTestMeasurementInterval = 0 {
+            on action validate call check_maximum 999;
+        }
+
+        /*
+            * This TimeBasedTestMeasurementOffset works in conjunction with TimeBasedTestMeasurementInterval to allow the interval
+            * measurement to start a number of seconds after BOMTime. The test measurement interval in IncrementalResult starts at
+            * time BOMTime + TimeBasedTestMeasurementOffset to allow for slow start window removal of file transfers.
+            *
+            * This TimeBasedTestMeasurementOffset is in seconds.
+            *
+            * @version 1.0
+            */
+        %persistent uint8 TimeBasedTestMeasurementOffset = 0 {
+            on action validate call check_maximum 255;
+        }
+
+        /*
+            * Indicates the IP protocol version to be used. Enumeration of:
+            * - Any (Use either IPv4 or IPv6 depending on the system preference)
+            * - IPv4 (Use IPv4 for the requests)
+            * - IPv6 (Use IPv6 for the requests)
+            *
+            * @version 1.0
+            */
+        %persistent string ProtocolVersion = "Any";
+
+        /*
+            * The number of connections to be used in the test. The default value SHOULD be 1.
+            * NumberOfConnections MUST NOT be set to a value greater than DownloadDiagnosticMaxConnections.
+            *
+            * @version 1.0
+            */
+        %persistent uint32 NumberOfConnections = 1 {
+            on action validate call check_minimum 1;
+            on action validate call check_maximum "IPDiagnostics.DownloadDiagnosticMaxConnections";
+        }
+
+        /*
+            * The results must be returned in the PerConnectionResult table for every connection when set to true.
+            *
+            * @version 1.0
+            */
+        %persistent bool EnablePerConnectionResults = false;
+
+        /*
+            * [IPAddress] Indicates which IP address was used to send the request.
+            *
+            * @version 1.0
+            */
+        %read-only string IPAddressUsed {
+            on action validate call check_maximum_length 45;
+        }
+
+        /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the client sends the GET command.
+            * - For FTP this is the time at which the client sends the RTRV command.
+            *
+            * If multiple connections are used, then ROMTime is set to the earliest ROMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * Begin of transmission time in UTC, which MUST be specified to microsecond precision
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the first data packet is received.
+            * - For FTP this is the time at which the client receives the first data packet on the data connection.
+            *
+            * If multiple connections are used, then BOMTime is set to the earliest BOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * End of transmission in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the last data packet is received.
+            * - For FTP this is the time at which the client receives the last packet on the data connection.
+            *
+            * If multiple connections are used, then EOMTime is set to the latest EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * The number of bytes received during the FTP/HTTP transaction including FTP/HTTP headers,
+            * between BOMTime and EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TestBytesReceived;
+
+        /*
+            * The total number of bytes (at the IP layer) received on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at BOMTime and at EOMTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesReceived;
+
+        /*
+            * The total number of bytes (at the IP layer) sent on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesSent on the Interface object at BOMTime and at EOMTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesSent;
+
+        /*
+            * The number of bytes of the test file received between the latest PerConnectionResult.{i}.BOMTime
+            * and the earliest PerConnectionResult.{i}.EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TestBytesReceivedUnderFullLoading;
+
+        /*
+            * The total number of bytes (at the IP layer) received in between the latest PerConnectionResult.{i}.BOMTime
+            * and the earliest PerConnectionResult.{i}.EOMTime. This MAY be calculated by sampling Stats.BytesReceived on
+            * the Interface object at the latest PerConnectionResult.{i}.BOMTime and at the earliest PerConnectionResult.{i}.EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesReceivedUnderFullLoading;
+
+        /*
+            * The total number of bytes (at the IP layer) sent between the latest PerConnectionResult.{i}.BOMTime and the
+            * earliest PerConnectionResult.{i}.EOMTime. This MAY be calculated by sampling Stats.BytesSent on the Interface
+            * object at the latest PerConnectionResult.{i}.BOMTime and at the earliest PerConnectionResult.{i}.EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesSentUnderFullLoading;
+
+        /*
+            * The period of time in microseconds between the latest PerConnectionResult.{i}.BOMTime and the earliest PerConnectionResult.{i}.EOMTime of the test.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 PeriodOfFullLoading;
+
+        /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP socket open (SYN) was sent for the HTTP connection.
+            * - For FTP this is the time at which the TCP socket open (SYN) was sent for the data connection.
+            *
+            * Note: Interval of 1 microsecond SHOULD be supported.
+            *
+            * If multiple connections are used, then TCPOpenRequestTime is set to the latest TCPOpenRequestTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+        /*
+            * Response time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP ACK to the socket opening the HTTP connection was received.
+            * - For FTP this is the time at which the TCP ACK to the socket opening the data connection was received.
+            *
+            * Note: Interval of 1 microsecond SHOULD be supported.
+            *
+            * If multiple connections are used, then TCPOpenResponseTime is set to the latest TCPOpenResponseTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+        /*
+        * Results for individual connections. This table is only populated when EnablePerConnectionResults is true.
+        * A new object is created for each connection specified in NumberOfConnections. Instance numbers MUST start
+        * at 1 and sequentially increment as new instances are created.
+        *
+        * This table's Instance Numbers MUST be 1, 2, 3... (assigned sequentially without gaps).
+        *
+        * @version 1.0
+        */
+        object PerConnectionResult[] {
+            counted with PerConnectionResultNumberOfEntries;
+            /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the client sends the GET command.
+            * - For FTP this is the time at which the client sends the RTRV command.
+            *
+            * @version 1.0
+            */
+            %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Begin of transmission time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the first data packet is received.
+            * - For FTP this is the time at which the client receives the first data packet on the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * End of transmission in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the last data packet is received.
+            * - For FTP this is the time at which the client receives the last packet on the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * The number of bytes of the test file received during the FTP/HTTP transaction including FTP/HTTP headers, between BOMTime and EOMTime.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TestBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) received on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at BOMTime and at EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) sent on the Interface between BOMTime and EOMTime. This MAY be calculated by sampling
+            * Stats.BytesSent on the Interface object at BOMTime and at EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesSent;
+
+            /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP socket open (SYN) was sent for the HTTP connection.
+            * - For FTP this is the time at which the TCP socket open (SYN) was sent for the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Response time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP ACK to the socket opening the HTTP connection was received.
+            * - For FTP this is the time at which the TCP ACK to the socket opening the data connection was received.
+            *
+            * @version 1.0
+            */
+            %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+            %protected uint64 BytesUnderFullLoading;
+        }
+
+        /*
+        * Results for time segmented tests (tests where TimeBasedTestDuration > 0 and TimeBasedTestMeasurementInterval > 0).
+        * This data is totaled across all connections in the test. A new object is created every TimeBasedTestMeasurementInterval
+        * after that interval has completed. Instance numbers MUST start at 1 and sequentially increment as new instances are created.
+        *
+        * This table's Instance Numbers MUST be 1, 2, 3... (assigned sequentially without gaps).
+        *
+        * @version 1.0
+        */
+        object IncrementalResult[] {
+            counted with IncrementalResultNumberOfEntries;
+            /*
+            * Change in the value of TestBytesReceivedUnderFullLoading between StartTime and EndTime.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TestBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) received on the Interface between StartTime and EndTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at StartTime and at EndTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) sent on the Interface between StartTime and EndTime.
+            * This MAY be calculated by sampling Stats.BytesSent on the Interface object at StartTime and at EndTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesSent;
+
+            /*
+            * The start time of this interval which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            *
+            * @version 1.0
+            */
+            %read-only string StartTime="0001-01-01T00:00:00Z";
+
+            /*
+            * The end time of this interval which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            *
+            * @version 1.0
+            */
+            %read-only string EndTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Indicates that Download Diagnostics over IPv4 is supported.
+            *
+            * @version 1.0
+            */
+            %read-only bool IPv4DownloadDiagnosticsSupported;
+
+            /*
+            * Indicates that Download Diagnostics over IPv6 is supported.
+            *
+            * @version 1.0
+            */
+            %read-only bool IPv6DownloadDiagnosticsSupported;
+        }
+    }
+
+    %persistent object X_AB-COM_UploadDiagnostics {
+        /*
+            * Indicates the availability of diagnostics data. Enumeration of:
+            *
+            * - None (READONLY)
+            * - Requested
+            * - Canceled (OPTIONAL)
+            * - Completed (READONLY)
+            * - Error_CannotResolveHostName (READONLY)
+            * - Error_NoRouteToHost (The CPE can not reach the requested Ping host address)
+            * - Error_InitConnectionFailed (READONLY)
+            * - Error_NoResponse (READONLY)
+            * - Error_PasswordRequestFailed (READONLY)
+            * - Error_LoginFailed (READONLY)
+            * - Error_NoTransferMode (READONLY)
+            * - Error_NoPASV (READONLY)
+            * - Error_NoCWD (READONLY)
+            * - Error_NoSTOR (READONLY)
+            * - Error_NoTransferComplete (READONLY)
+            * - Error_Timeout (READONLY)
+            * - Error_Internal (READONLY)
+            * - Error_Other (READONLY)
+            *
+            * If the value of this parameter is anything other than Complete, the values of the other results parameters
+            * for this test are indeterminate.
+            *
+            * @version 1.0
+            */
+        string DiagnosticsState = "None" {
+            on action validate call check_enum ["None",
+                                                "Requested",
+                                                "Canceled",
+                                                "Completed",
+                                                "Error_CannotResolveHostName",
+                                                "Error_NoRouteToHost",
+                                                "Error_InitConnectionFailed",
+                                                "Error_NoResponse",
+                                                "Error_PasswordRequestFailed",
+                                                "Error_LoginFailed",
+                                                "Error_NoTransferMode",
+                                                "Error_NoPASV",
+                                                "Error_NoCWD",
+                                                "Error_NoSTOR",
+                                                "Error_TransferFailed",
+                                                "Error_Timeout",
+                                                "Error_Internal",
+                                                "Error_Other"];
+        }
+
+        /*
+            * The value MUST be the Path Name of a table row. The IP-layer interface over which the test is to be performed.
+            * Example: Device.IP.Interface.1
+            *
+            * If an empty string is specified, the CPE MUST use the interface as directed by its routing policy
+            * (Forwarding table entries) to determine the appropriate interface.
+            *
+            * @version 2.0
+            */
+        %persistent string Interface = "Device.IP.Interface.3." {
+            on action validate call check_maximum_length 256;
+        }
+
+        /*
+            * The [URL] for the CPE to Upload to.
+            * This parameter MUST be in the form of a valid HTTP [RFC2616] or FTP [RFC959] URL.
+            *
+            * - When using FTP transport, FTP binary transfer MUST be used.
+            * - When using HTTP transport, persistent connections MUST be used and pipelining MUST NOT be used.
+            * - When using HTTP transport the HTTP Authentication MUST NOT be used.
+            *
+            * @version 2.0
+            */
+        %persistent string UploadURL {
+            on action validate call check_maximum_length 2048;
+        }
+
+        /*
+            * Comma-separated list of strings. Supported UploadDiagnostics transport protocols for a CPE device. Each list item is an enumeration of:
+            * - HTTP
+            * - UDP_THROUGHPUT (OPTIONAL)
+            *
+            * @version 1.0
+            */
+        %persistent csv_string UploadTransports = "HTTP,UDP_THROUGHPUT";
+
+        /*
+            * The DiffServ code point for marking packets transmitted in the test.
+            *
+            * @version 1.0
+            */
+        %persistent uint8 DSCP = 0 {
+            on action validate call check_maximum 63;
+        }
+
+        /*
+            * Ethernet priority code for marking packets transmitted in the test (if applicable).
+            *
+            * @version 1.0
+            */
+        %persistent uint8 EthernetPriority = 0 {
+            on action validate call check_maximum 7;
+        }
+
+        /*
+            * The size of the file bytes to be uploaded to the server.
+            * The CPE MUST insure the appropriate number of bytes are sent.
+            * @version 2.0
+            */
+        %persistent uint64 TestFileLength;
+
+        /*
+            * Controls time based testing [Section 4.3/TR-143]. When TimeBasedTestDuration > 0, TimeBasedTestDuration is the
+            * duration in seconds of a time based test. If TimeBasedTestDuration is 0, the test is not based on time, but on
+            * the size of the file to be uploaded.
+            *
+            * @version 1.0
+            */
+        %persistent uint16 TimeBasedTestDuration = 0 {
+            on action validate call check_maximum 999;
+        }
+
+        /*
+            * The measurement interval duration in seconds for objects in IncrementalResult for a time based FTP/HTTP upload test
+            * (when TimeBasedTestDuration > 0).
+            *
+            * For example if TimeBasedTestDuration is 90 seconds and TimeBasedTestMeasurementInterval is 10 seconds,
+            * there will be 9 results in IncrementalResult, each with a 10 seconds duration.
+            *
+            * @version 1.0
+            */
+        %persistent uint16 TimeBasedTestMeasurementInterval = 0 {
+            on action validate call check_maximum 999;
+        }
+
+        /*
+            * This TimeBasedTestMeasurementOffset works in conjunction with TimeBasedTestMeasurementInterval to allow the interval
+            * measurement to start a number of seconds after BOMTime. The test measurement interval in IncrementalResult starts at
+            * time BOMTime + TimeBasedTestMeasurementOffset to allow for slow start window removal of file transfers.
+            *
+            * This TimeBasedTestMeasurementOffset is in seconds.
+            *
+            * @version 1.0
+            */
+        %persistent uint8 TimeBasedTestMeasurementOffset = 0 {
+            on action validate call check_maximum 255;
+        }
+
+        /*
+            * Indicates the IP protocol version to be used. Enumeration of:
+            * - Any (Use either IPv4 or IPv6 depending on the system preference)
+            * - IPv4 (Use IPv4 for the requests)
+            * - IPv6 (Use IPv6 for the requests)
+            *
+            * @version 1.0
+            */
+        %persistent string ProtocolVersion = "Any";
+
+        /*
+            * The number of connections to be used in the test. The default value SHOULD be 1.
+            * NumberOfConnections MUST NOT be set to a value greater than UploadDiagnosticMaxConnections.
+            *
+            * @version 1.0
+            */
+        %persistent uint32 NumberOfConnections = 1 {
+            on action validate call check_minimum 1;
+            on action validate call check_maximum "IPDiagnostics.UploadDiagnosticMaxConnections";
+        }
+
+        /*
+            * The results must be returned in the PerConnectionResult table for every connection when set to true.
+            *
+            * @version 1.0
+            */
+        %persistent bool EnablePerConnectionResults = false;
+
+        /*
+            * [IPAddress] Indicates which IP address was used to send the request.
+            *
+            * @version 1.0
+            */
+        %read-only string IPAddressUsed {
+            on action validate call check_maximum_length 45;
+        }
+
+        /*
+            * Indicates the maximum number of connections that are supported by Upload Diagnostics.
+            *
+            * @version 2.9
+            */
+        %persistent uint32 UploadDiagnosticsMaxConnections = 1;
+
+        /*
+            * Indicates the maximum number of connections that are supported by Upload Diagnostics.
+            *
+            * @version 2.9
+            */
+        %persistent uint32 UploadDiagnosticsMaxIncrementalsResult = 1;
+
+        /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the client sends the GET command.
+            * - For FTP this is the time at which the client sends the RTRV command.
+            *
+            * If multiple connections are used, then ROMTime is set to the earliest ROMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * Begin of transmission time in UTC, which MUST be specified to microsecond precision
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the first data packet is received.
+            * - For FTP this is the time at which the client receives the first data packet on the data connection.
+            *
+            * If multiple connections are used, then BOMTime is set to the earliest BOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * End of transmission in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the last data packet is received.
+            * - For FTP this is the time at which the client receives the last packet on the data connection.
+            *
+            * If multiple connections are used, then EOMTime is set to the latest EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+        /*
+            * The number of bytes sent during the FTP/HTTP transaction including FTP/HTTP headers,
+            * between BOMTime and EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TestBytesSent;
+
+        /*
+            * The total number of bytes (at the IP layer) received on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at BOMTime and at EOMTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesReceived;
+
+        /*
+            * The total number of bytes (at the IP layer) sent on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesSent on the Interface object at BOMTime and at EOMTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesSent;
+
+        /*
+            * The number of bytes of the test file sent between the latest PerConnectionResult.{i}.BOMTime
+            * and the earliest PerConnectionResult.{i}.EOMTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TestBytesSentUnderFullLoading;
+
+        /*
+            * The total number of bytes (at the IP layer) received in between the latest PerConnectionResult.{i}.BOMTime
+            * and the earliest PerConnectionResult.{i}.EOMTime. This MAY be calculated by sampling Stats.BytesReceived on
+            * the Interface object at the latest PerConnectionResult.{i}.BOMTime and at the earliest PerConnectionResult.{i}.EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesReceivedUnderFullLoading;
+
+        /*
+            * The total number of bytes (at the IP layer) sent between the latest PerConnectionResult.{i}.BOMTime and the
+            * earliest PerConnectionResult.{i}.EOMTime. This MAY be calculated by sampling Stats.BytesSent on the Interface
+            * object at the latest PerConnectionResult.{i}.BOMTime and at the earliest PerConnectionResult.{i}.EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 TotalBytesSentUnderFullLoading;
+
+        /*
+            * The period of time in microseconds between the latest PerConnectionResult.{i}.BOMTime and the earliest PerConnectionResult.{i}.EOMTime of the test.
+            *
+            * @version 1.0
+            */
+        %read-only uint64 PeriodOfFullLoading;
+
+        /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP socket open (SYN) was sent for the HTTP connection.
+            * - For FTP this is the time at which the TCP socket open (SYN) was sent for the data connection.
+            *
+            * Note: Interval of 1 microsecond SHOULD be supported.
+            *
+            * If multiple connections are used, then TCPOpenRequestTime is set to the latest TCPOpenRequestTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+        /*
+            * Response time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP ACK to the socket opening the HTTP connection was received.
+            * - For FTP this is the time at which the TCP ACK to the socket opening the data connection was received.
+            *
+            * Note: Interval of 1 microsecond SHOULD be supported.
+            *
+            * If multiple connections are used, then TCPOpenResponseTime is set to the latest TCPOpenResponseTime across all connections.
+            *
+            * @version 1.0
+            */
+        %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+        /*
+        * Results for individual connections. This table is only populated when EnablePerConnectionResults is true.
+        * A new object is created for each connection specified in NumberOfConnections. Instance numbers MUST start
+        * at 1 and sequentially increment as new instances are created.
+        *
+        * This table's Instance Numbers MUST be 1, 2, 3... (assigned sequentially without gaps).
+        *
+        * @version 1.0
+        */
+        object PerConnectionResult[] {
+            counted with PerConnectionResultNumberOfEntries;
+            /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the client sends the GET command.
+            * - For FTP this is the time at which the client sends the RTRV command.
+            *
+            * @version 1.0
+            */
+            %read-only string ROMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Begin of transmission time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the first data packet is received.
+            * - For FTP this is the time at which the client receives the first data packet on the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string BOMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * End of transmission in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the last data packet is received.
+            * - For FTP this is the time at which the client receives the last packet on the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string EOMTime="0001-01-01T00:00:00Z";
+
+            /*
+            * The number of bytes of the test file sent during the FTP/HTTP transaction including FTP/HTTP headers, between BOMTime and EOMTime.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TestBytesSent;
+
+            /*
+            * The total number of bytes (at the IP layer) received on the Interface between BOMTime and EOMTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at BOMTime and at EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) sent on the Interface between BOMTime and EOMTime. This MAY be calculated by sampling
+            * Stats.BytesSent on the Interface object at BOMTime and at EOMTime and subtracting.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesSent;
+
+            /*
+            * Request time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP socket open (SYN) was sent for the HTTP connection.
+            * - For FTP this is the time at which the TCP socket open (SYN) was sent for the data connection.
+            *
+            * @version 1.0
+            */
+            %read-only string TCPOpenRequestTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Response time in UTC, which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            * - For HTTP this is the time at which the TCP ACK to the socket opening the HTTP connection was received.
+            * - For FTP this is the time at which the TCP ACK to the socket opening the data connection was received.
+            *
+            * @version 1.0
+            */
+            %read-only string TCPOpenResponseTime="0001-01-01T00:00:00Z";
+
+            %protected uint64 BytesUnderFullLoading;
+        }
+
+        /*
+        * Results for time segmented tests (tests where TimeBasedTestDuration > 0 and TimeBasedTestMeasurementInterval > 0).
+        * This data is totaled across all connections in the test. A new object is created every TimeBasedTestMeasurementInterval
+        * after that interval has completed. Instance numbers MUST start at 1 and sequentially increment as new instances are created.
+        *
+        * This table's Instance Numbers MUST be 1, 2, 3... (assigned sequentially without gaps).
+        *
+        * @version 1.0
+        */
+        object IncrementalResult[] {
+            counted with IncrementalResultNumberOfEntries;
+            /*
+            * Change in the value of TestBytesSent between StartTime and EndTime.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TestBytesSent;
+
+            /*
+            * The total number of bytes (at the IP layer) received on the Interface between StartTime and EndTime.
+            * This MAY be calculated by sampling Stats.BytesReceived on the Interface object at StartTime and at EndTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesReceived;
+
+            /*
+            * The total number of bytes (at the IP layer) sent on the Interface between StartTime and EndTime.
+            * This MAY be calculated by sampling Stats.BytesSent on the Interface object at StartTime and at EndTime and subtracting.
+            * If Interface is an empty string, this parameter cannot be determined and SHOULD be 0.
+            *
+            * @version 1.0
+            */
+            %read-only uint64 TotalBytesSent;
+
+            /*
+            * The start time of this interval which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            *
+            * @version 1.0
+            */
+            %read-only string StartTime="0001-01-01T00:00:00Z";
+
+            /*
+            * The end time of this interval which MUST be specified to microsecond precision.
+            *
+            * For example: 2008-04-09T15:01:05.123456Z
+            *
+            * @version 1.0
+            */
+            %read-only string EndTime="0001-01-01T00:00:00Z";
+
+            /*
+            * Indicates that Download Diagnostics over IPv4 is supported.
+            *
+            * @version 1.0
+            */
+            %read-only bool IPv4UploadDiagnosticsSupported;
+
+            /*
+            * Indicates that Download Diagnostics over IPv6 is supported.
+            *
+            * @version 1.0
+            */
+            %read-only bool IPv6UploadDiagnosticsSupported;
+        }
+    }
+}
+
+%populate {
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UploadDiagnostics." && (
+                   (contains("parameters.EnablePerConnectionResults"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_DownloadDiagnostics." && (
+                   (contains("parameters.EnablePerConnectionResults"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_DownloadDiagnostics." && (
+                   (contains("parameters.TimeBasedTestDuration"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_DownloadDiagnostics." && (
+                   (contains("parameters.TimeBasedTestMeasurementInterval"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UploadDiagnostics." && (
+                   (contains("parameters.TimeBasedTestDuration"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UploadDiagnostics." && (
+                   (contains("parameters.TimeBasedTestMeasurementInterval"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_DownloadDiagnostics." && (
+                   (contains("parameters.NumberOfConnections"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UploadDiagnostics." && (
+                   (contains("parameters.NumberOfConnections"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_DownloadDiagnostics." && (
+                   (contains("parameters.ProtocolVersion"))
+                )';
+
+    on event "dm:object-changed" call dummy_handler
+        filter 'path == "X_AB-COM_UploadDiagnostics." && (
+                   (contains("parameters.ProtocolVersion"))
+                )';
+}

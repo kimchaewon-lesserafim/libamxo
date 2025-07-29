@@ -516,7 +516,7 @@ The parser itself uses the following configuration options:
 *****
 > **NOTE**
 >
-> By default the parser will throw an error when defining multiple-times the same object or parameter. This behavior can be changed by setting `define-behavior.existing-object` and `define-behavior.existing-parameter` respectively to `update`. In that case it will update the object or parameter. It is possible to change the parameter `type` but it is not possible to change the object `type` (from singleton to multi-instance or the other way arround).
+> By default the parser will throw an error when defining multiple-times the same object or parameter. This behavior can be changed by setting `define-behavior.existing-object` and `define-behavior.existing-parameter` respectively to `update`. In that case it will update the object or parameter. It is possible to change the parameter `type` but it is not possible to change the object `type` (from singleton to multi-instance or the other way around).
 >
 > By default the parser will throw an error when setting a parameter value in the `%populate` section for a non-defined parameter. This behavior can be changed by setting the `populate-behavior.unknown-parameter` to `add` which will then add the parameter using the value `type` as parameter type, no parameter attributes will be added, this behavior is not `recommended`. The setting can be changed to `warning` as well, the parser will then give a warning, but continues.
 >
@@ -1718,7 +1718,7 @@ To remove attributes from an object use one of:
 
 Removing an attribute that was not set has no effect.
 
-Adding and removing of the attributes must be grouped, so either first remove attributes and then add attributes or vica-versa.
+Adding and removing of the attributes must be grouped, so either first remove attributes and then add attributes or vice-versa.
 
 Adding and removing of attributes is optional.
 
@@ -2008,15 +2008,15 @@ The `synchronize` statement is used to synchronize two objects and one or more o
 
 To declare a synchronization it is necessary to specify the source and target object. The source object is the object that is changed and the target object is the object that is updated. When using bi-directional both objects are the source. Any change in any of them will be reflected in the other object.
 
-Synchronization can only be declared in the `populate` section of the `ODL` file and must follow the hierachical data model tree.
+Synchronization can only be declared in the `populate` section of the `ODL` file and must follow the hierarchical data model tree.
 
-To declare a synchronization context use the keyword `synchronize` followed by the root synchroniztion paths separated by a direction operator. The direction operator can be `<->`, `<-` or `->`. A synchronization context can not be empty, each sub-object or parameter that must be synchronized must be declared in the context. This can be done in the synchronization body, which is started using the `{` and ended using the `}`. 
+To declare a synchronization context use the keyword `synchronize` followed by the root synchronization paths separated by a direction operator. The direction operator can be `<->`, `<-` or `->`. A synchronization context can not be empty, each sub-object or parameter that must be synchronized must be declared in the context. This can be done in the synchronization body, which is started using the `{` and ended using the `}`. 
 
-In the synchronization body one or more object and/or parameter declarations can be used. The object and parameter declarations are separated by a `;`. When sub-objects are used the parameters or sub-objects of that object that must be synchronized must be declared explicityly. An empty synchronization object is invalid.
+In the synchronization body one or more object and/or parameter declarations can be used. The object and parameter declarations are separated by a `;`. When sub-objects are used the parameters or sub-objects of that object that must be synchronized must be declared explicitly. An empty synchronization object is invalid.
 
 Declaring an object synchronization is similar as declaring a synchronization context. The difference is that it starts with the keyword `object` followed by the source object path and the target object path separated by a direction operator. Object synchronization declarations can only be done in the synchronization context or in another object synchronization.
 
-Declaring a parameter synchronization is similar as declaring a synchronization context. The difference is that is starts with the keywordt `parameter` followed by the source parameter name and the target parameter name separated by a direction operator. Parameter synchronization declarations can only be done in the synchronization context or in an object synchronization. 
+Declaring a parameter synchronization is similar as declaring a synchronization context. The difference is that is starts with the keyword `parameter` followed by the source parameter name and the target parameter name separated by a direction operator. Parameter synchronization declarations can only be done in the synchronization context or in an object synchronization. 
 
 Lower levels in the synchronization hierarchy must respect the synchronization directions of its parent. It is possible to use uni-directional synchronization underneath a bi-directional parent. If the parent is uni-directional, all child synchronization items (objects or parameters) can only be synchronized in the same direction. It is possible to define a bi-direction synchronization item underneath a uni-directional item, but in that case the top level direction will be used.
 
@@ -2024,7 +2024,7 @@ To optimize synchronization of multiple parameters under the same object, the at
 
 When a bi-directional synchronization context is declared the initial value synchronizations will always be done from left to right.
 
-In some cases values must be transformed or translated before being applied on the destionation. A `translate` and `apply` action can be added to parameter and object synchronization.
+In some cases values must be transformed or translated before being applied on the destination. A `translate` and `apply` action can be added to parameter and object synchronization.
 
 ---
 > **NOTE**<br>
@@ -2038,7 +2038,7 @@ It is possible to declare synchronization templates. Using these templates new s
 Declaring a synchronization template is exactly the same as declaring a normal synchronization context with these differences:
 
 - The object paths must be specified in supported data model notation. That is at every place where normally an instance index is used, replace the index with `{i}`.
-- The synchronization must be named, add `as <NAME>` to the synchrinzation declaration.
+- The synchronization must be named, add `as <NAME>` to the synchronization declaration.
 
 Synchronization templates will not be activated when `amxo_parser_start_synchronize` is called.
 
@@ -2551,10 +2551,10 @@ For parameter definitions not all types are supported. For more information abou
 Can be one of:
 
 - **Text**: Text start with a quote (single or double) and ends with quote (single or double) . The same type of quote must be used at start end end. In between the double quotes any character is allowed. When the text is in between double quotes, any double quote inside the text must be escaped with a '\' (backslash). When the text is in between single quotes, any single quote inside the text must be escaped with a `\`. A string may contain references to configuration options or environment variables using the notations `${<NAME>}` or `${<PATH>}` for configuration options and `$(<NAME>)` for environment variables. At these places the value of the configuration option or environment variable will be used. When they don't exist, they will be replaced with an empty string.
-- **Word**: A string wihtout any space characters (space, tab, newline), can contain any character (except spaces) and doesn't need to be put between quotes (single or double).
+- **Word**: A string without any space characters (space, tab, newline), can contain any character (except spaces) and doesn't need to be put between quotes (single or double).
 - **Number**: A number can only contain numeric characters, a '-' sign can be put in front to indicate negative numbers. Numbers between quotes (double quotes) are considered text. Numbers can be notated in hexadecimal notation (prefixed with 0x), octal notation (starts with 0), binary notation (prefixed with 0b) or plain decimal notation.
 - **Boolean**: `true` or `false` are the only accepted values. When put between quotes (single or double) the values are considered as text.
-- **Table**: A table starts with `{` and ends with `}`. Within a table key-value pairs can be added, a key can be a **word** or **text**. a value can be any value. Duplicate keys are not supported, when the same key is used more then once in a table, only the first occurence is taken into account, the next occurrences are ignored. Each entry in the table is separated from the next entry using ','. No ',' may be added after the last entry.
+- **Table**: A table starts with `{` and ends with `}`. Within a table key-value pairs can be added, a key can be a **word** or **text**. a value can be any value. Duplicate keys are not supported, when the same key is used more then once in a table, only the first occurrence is taken into account, the next occurrences are ignored. Each entry in the table is separated from the next entry using ','. No ',' may be added after the last entry.
 - **Array**: An array starts with '[' and ends with ']'. Within an array any value can be specified. Each entry must be separated from the previous with a ','. No ',' may be added after the last entry.
 
 # Appendix B - Attributes
@@ -2647,7 +2647,7 @@ The attribute `%volatile` marks the parameter as "changes often". The only effec
 
 The attribute `%key` can only be used on parameters defined in a template object. The `key` parameters are used to identify the instance in a unique way. The combination of the values of the `key` parameters must be unique. 
 
-The attribute `%unique` indentifies that only one instance can exists with the same value. When the attribute is used in combination with `%key` it becomes a key parameter which is not part of a combined key.
+The attribute `%unique` indicates that only one instance can exists with the same value. When the attribute is used in combination with `%key` it becomes a key parameter which is not part of a combined key.
 
 Key parameters are a special kind of parameters, for more information about key parameters see section [Key Parameters](#key-parameters).
 
@@ -2819,11 +2819,59 @@ The keywords are grouped and in alphabetic order.
 
 The odl parser library (libamxo) provides functions that can save the configuration options or the data model in odl format.
 
-To save configuration options use `amxo_parser_save_config` or `amxo_parser_save`.
+To save configuration options use `amxo_parser_save_config`.
 
-To save a data model (or part of a data model) use `amxo_parser_save_object` or `amxo_parser_save`. 
+To save a data model (or part of a data model) use `amxo_parser_save_object`.
 
-When saving the data model, only objects and parameters marked with the `%persistent` attribute are considered. If an object without the `%persistent` attribute is encountered within the hierarchical object tree, none of its contents or sub-tree will be saved, even if child objects or parameters within that object possess the `%persistent` attribute. 
+To save the confiuration and a data model (or part of a data model) use  `amxo_parser_save`.
+
+When saving the data model, only objects and parameters marked with the `%persistent` attribute are considered. If an object without the `%persistent` attribute is encountered within the hierarchical object tree, none of its contents or sub-tree will be saved, even if child objects or parameters within that object possess the `%persistent` attribute.
+
+When saving the data model, starting from an object in the hierachical data model tree, the parent objects must all be persistent and the name (or identifierrs) of each object will be added to the saved file. This will ensure that loading the saved file will reproduce
+the same objects and instances. The details (parameters or other instances) of any parent object will not be saved when starting from
+an object in the hierarchical tree.
+
+All persistent parameters of an object will be saved, this includes the private parameters. To get the list of the persistent parameters the odl save functionality uses private access. Parameters with read handler actions can return a different value depending on the access level, the value stored in the file is the value that will be retrieved using protected access.
+
+Example:
+
+Assume this data model definition
+```
+%define {
+    %persistent object ObjectWithHiddenValue {
+        %peristent string HiddenValue = "Secret" {
+            on action read call hide_value;
+        }
+        %persistent string Value = "Text";
+        %private %persistent string HiddenPrivate = "Private Secret" {
+            on action read call hide_value;
+        }
+    }
+}
+```
+
+When saving the above data model it will create a save file containing this data:
+
+```
+%populate {
+    object ObjectWithHiddenValue {
+        parameter HiddenValue = "Secret";
+        parameter Value = "Text";
+        parameter HiddenPrivate = "Private Secret";
+    }
+}
+```
+
+When fetching the object parameters the following result will be returned when using public access:
+(JSON format)
+```
+{
+    "ObjectWithHiddenValue.": {
+        "HiddenValue": "",
+        "Value": "Text"
+    }
+}
+```
 
 # Appendix E - Tools and Applications Using ODL Parser
 
@@ -2974,7 +3022,7 @@ The LUA function resolver [mod-lua-amx](https://gitlab.com/prpl-foundation/compo
 
 This can be handy to implement simple data models, no need to write C code, compile and install it, just write the implementations in LUA directly in the odl file. Other use cases to use the LUA function resolver are:
 
-- prototyping 
+- Prototyping
 - Proof Of Concept implementations
 
 This make it possible to create more functional data models without the need to start a full implementation.

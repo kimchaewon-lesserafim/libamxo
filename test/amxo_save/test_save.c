@@ -72,13 +72,41 @@
 #include <amxp/amxp_signal.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_action.h>
 #include <amxd/amxd_parameter.h>
+#include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
 #include "test_save.h"
 
 #include <amxc/amxc_macros.h>
+
+static amxd_status_t _read_param_value(amxd_object_t* object,
+                                       amxd_param_t* param,
+                                       amxd_action_t reason,
+                                       const amxc_var_t* const args,
+                                       amxc_var_t* const retval,
+                                       void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    uint32_t access = GET_UINT32(args, "access");
+
+    when_true_status(reason != action_param_read, exit, status = amxd_status_function_not_implemented);
+
+    // when access is protected or public return the real value
+    // use the default parameter read action method
+    if(access != amxd_dm_access_private) {
+        status = amxd_action_param_read(object, param, reason, args, retval, priv);
+        goto exit;
+    }
+
+    status = amxd_status_ok;
+    amxc_var_set(cstring_t, retval, "Test Data");
+
+exit:
+    return status;
+}
+
 void test_save_config_array(UNUSED void** state) {
     amxd_dm_t dm;
     amxo_parser_t parser;
@@ -630,3 +658,94 @@ void test_can_save_load_parameter_values_with_special_characters(UNUSED void** s
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
 }
+
+void test_unique_values_must_be_saved_in_instance_header(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, "test_unique_values.odl", amxd_dm_get_root(&dm)), 0);
+    assert_int_equal(amxo_parser_save_object(&parser, "test_save.odl", amxd_dm_get_root(&dm), false), 0);
+    amxd_dm_clean(&dm);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, "test_unique_values.odl", amxd_dm_get_root(&dm)), 0);
+
+    unlink("test_save.odl");
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+}
+
+void test_save_params_with_handlers(UNUSED void** state) {
+    amxd_dm_t dm;
+    amxo_parser_t parser;
+    amxd_trans_t transaction;
+    amxd_object_t* object = NULL;
+    amxc_var_t params;
+
+    amxd_dm_init(&dm);
+    amxo_parser_init(&parser);
+    amxc_var_init(&params);
+
+    amxo_resolver_ftab_add(&parser, "read_param_value", AMXO_FUNC(_read_param_value));
+    assert_int_equal(amxo_parser_parse_file(&parser, "param_handlers.odl", amxd_dm_get_root(&dm)), 0);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_pathf(&transaction, "ObjectWithRef");
+    amxd_trans_set_attr(&transaction, amxd_tattr_change_priv, true);
+    amxd_trans_set_value(cstring_t, &transaction, "Interface", "Device.IP.Interface.1");
+    amxd_trans_set_value(cstring_t, &transaction, "Hidden", "Secret");
+    amxd_trans_set_value(cstring_t, &transaction, "Data", "Private Secret");
+    assert_int_equal(amxd_trans_apply(&transaction, &dm), 0);
+    amxd_trans_clean(&transaction);
+
+    object = amxd_dm_get_object(&dm, "ObjectWithRef");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_private), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_string_equal(GET_CHAR(&params, "Data"), "Private Secret");
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "Secret");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Test Data");
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_protected), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_null(GET_ARG(&params, "Data"));
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "Secret");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Device.IP.Interface.1");
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_public), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_null(GET_ARG(&params, "Data"));
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Device.IP.Interface.1");
+
+    assert_int_equal(amxo_parser_save_object(&parser, "test_save.odl", amxd_dm_get_root(&dm), false), 0);
+    amxd_dm_clean(&dm);
+
+    object = amxd_dm_get_object(&dm, "ObjectWithRef");
+    assert_null(object);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, "param_handlers.odl", amxd_dm_get_root(&dm)), 0);
+    object = amxd_dm_get_object(&dm, "ObjectWithRef");
+    assert_non_null(object);
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_private), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_string_equal(GET_CHAR(&params, "Data"), "Private Secret");
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "Secret");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Test Data");
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_protected), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_null(GET_ARG(&params, "Data"));
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "Secret");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Device.IP.Interface.1");
+    assert_int_equal(amxd_object_get_params(object, &params, amxd_dm_access_public), 0);
+    amxc_var_dump(&params, STDOUT_FILENO);
+    assert_null(GET_ARG(&params, "Data"));
+    assert_string_equal(GET_CHAR(&params, "Hidden"), "");
+    assert_string_equal(GET_CHAR(&params, "Interface"), "Device.IP.Interface.1");
+
+    unlink("test_save.odl");
+    amxc_var_clean(&params);
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+}
+

@@ -73,5 +73,7 @@ void test_save_fails_if_append_to_none_existing_file(void** state);
 void test_save_takes_rw_data_path_into_account(void** state);
 void test_save_can_change_buffer_size(void** state);
 void test_can_save_load_parameter_values_with_special_characters(void** state);
+void test_unique_values_must_be_saved_in_instance_header(void** state);
+void test_save_params_with_handlers(void** state);
 
 #endif // __TEST_CONFIG_SAVE_H__

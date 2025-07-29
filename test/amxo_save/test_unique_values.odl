@@ -1,0 +1,9 @@
+%define {
+    %persistent object MyRootObject {
+        %persistent object TemplateObject[] {
+            %persistent %unique string Text = "default";
+        }
+    }
+}
+
+?include "test_save.odl":"test_defaults_unique_values.odl";
